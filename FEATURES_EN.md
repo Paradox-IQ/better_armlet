@@ -1,20 +1,20 @@
-# Better Armlet (`armlet_pro.lua`) - Full Feature Guide
+# Armlet Pro (`armlet_pro.lua`) - Full Feature Guide
 
 [Русский](FEATURES.md) | English | [README](README.md) | [Changelog](CHANGELOG.md)
 
 ---
 
-## Credits
+## About & Credits
 
-Big thanks to **expmyhead (по гофру)** for sharing the original `armlet_threshold.lua` script publicly. `Better Armlet` started as a personal upgrade built on top of that base idea, and I decided to release it for free.
+To be completely transparent: **Armlet Pro** is not a brand-new Armlet abuser written from scratch. It is a **smart auto-threshold add-on** for Umbrella's built-in **Armlet Abuse**. Umbrella's native module handles the actual toggling, while this script adjusts the `HP Threshold` slider to match incoming damage.
+
+Big thanks to **expmyhead (по гофру)** for sharing the original script publicly, which I used as a base and expanded for personal use. If you run into bugs or odd behavior, share feedback in the thread and I will fix it.
 
 ---
 
-## What Changed vs. Leaked `armlet_threshold.lua`
+## What Changed vs. Base Script
 
-In plain words, the original script gave a basic threat estimate and nudged `HP Threshold`. `Better Armlet` adds Sabatons support, tracks actual incoming damage much more carefully, protects manual slider edits, and adds a clean customizable HUD plus auto-updates.
-
-| Feature | Original `armlet_threshold.lua` | `Better Armlet` |
+| Feature | Base script | `Armlet Pro` |
 | --- | --- | --- |
 | Sabatons of Mordiggian | Not supported | Shared calculation for both Armlet and Sabatons with smooth upgrade handling |
 | Periodic damage (poisons, burns, DoTs) | Ignored | Estimates active enemy recurring effects inside the forecast window with warning badge |
@@ -25,7 +25,6 @@ In plain words, the original script gave a basic threat estimate and nudged `HP 
 | Reaction to sudden damage | Waited for regular scan | Immediate recheck on projectile launch and sudden HP drops |
 | Manual threshold safety | Could overwrite manual edits | Single slider owner: manual changes take priority until toggled off/on |
 | Threshold limits | Always 200-500 HP | `Auto 350-500 HP`, `Custom limits`, `Full 200-500 HP`, plus `Keep my threshold as minimum` |
-| Conflict with separate `armlet.lua` fix | Not detected | Warns when the separate fix that can switch off native Armlet Abuse is enabled |
 | Status pill HUD | Single basic pill | Mini HUD, 4 layouts, 5 themes + custom colors, accent effects, damage bar, timeline, menu preview |
 | Death diagnostics | Basic log only | Writes a compact last-2-seconds combat history to `debug.log` on death |
 | Updates | Manual file replacement | Built-in 4-mirror auto-updater with What's New card and duplicate guard |
@@ -34,11 +33,10 @@ In plain words, the original script gave a basic threat estimate and nudged `HP 
 
 ## Quick Start
 
-1. Download [`armlet_pro.lua`](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua) into your Umbrella `scripts` folder (remove the old `Armlet Pro.lua` if you had an earlier copy).
+1. Download [`armlet_pro.lua`](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua) into your Umbrella `scripts` folder (remove the old `Armlet Pro.lua` copy with a space if you had one).
 2. Open `Miscellaneous -> In Game -> Armlet Abuse`.
-3. Make sure Umbrella's built-in **Armlet Abuse** is turned **ON**. `Better Armlet` adjusts `HP Threshold` only; the native module performs the actual toggles.
-4. If you have the separate `armlet.lua` fix installed (`Включить фикс для абуза армлета`), turn it **OFF**, because it can force-disable native Armlet Abuse.
-5. Open the **`Armlet Pro`** sub-tab (fallback path if Armlet Abuse is not found: `Scripts -> Scripts -> Armlet Pro -> Settings`).
+3. Make sure Umbrella's built-in **Armlet Abuse** is turned **ON**. `Armlet Pro` adjusts `HP Threshold` only; the native module performs the actual toggles.
+4. Open the **`Armlet Pro`** sub-tab (fallback path if Armlet Abuse is not found: `Scripts -> Scripts -> Armlet Pro -> Settings`).
 
 ---
 
@@ -85,6 +83,7 @@ In plain words, the original script gave a basic threat estimate and nudged `HP 
 
 ---
 
-## Note
+## Notes
 
-If you adjust `HP Threshold` manually while the script is active, `Better Armlet` hands control back to you instead of overriding your value. Toggle **Auto threshold** off and back on to resume automatic adjustments.
+- If you adjust `HP Threshold` manually while the script is active, `Armlet Pro` hands control back to you instead of overriding your value. Toggle **Auto threshold** off and back on to resume automatic adjustments.
+- If you happen to have a separate third-party `armlet.lua` fix installed (`Включить фикс для абуза армлета`), turn it **OFF**: it can force-disable native Armlet Abuse and break toggling. `Armlet Pro` will warn you in its tooltip if that fix is active.
