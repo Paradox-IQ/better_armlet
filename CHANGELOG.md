@@ -2,6 +2,22 @@
 
 Русский | English - [README](README.md) | [Гайд (RU)](FEATURES.md) | [Feature Guide (EN)](FEATURES_EN.md) | [Direct Download](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua)
 
+## v1.1.0
+
+### Русский
+- Переработан адаптивный автопорог: убран искусственный минимум 350 HP, теперь используется полный диапазон 200-500 HP с возвратом к 200 HP без угроз
+- Алгоритм прогнозирует потерю HP с учетом текущего и максимального здоровья, регенерации, пинга, FPS, сопротивлений, барьеров и восстановления HP предметом
+- Учитываются количество угроз, скорость атак, летящие снаряды, периодический и дополнительный урон, а также порядок одновременных попаданий
+- Общая логика работает для всех героев, Armlet и Sabatons; ручные границы, ручной минимум и сохраненные настройки меню сохранены
+- Прежняя формула по сумме урона доступна в режиме Базовый; в отладочный лог добавлено событие BUDGET для разбора решений
+
+### English
+- Reworked adaptive auto-threshold: removed the artificial 350 HP floor so Auto uses the full 200-500 HP range and returns to 200 HP when clear
+- Forecasts HP loss using current and max HP, regeneration, latency, FPS, resistances, barriers, and active item HP recovery
+- Accounts for threat count, attack speed, incoming projectiles, periodic and bonus attack damage, and the sequence of simultaneous hits
+- Unified logic applies across all heroes for both Armlet and Sabatons while preserving custom limits, manual floors, and saved menu settings
+- The previous damage-sum formula remains available in Basic mode; added BUDGET debug log entries for decision diagnostics
+
 ## v1.0.2
 
 ### Русский

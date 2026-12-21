@@ -24,7 +24,7 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 | Armlet toggle recovery | Fixed simple formula | Tracks MaxHP recovery phase and warns about tight reset windows |
 | Reaction to sudden damage | Waited for regular scan | Immediate recheck on projectile launch and sudden HP drops |
 | Manual threshold safety | Could overwrite manual edits | Single slider owner: manual changes take priority until toggled off/on |
-| Threshold limits | Always 200-500 HP | `Auto 350-500 HP`, `Custom limits`, `Full 200-500 HP`, plus `Keep my threshold as minimum` |
+| Threshold limits | Always 200-500 HP | `Auto 200-500 HP`, `Custom limits`, `Basic 200-500 HP`, plus `Keep my threshold as minimum` |
 | Status pill HUD | Single basic pill | Mini HUD, 4 layouts, 5 themes + custom colors, accent effects, damage bar, timeline, menu preview |
 | Death diagnostics | Basic log only | Writes a compact last-2-seconds combat history to `debug.log` on death |
 | Updates | Manual file replacement | Built-in 4-mirror auto-updater with What's New card and duplicate guard |
@@ -54,7 +54,7 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 - **Enemy search radius** (`600-2000`, default `1200`) - hero/illusion search radius (incoming projectiles are tracked separately).
 - **Periodic damage** - includes active enemy burns, poisons, and recurring effects.
 - **Bonus damage on attacks** - includes matching attack modifiers and passives.
-- **Threshold range** - `Auto 350-500 HP`, `Custom limits` (configured in the gear in 10 HP steps), or `Full 200-500 HP`.
+- **Threshold range** - `Auto 200-500 HP`, `Custom limits` (configured in the gear in 10 HP steps), or `Basic 200-500 HP`.
 
 ### Left column: `Auto Update`
 - **Mode**: `Ask me` (default, shows a What's New card with `Update` / `Later` / `Skip`), `Auto` (installs silently in the main menu), or `Off` (manual only).
@@ -78,8 +78,17 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 
 1. Keep **Last 2 s before death** enabled (and turn on **Debug log** inside the **Calculation** gear if reproducing a threshold bug).
 2. Reproduce the issue in a match or Demo Hero.
-3. Before restarting the game, save only the relevant Armlet Pro lines. Include the block from `DEATH` through `DEATH_END` with `DEATH_RISK` and nearby `DEATH_LATE` entries. The closest `PROFILE`, `ACK`, `CONTACT`, `RECOVERY` and `GUARD_COMPARE` lines help explain the outcome.
+3. Before restarting the game, save only the relevant Armlet Pro lines. Include the block from `DEATH` through `DEATH_END` with `DEATH_RISK` and nearby `DEATH_LATE` entries. The closest `PROFILE`, `ACK`, `CONTACT`, `RECOVERY`, `BUDGET` and `GUARD_COMPARE` lines help explain the outcome.
 4. Remove personal data and unrelated entries before sharing the excerpt and a short description of the hero, item and timing.
+
+## Changes in 1.1.0
+
+- **Auto** uses 200-500 HP. The threshold rises immediately. Once threats subside, the hold timer and recent peaks govern decreases. The idle target is 200 HP unless a higher floor is configured.
+- **Custom limits** use the same forecast within your range. **Basic** keeps the previous damage sum plus margin. Menu order and saved values stay intact. The optional manual floor applies to every mode.
+- Frame time, latency, tick interval and toggle time affect the forecast window. Attacks, projectiles and known periodic damage arriving on the same tick are grouped. An enemy outside attack and spell reach adds no flat penalty.
+- Auto estimates peak HP loss through the sequence of impacts. It checks observed health changes, space below maximum HP and a recovery already in progress on Armlet or Sabatons. Later healing cannot erase earlier damage. Typed barriers are applied before shared capacity, which can only be spent once.
+- Recovery and shields can offset only the reserve above damage. Lethal risk or unreliable data suppresses the discount. For a 300 damage hit with 60 reserve and 50 matching shield, the target may drop from 360 to 310 HP. Lowering still respects the hold timer.
+- Debug event `BUDGET` shows impact groups, damage, HP drain, regeneration, item recovery, estimated absorption and target. Zero processed groups indicates a fallback. Forecast accuracy depends on client data and survival is not guaranteed.
 
 ## Changes in 1.0.2
 
