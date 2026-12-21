@@ -2,6 +2,38 @@
 
 Русский | English - [README](README.md) | [Гайд (RU)](FEATURES.md) | [Feature Guide (EN)](FEATURES_EN.md) | [Direct Download](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua)
 
+## v1.0.2
+
+### Русский
+- Исправлено зависание состояния неизвестного HP после сброса, плашка больше не залипает с ложным предупреждением
+- Добавлена автоматическая повторная синхронизация после изменения максимального HP, покупки предметов, повышения уровня и воскрешения
+- Исправлено распознавание различных последовательностей шагов восстановления HP у Armlet
+- Улучшена обработка долго выключенного Armlet или Sabatons и прерванных циклов восстановления
+- Убраны лишние предупреждения HUD: подсказка об уточнении HP показывается только перед актуальным ударом, в отладку добавлена диагностика HP_SYNC
+- Общая логика работает для всех героев, Armlet и Sabatons; формула автопорога, настройки меню и оформление сохранены
+
+### English
+- Fixed stuck reset HP unknown state so the status pill no longer hangs on a false warning
+- Added automatic resynchronization after max HP changes, item purchases, level-ups, and respawns
+- Fixed recognition of different Armlet HP recovery step sequences
+- Improved handling of prolonged toggled-off Armlet or Sabatons and interrupted recovery cycles
+- Removed false HUD warnings: the toggle HP notice now appears only before a relevant incoming hit, and HP_SYNC diagnostics were added to debug logs
+- Unified logic applies across all heroes for both Armlet and Sabatons while preserving threshold math, menu settings, and styling
+
+## v1.0.1
+
+### Русский
+- Автопорог учитывает несколько близких попаданий и диапазон урона при неизвестном времени тика
+- При угрозе смерти плашка показывает дефицит HP и время до удара. В лобби доступен пример
+- В журнал добавлены разбор угрозы перед смертью и сравнение решений
+- Настройки сохраняются. Обновлятор больше не удаляет копии и не меняет скрипт во время матча
+
+### English
+- Auto threshold checks successive hits and bounds damage when tick timing is unknown
+- The HUD prioritizes HP deficit and time to impact. A lobby preview is available
+- Added risk summaries and a debug comparison of threshold decisions
+- Saved choices are preserved. Updates leave other files intact and wait for the lobby
+
 ## v1.0.0
 
 ### Русский

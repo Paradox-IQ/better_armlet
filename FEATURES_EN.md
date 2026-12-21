@@ -33,7 +33,7 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 
 ## Quick Start
 
-1. Download [`armlet_pro.lua`](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua) into your Umbrella `scripts` folder (remove the old `Armlet Pro.lua` copy with a space if you had one).
+1. Download [`armlet_pro.lua`](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua) into your Umbrella `scripts` folder (keep old copies such as `Armlet Pro.lua` outside `scripts`).
 2. Open `Miscellaneous -> In Game -> Armlet Abuse`.
 3. Make sure Umbrella's built-in **Armlet Abuse** is turned **ON**. `Armlet Pro` adjusts `HP Threshold` only; the native module performs the actual toggles.
 4. Open the **`Armlet Pro`** sub-tab (fallback path if Armlet Abuse is not found: `Scripts -> Scripts -> Armlet Pro -> Settings`).
@@ -78,8 +78,21 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 
 1. Keep **Last 2 s before death** enabled (and turn on **Debug log** inside the **Calculation** gear if reproducing a threshold bug).
 2. Reproduce the issue in a match or Demo Hero.
-3. Close Dota 2 and copy `debug.log` from your Umbrella folder **before launching Dota 2 again** (it is overwritten on the next launch).
-4. Share the log and a short clip or hero/item note in the script thread.
+3. Before restarting the game, save only the relevant Armlet Pro lines. Include the block from `DEATH` through `DEATH_END` with `DEATH_RISK` and nearby `DEATH_LATE` entries. The closest `PROFILE`, `ACK`, `CONTACT`, `RECOVERY` and `GUARD_COMPARE` lines help explain the outcome.
+4. Remove personal data and unrelated entries before sharing the excerpt and a short description of the hero, item and timing.
+
+## Changes in 1.0.2
+
+- Both Armlet and Sabatons can stay off indefinitely. If maximum HP changes while the item is on, toggle estimates resume after about 0.7 seconds of stable maximum HP or a confirmed recovery. Further changes restart the timer.
+- The HUD shows "Rechecking toggle HP" only when this estimate matters for an incoming hit. Incoming damage estimates continue. A purchase or a level increase alone does not count as item recovery.
+- Armlet recovery allows the 500 HP gain to be distributed differently across six steps. Sabatons use a separate 600 HP total. With debug logging enabled, look for `HP_SYNC` for maximum HP checks and `RECOVERY` for confirmed cycles.
+
+## Changes in 1.0.1
+
+- The threshold checks successive committed hits by tick. At 87 HP, hits for 20 and 120 show a 53 HP deficit at the second hit. The percentage compares damage with the threshold and disappears during danger.
+- Regular effects with uncertain timing show a range. Its upper bound limits lowering. Brick barrier damage is tracked separately. Actual absorption depends on the shield at impact.
+- `DEATH_RISK` summarizes the last danger window. The `observation` field reports the threshold limit, an unconfirmed slider change or a recovery signal. These observations cannot establish which commands Armlet Abuse issued.
+- Saved menu choices take priority. Updates wait for the lobby. Keep one selected copy in `scripts`. If the client cannot replace the file safely, it keeps the original. Back it up and close the client before manually installing the verified `armlet_pro.lua.tmp` as `armlet_pro.lua`.
 
 ---
 
