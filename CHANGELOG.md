@@ -2,6 +2,22 @@
 
 Русский | English - [README](README.md) | [Гайд (RU)](FEATURES.md) | [Feature Guide (EN)](FEATURES_EN.md) | [Direct Download](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua)
 
+## v1.2.0
+
+### Русский
+- Armlet Pro рассчитывает порог HP для Armlet и Sabatons. Предмет переключает штатный Armlet Abuse, его нужно включить на вкладке Основной
+- Автопорог сравнивает несколько моментов сброса и может отложить опасное повышение порога на один тик
+- Прогноз учитывает время полёта снарядов от разных источников, одновременные попадания и стабильную регенерацию при периодическом уроне. Изменение силы тика больше не сбивает его расписание
+- Мини-плашка показывает статус Abuse и сжимается после предупреждений. В журнале видны причины неполного прогноза и изменения HP перед смертью
+- Остались Авто и Свои границы. Старый режим Базовый переходит в Авто с сохранением настроек
+
+### English
+- Armlet Pro calculates the HP threshold for Armlet and Sabatons. Enable native Armlet Abuse under Main to toggle the item
+- Auto threshold compares several reset timings and can delay a risky threshold increase by one tick
+- Forecasts account for flight timing by source, overlapping hits and stable regen during damage over time. Changes in damage can preserve a confirmed tick schedule
+- The mini HUD shows Abuse status and shrinks after alerts. Logs explain incomplete forecasts and HP changes before death
+- The two range options are Auto and Custom limits. Older Basic profiles switch to Auto and keep their settings
+
 ## v1.1.0
 
 ### Русский

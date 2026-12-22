@@ -6,7 +6,7 @@
 
 ## About & Credits
 
-To be completely transparent: **Armlet Pro** is not a brand-new Armlet abuser written from scratch. It is a **smart auto-threshold add-on** for Umbrella's built-in **Armlet Abuse**. Umbrella's native module handles the actual toggling, while this script adjusts the `HP Threshold` slider to match incoming damage.
+Armlet Pro calculates the HP threshold for Armlet and Sabatons. The built-in Armlet Abuse module in Umbrella toggles the item.
 
 Big thanks to **expmyhead (по гофру)** for sharing the original script publicly, which I used as a base and expanded for personal use. If you run into bugs or odd behavior, share feedback in the thread and I will fix it.
 
@@ -24,7 +24,7 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 | Armlet toggle recovery | Fixed simple formula | Tracks MaxHP recovery phase and warns about tight reset windows |
 | Reaction to sudden damage | Waited for regular scan | Immediate recheck on projectile launch and sudden HP drops |
 | Manual threshold safety | Could overwrite manual edits | Single slider owner: manual changes take priority until toggled off/on |
-| Threshold limits | Always 200-500 HP | `Auto 200-500 HP`, `Custom limits`, `Basic 200-500 HP`, plus `Keep my threshold as minimum` |
+| Threshold limits | Always 200-500 HP | `Auto 200-500 HP` or `Custom limits`, plus `Keep my threshold as minimum` |
 | Status pill HUD | Single basic pill | Mini HUD, 4 layouts, 5 themes + custom colors, accent effects, damage bar, timeline, menu preview |
 | Death diagnostics | Basic log only | Writes a compact last-2-seconds combat history to `debug.log` on death |
 | Updates | Manual file replacement | Built-in 4-mirror auto-updater with What's New card and duplicate guard |
@@ -35,8 +35,8 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 
 1. Download [`armlet_pro.lua`](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua) into your Umbrella `scripts` folder (keep old copies such as `Armlet Pro.lua` outside `scripts`).
 2. Open `Miscellaneous -> In Game -> Armlet Abuse`.
-3. Make sure Umbrella's built-in **Armlet Abuse** is turned **ON**. `Armlet Pro` adjusts `HP Threshold` only; the native module performs the actual toggles.
-4. Open the **`Armlet Pro`** sub-tab (fallback path if Armlet Abuse is not found: `Scripts -> Scripts -> Armlet Pro -> Settings`).
+3. Enable **Armlet Abuse** under **Main**, then **Auto threshold** under **Armlet Pro**. For Sabatons, enable **Use HP Threshold for Sabatons**.
+4. If the **Armlet Pro** tab is missing, check `Scripts -> Scripts -> Armlet Pro -> Settings`. Threshold updates require access to the native slider.
 
 ---
 
@@ -45,7 +45,7 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 ### Left column: `Armlet Pro`
 - **Auto threshold** - master switch. Inside its **Calculation** gear:
   - **Lower after** (`0.5-10.0 s`, default `3.0 s`) - delay before lowering the threshold after threat drops. Raises happen immediately.
-  - **Debug log** - records decisions and experimental shadow estimates in `debug.log` without affecting the slider.
+  - **Debug log** - records decisions and alternative forecasts in `debug.log` without affecting the slider.
   - **Last 2 s before death** - logs a compact combat summary on death (works independently of verbose logging).
   - **Keep my threshold as minimum** - preserves your original Umbrella slider value as a floor.
   - **Remember recent peaks** - holds the highest estimate seen during the lowering window.
@@ -54,7 +54,7 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 - **Enemy search radius** (`600-2000`, default `1200`) - hero/illusion search radius (incoming projectiles are tracked separately).
 - **Periodic damage** - includes active enemy burns, poisons, and recurring effects.
 - **Bonus damage on attacks** - includes matching attack modifiers and passives.
-- **Threshold range** - `Auto 200-500 HP`, `Custom limits` (configured in the gear in 10 HP steps), or `Basic 200-500 HP`.
+- **Threshold range**. Leave `Auto 200-500 HP` selected for automatic limits. To set your own minimum and maximum, choose `Custom limits` and use the gear menu in 10 HP steps. Both options use the same adaptive forecast.
 
 ### Left column: `Auto Update`
 - **Mode**: `Ask me` (default, shows a What's New card with `Update` / `Later` / `Skip`), `Auto` (installs silently in the main menu), or `Off` (manual only).
@@ -81,10 +81,37 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 3. Before restarting the game, save only the relevant Armlet Pro lines. Include the block from `DEATH` through `DEATH_END` with `DEATH_RISK` and nearby `DEATH_LATE` entries. The closest `PROFILE`, `ACK`, `CONTACT`, `RECOVERY`, `BUDGET` and `GUARD_COMPARE` lines help explain the outcome.
 4. Remove personal data and unrelated entries before sharing the excerpt and a short description of the hero, item and timing.
 
+## Changes in 1.2.0
+
+### Forecast, history and HUD
+
+- Timing corrections are tracked by source and attack or spell. They require four unambiguous contacts, use up to 12 samples, and expire after inactivity.
+- Recovery estimates prefer three visible cycles and can use four validated inferred cycles. The planner tests early and late impacts as well as ticks coinciding with the nearest and strongest projectiles.
+- Death review reconciles net HP changes between frames and rejects large unexplained jumps. Results cover recorded damage and one reset.
+- The mini HUD shows Abuse status, the HP threshold and a short status. It keeps at most 12 extra pixels when text shrinks. Hover for details. Thresholds and new danger update immediately. During periodic damage the warning stays visible for up to 0.8 seconds after the danger passes, without stale numbers.
+- If the HUD reads **Abuse off**, enable **Armlet Abuse** under **Main**. Auto threshold pauses while native Abuse is off. The PANEL log entry shows Abuse status, item and threshold.
+- During periodic damage, three consistent health pulses allow credit for up to three upcoming gains. Hits, isolated heals and changes to max HP do not count as passive regen. Uncertain timing disables the credit. Future regen is excluded after a simulated reset.
+- For effects with a known period, two consecutive hits from the same source at the expected interval establish tick timing even if stacks change. Duplicate hits from one effect, missed ticks and source changes require confirmation again. PLAN records reason, effect and synced. An incomplete reset forecast cannot defer a threshold increase.
+
+### Choosing a reset time
+
+The planner compares holding with resetting now, on the next tick and after the first impact group. It also checks later ticks and a delayed response. Barriers are consumed once per branch and recovery cannot undo an earlier lethal hit. The same logic applies across heroes with separate gain profiles for Armlet and Berserker's Sabatons.
+
+The script can defer a raise across current HP for one tick and reassess when a reset is lethal at both modeled delays. This requires at least two committed impacts, survival while holding even with potential attacks, stable item state and complete data. Custom limits are preserved. The built-in Abuse module retains control of the item and its enable switch.
+
+Uncertain damage ticks are tested at early and late times and aligned with an incoming projectile. Recent frame and latency samples inform timing sensitivity. After three visible cycles per item, the planner uses the 90th percentile of excess time to the first gain. Inferred recoveries remain separate.
+
+Debug logs include PLAN forecasts, EPISODE outcomes, GATE crossings by threshold or health, and GATE_RESULT observations. Death history includes DEATH_REVIEW for a possible alternative, a slider limit, failure across tested single-reset timings, or insufficient evidence. These observations cannot prove which action triggered a recovery.
+
+### Threshold limits
+
+- The menu now has two options. Profiles saved with the old `Basic` mode switch to `Auto`. Your saved minimum and maximum remain available under `Custom limits`.
+- The optional manual floor applies to both modes. If enabled, your original Umbrella value can limit how far the threshold drops even in `Auto`.
+
 ## Changes in 1.1.0
 
 - **Auto** uses 200-500 HP. The threshold rises immediately. Once threats subside, the hold timer and recent peaks govern decreases. The idle target is 200 HP unless a higher floor is configured.
-- **Custom limits** use the same forecast within your range. **Basic** keeps the previous damage sum plus margin. Menu order and saved values stay intact. The optional manual floor applies to every mode.
+- **Custom limits** use the same forecast within your range. The optional manual floor applies to both modes.
 - Frame time, latency, tick interval and toggle time affect the forecast window. Attacks, projectiles and known periodic damage arriving on the same tick are grouped. An enemy outside attack and spell reach adds no flat penalty.
 - Auto estimates peak HP loss through the sequence of impacts. It checks observed health changes, space below maximum HP and a recovery already in progress on Armlet or Sabatons. Later healing cannot erase earlier damage. Typed barriers are applied before shared capacity, which can only be spent once.
 - Recovery and shields can offset only the reserve above damage. Lethal risk or unreliable data suppresses the discount. For a 300 damage hit with 60 reserve and 50 matching shield, the target may drop from 360 to 310 HP. Lowering still respects the hold timer.

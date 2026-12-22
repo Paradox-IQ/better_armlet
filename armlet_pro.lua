@@ -308,7 +308,7 @@ local qLocalization = (function()
 
 	return lib
 end)()
-local BUILD = "1.1.0"
+local BUILD = "1.2.0"
 local localization = qLocalization.new({
     en = {
         at_layout = "Layout",
@@ -351,16 +351,15 @@ local localization = qLocalization.new({
         at_limits = "Threshold range",
         at_auto_range = "Auto · 200-500 HP",
         at_my_range = "Custom limits",
-        at_all_range = "Basic · 200-500 HP",
         at_min_hp = "Minimum HP",
         at_max_hp = "Maximum HP",
-        at_limits_tip = "Auto and Custom project HP at each impact. Basic uses total damage. All modes use frame time and latency. Set limits in the gear menu. An enabled manual floor has priority.",
+        at_limits_tip = "Auto uses 200-500 HP. Set your own minimum and maximum in the gear menu. Both options use the same forecast. Your manual floor still applies.",
         at_bound_tip = "Use multiples of 10 HP. The minimum rounds up, the maximum rounds down. An empty range pauses writes.",
         at_group_main = "Armlet Pro",
         at_group_pill = "Status pill",
         at_enable = "Auto threshold",
-        at_enable_tip = "Enable Armlet Abuse separately. Adjusts HP Threshold only.\nA manual change takes priority until you turn Auto off and on.",
-        at_gear_calc = "Calculation · v1.1.0",
+        at_enable_tip = "Enable Armlet Abuse under Main. Armlet Pro adjusts the HP threshold. Umbrella toggles the item.\nAfter a manual change, turn Auto threshold off and on to resume.",
+        at_gear_calc = "Calculation · v1.2.0",
         at_dot = "Periodic damage",
         at_onhit = "Bonus damage on attacks",
         at_onhit_tip = "Include attack modifiers in each matching attack. Estimates depend on available data.",
@@ -370,7 +369,7 @@ local localization = qLocalization.new({
         at_radius = "Enemy search radius",
         at_radius_tip = "For heroes and illusions. Incoming projectiles are tracked separately.",
         at_margin = "Threshold margin",
-        at_margin_tip = "Reserve above damage. Auto can use part of this reserve when HP recovers or a barrier is present.",
+        at_margin_tip = "Reserve above damage. The forecast can use part of this reserve when HP recovers or a barrier is present.",
         at_hold = "Lower after",
         at_hold_tip = "Time below the current threshold before lowering it. Increases are immediate.",
         at_keep_manual_floor = "Keep my threshold as minimum",
@@ -382,13 +381,13 @@ local localization = qLocalization.new({
         at_sabatons = "Use HP Threshold for Sabatons",
         at_sabatons_tip = "Off keeps the current HP threshold and shows a suggestion. Turn on to let Armlet Pro update the slider for Sabatons. Native support for the boots is unverified.",
         at_debug = "Debug log",
-        at_debug_tip = "Log decisions and compare experimental estimates. They do not change the slider.",
+        at_debug_tip = "Log decisions and compare forecasts without changing the threshold.",
         at_pill = "Status pill",
-        at_pill_tip = "The heart shows the current HP threshold. Hover for details. Drag to move.",
+        at_pill_tip = "Abuse shows native control. If Abuse is off, enable it under Main. Hover for details or drag to move.",
         at_gear_pill = "Appearance",
         at_pill_scale = "Size",
         at_pill_mini = "Mini HUD",
-        at_pill_mini_tip = "A warning takes priority over the threshold and rating. ! −100 HP means incoming damage exceeds projected HP by 100. Hover for details.",
+        at_pill_mini_tip = "Shows Abuse status, the HP threshold and a short warning. −100 HP means incoming damage exceeds projected HP by 100. Hover for details.",
         at_pill_blur = "Background blur",
         at_pill_cause = "Show damage sources",
         at_pill_cause_tip = "Top contributors to the current estimate",
@@ -416,7 +415,7 @@ local localization = qLocalization.new({
         at_upd_m_ask = "Ask me",
         at_upd_m_auto = "Auto",
         at_upd_m_off = "Off",
-        at_upd_status_lbl = "v1.1.0",
+        at_upd_status_lbl = "v1.2.0",
         at_upd_check = "Check / Update",
         at_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
         at_upd_changelog = "What's New",
@@ -500,16 +499,15 @@ local localization = qLocalization.new({
         at_limits = "Границы порога",
         at_auto_range = "Авто · 200-500 HP",
         at_my_range = "Свои границы",
-        at_all_range = "Базовый · 200-500 HP",
         at_min_hp = "Минимум HP",
         at_max_hp = "Максимум HP",
-        at_limits_tip = "Авто и свои границы учитывают изменение HP к попаданиям. Базовый суммирует урон. Пинг и FPS важны во всех режимах. Свои границы в шестерёнке. Ручной минимум имеет приоритет.",
+        at_limits_tip = "Авто работает от 200 до 500 HP. Свои минимум и максимум задай в шестерёнке. Расчёт одинаковый. Ручной минимум сохраняет приоритет.",
         at_bound_tip = "Шаг расчёта 10 HP. Минимум округляется вверх, максимум вниз. При пустом диапазоне запись приостановлена.",
         at_group_main = "Armlet Pro",
         at_group_pill = "Плашка",
         at_enable = "Авто-порог",
-        at_enable_tip = "Включи Armlet Abuse отдельно. Скрипт меняет только порог HP.\nПосле ручной правки для возврата к автоматике выключи и включи авто-порог.",
-        at_gear_calc = "Расчёт · v1.1.0",
+        at_enable_tip = "Включи Абуз Армлета на вкладке Основной. Armlet Pro меняет порог HP, а Umbrella переключает предмет.\nПосле ручной правки выключи и включи Авто-порог, чтобы вернуть автоматику.",
+        at_gear_calc = "Расчёт · v1.2.0",
         at_dot = "Периодический урон",
         at_onhit = "Доп. урон от атак",
         at_onhit_tip = "Учитывать прибавки в составе каждого подходящего удара. Точность зависит от доступных данных.",
@@ -531,13 +529,13 @@ local localization = qLocalization.new({
         at_sabatons = "Применять порог для Sabatons",
         at_sabatons_tip = "Если выключено, видны текущий порог и совет. Если включено, Armlet Pro меняет ползунок и для Sabatons. Поддержка сапог в штатном Abuse не проверена.",
         at_debug = "Отладка в лог",
-        at_debug_tip = "Записывает решения и сравнивает экспериментальные оценки без их влияния на ползунок.",
+        at_debug_tip = "Записывает решения и сравнивает прогнозы без влияния на ползунок.",
         at_pill = "Плашка статуса",
-        at_pill_tip = "Сердце показывает текущий порог в меню. Наведи мышь для подробностей. Перетащи, чтобы переместить.",
+        at_pill_tip = "Abuse означает штатное управление. Если видишь Abuse выкл, включи его на вкладке Основной. Наведи мышь для подробностей или перетащи плашку.",
         at_gear_pill = "Оформление",
         at_pill_scale = "Размер",
         at_pill_mini = "Мини-плашка",
-        at_pill_mini_tip = "При опасности предупреждение заменяет порог и оценку. Метка ! −100 HP означает, что к удару не хватит примерно 100 HP. Наведи мышь для подробностей.",
+        at_pill_mini_tip = "Показывает статус Abuse, порог HP и короткое предупреждение. Метка −100 HP означает, что к удару не хватит примерно 100 HP. Наведи мышь для подробностей.",
         at_pill_blur = "Размытие фона",
         at_pill_cause = "Показывать урон врагов",
         at_pill_cause_tip = "Основные источники урона в текущей оценке",
@@ -565,7 +563,7 @@ local localization = qLocalization.new({
         at_upd_m_ask = "Спрашивать",
         at_upd_m_auto = "Авто",
         at_upd_m_off = "Выкл",
-        at_upd_status_lbl = "v1.1.0",
+        at_upd_status_lbl = "v1.2.0",
         at_upd_check = "Проверить / Обновить",
         at_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
         at_upd_changelog = "Что нового",
@@ -618,24 +616,41 @@ local K = {
 	DB_KEY = "armlet_pro",
 	FINGERPRINT_KEY = "at_group_main",
 	ICON_PATH = "panorama/images/items/armlet_png.vtex_c",
-	VERSION = "v1.1.0",
+	VERSION = "v1.2.0",
 	CHANGELOG = {
 		ru = {
-			"Переработан адаптивный автопорог: убран искусственный минимум 350 HP, теперь используется полный диапазон 200-500 HP с возвратом к 200 HP без угроз",
-			"Алгоритм прогнозирует потерю HP с учетом текущего и максимального здоровья, регенерации, пинга, FPS, сопротивлений, барьеров и восстановления HP предметом",
-			"Учитываются количество угроз, скорость атак, летящие снаряды, периодический и дополнительный урон, а также порядок одновременных попаданий",
-			"Общая логика работает для всех героев, Armlet и Sabatons; ручные границы, ручной минимум и сохраненные настройки меню сохранены",
-			"Прежняя формула по сумме урона доступна в режиме Базовый; в отладочный лог добавлено событие BUDGET для разбора решений",
+			"Armlet Pro рассчитывает порог HP для Armlet и Sabatons. Предмет переключает штатный Armlet Abuse, его нужно включить на вкладке Основной",
+			"Автопорог сравнивает несколько моментов сброса и может отложить опасное повышение порога на один тик",
+			"Прогноз учитывает время полёта снарядов от разных источников, одновременные попадания и стабильную регенерацию при периодическом уроне. Изменение силы тика больше не сбивает его расписание",
+			"Мини-плашка показывает статус Abuse и сжимается после предупреждений. В журнале видны причины неполного прогноза и изменения HP перед смертью",
+			"Остались Авто и Свои границы. Старый режим Базовый переходит в Авто с сохранением настроек",
 		},
 		en = {
-			"Reworked adaptive auto-threshold: removed the artificial 350 HP floor so Auto uses the full 200-500 HP range and returns to 200 HP when clear",
-			"Forecasts HP loss using current and max HP, regeneration, latency, FPS, resistances, barriers, and active item HP recovery",
-			"Accounts for threat count, attack speed, incoming projectiles, periodic and bonus attack damage, and the sequence of simultaneous hits",
-			"Unified logic applies across all heroes for both Armlet and Sabatons while preserving custom limits, manual floors, and saved menu settings",
-			"The previous damage-sum formula remains available in Basic mode; added BUDGET debug log entries for decision diagnostics",
+			"Armlet Pro calculates the HP threshold for Armlet and Sabatons. Enable native Armlet Abuse under Main to toggle the item",
+			"Auto threshold compares several reset timings and can delay a risky threshold increase by one tick",
+			"Forecasts account for flight timing by source, overlapping hits and stable regen during damage over time. Changes in damage can preserve a confirmed tick schedule",
+			"The mini HUD shows Abuse status and shrinks after alerts. Logs explain incomplete forecasts and HP changes before death",
+			"The two range options are Auto and Custom limits. Older Basic profiles switch to Auto and keep their settings",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.2.0",
+			ru = {
+				"Armlet Pro рассчитывает порог HP для Armlet и Sabatons. Предмет переключает штатный Armlet Abuse, его нужно включить на вкладке Основной",
+				"Автопорог сравнивает несколько моментов сброса и может отложить опасное повышение порога на один тик",
+				"Прогноз учитывает время полёта снарядов от разных источников, одновременные попадания и стабильную регенерацию при периодическом уроне. Изменение силы тика больше не сбивает его расписание",
+				"Мини-плашка показывает статус Abuse и сжимается после предупреждений. В журнале видны причины неполного прогноза и изменения HP перед смертью",
+				"Остались Авто и Свои границы. Старый режим Базовый переходит в Авто с сохранением настроек",
+			},
+			en = {
+				"Armlet Pro calculates the HP threshold for Armlet and Sabatons. Enable native Armlet Abuse under Main to toggle the item",
+				"Auto threshold compares several reset timings and can delay a risky threshold increase by one tick",
+				"Forecasts account for flight timing by source, overlapping hits and stable regen during damage over time. Changes in damage can preserve a confirmed tick schedule",
+				"The mini HUD shows Abuse status and shrinks after alerts. Logs explain incomplete forecasts and HP changes before death",
+				"The two range options are Auto and Custom limits. Older Basic profiles switch to Auto and keep their settings",
+			},
+		},
 		{
 			ver = "v1.1.0",
 			ru = {
@@ -1355,7 +1370,17 @@ do
     widgets.dot:ToolTip("at_dot_tip")
     widgets.onhit = mainGroup:Switch("at_onhit",true)
     widgets.onhit:ToolTip("at_onhit_tip")
-    widgets.limits = mainGroup:Combo("at_limits", {"at_auto_range","at_my_range","at_all_range"}, 0)
+    do
+        -- Read index 2 before a two-entry widget could clamp it to Custom (1).
+        -- The temporary alias is removed synchronously, before the first draw.
+        local choices={"at_auto_range","at_my_range"}
+        choices[3]=choices[1]
+        widgets.limits = mainGroup:Combo("at_limits", choices, 0)
+        local saved=widgets.limits:Get()==1 and 1 or 0
+        choices[3]=nil
+        widgets.limits:Update(choices)
+        if widgets.limits:Get()~=saved then widgets.limits:Set(saved) end
+    end
     widgets.limits:ToolTip("at_limits_tip")
     local limits = widgets.limits:Gear("at_my_range")
     widgets.min_hp = limits:Slider("at_min_hp",200,500,350,"%d HP")
@@ -1468,7 +1493,7 @@ local function tickAt(t,dt)
 end
 
 local controls,combat,events,hud,script,periodic = {},{},{},{},{},{}
-local bonus,history={},{}
+local bonus,history,planner={},{},{}
 local view={version=0,life=0,visible=false,now=0,status="waiting",notifyUntil=0,holdLeft=0}
 local function savedNumber(group,key,default)
     if db then
@@ -1535,6 +1560,8 @@ local function interruptLower()
     view.holdLeft=0
 end
 local function invalidate()
+    state.probe,state.sliderAck,state.planLog,state.planAt=nil,nil,nil,nil
+    state.episode,state.receipt=nil,nil
     periodic.reset()
     bonus.reset()
     state.lastPing=nil
@@ -1627,6 +1654,10 @@ local function acknowledge(value)
     lease.own=value
     lease.seen=value
     view.thr=value
+    if p.reason=="RAISE" then
+        state.sliderAck={before=p.before,value=value,seq=p.seq,t=view.now,epoch=state.epoch,
+            hp=p.hp,issued=p.when,on=p.on}
+    end
     if controls.history:Get() then history.ack(p.seq,value) end
     if p.seq~=state.seq then
         state.dirty=true
@@ -1690,6 +1721,7 @@ local function setThreshold(w,want,reason)
     if not lease.base then lease.base=before end
     local grace=clamp(3*tickInterval(),0.10,0.25)
     lease.pending={seq=state.seq,before=before,want=want,reason=reason,when=view.now,deadline=view.now+grace}
+    lease.pending.hp,lease.pending.on=state.lastHP,view.itemOn
     if state.debug then state.requests=(state.requests or 0)+1 end
     local ok,err=pcall(w.Set,w,want)
     if not ok then
@@ -1972,9 +2004,27 @@ local function installPeriodic()
             observed[id]=s
         end
         local dt=s.at and now-s.at
+        -- A changing stack count changes damage, not necessarily its schedule.
+        -- Keep a separate clock only for a known cadence and a single source.
+        local def=defs[name]
+        local period=def and (type(def.period)=="string" and value(a,def.period) or def.period)
+        if finite(period) and period>.055 and period<=4.1 then
+            local slack=min(.055,period*.17)
+            local same=s.source==source and s.name==name and s.ability==a and s.step==period
+            if same and not s.same and dt and math.abs(dt-period)<=slack then
+                s.beats=min(12,(s.beats or 1)+1)
+                s.scatter=max(math.abs(dt-period),(s.scatter or 0)*.75)
+            else
+                s.beats,s.scatter=1,0
+            end
+            s.step,s.ability=period,a
+        else
+            s.beats,s.step,s.ability=nil,nil,nil
+        end
         if s.name~=name or s.source~=source or not dt or dt<=.055 or dt>4.1 then
             if dt and dt>=0 and dt<=.055 and s.source==source and s.name==name then
                 s.same=true
+                s.beats=0
                 s.run=0
                 return
             end
@@ -1988,7 +2038,7 @@ local function installPeriodic()
         end
         s.name,s.source,s.at,s.damage,s.same=name,source,now,d.damage,false
         s.kind=class(a)
-        s.expires=now+min(4.3,(s.period or 4)+.09)
+        s.expires=now+min(4.3,(s.step or s.period or 4)+.09)
         if s.run>=3 or defs[name] then mark() end
     end
 
@@ -2147,10 +2197,11 @@ local function installPeriodic()
         if damage<=0 or not finite(damage) then return end
         c.dotMinTicks,c.dotMaxTicks=c.dotMinTicks+low,c.dotMaxTicks+high
         c.dotExtra=c.dotExtra+(high-low)*damage
+        planner.phase(c,damage,step,blocked,finish,low,high)
         for i=1,low do c:add(name,"dot",id,damage,nil,name,kind,false) end
         c.dotDamage,c.dotTicks=c.dotDamage+low*damage,c.dotTicks+low
     end
-    local function project(c,id,name,kind,amount,step,anchor,stop,measured,stacks,regular)
+    local function project(c,id,name,kind,amount,step,anchor,stop,measured,stacks,regular,spread)
         c.dotActive=true
         local eta
         if finite(anchor) and anchor<=c.now and c.now-anchor<3600 then
@@ -2161,6 +2212,7 @@ local function installPeriodic()
         local uncertainPhase=not eta or stacks
         if uncertainPhase then
             c.dotPartial=true
+            c.phaseSource=c.phaseSource or name
             if regular and not stacks then return boundedTicks(c,id,name,kind,amount,step,left) end
             eta=min(step,c.horizon,max(0,left))
         end
@@ -2170,8 +2222,16 @@ local function installPeriodic()
             local damage=measured and (mult>0 and amount or 0) or amount*mult
             if damage>0 then
                 local instant=eta
-                if uncertainPhase then instant=nil end
+                if uncertainPhase then
+                    instant=nil
+                    planner.phase(c,damage,step,max(0,eta-step),eta,1,1)
+                end
+                local previous=#c.rows
                 c:add(name,"dot",id,damage,instant,name,kind,false)
+                if spread and instant and #c.rows>previous then
+                    c.rows[#c.rows].spread=spread
+                    c.etaSpread=max(c.etaSpread,spread)
+                end
                 c.dotDamage=c.dotDamage+damage
                 c.dotTicks=c.dotTicks+1
             end
@@ -2192,14 +2252,21 @@ local function installPeriodic()
             if raw then
                 if hasFlag(s,"partial") then c.dotPartial=true end
                 local anchor=g.born
-                local synced=obs and obs.run>=3 and math.abs(period-obs.period)<max(.05,period*.12)
-                if synced then anchor=obs.at end
+                local synced=obs and not obs.same and obs.ability==g.a and obs.step==period
+                    and (obs.beats or 0)>=2 and obs.at+period>c.now+.00001
+                    and (not finite(g.born) or g.born<=obs.at+c.tick)
+                local spread
+                if synced then
+                    anchor=obs.at
+                    spread=max(c.tick,obs.scatter or 0)
+                    c.syncedDots=c.syncedDots+1
+                end
                 local rolling=not synced and ((hasFlag(s,"stacks") and (g.count~=1 or g.instances>1))
                     or (hasFlag(s,"conditional") and (g.count>1 or g.instances>1)))
                 local regular=g.instances==1 and not (hasFlag(s,"partial") or hasFlag(s,"stacks")
                     or hasFlag(s,"conditional") or hasFlag(s,"ramp") or hasFlag(s,"increase")
                     or hasFlag(s,"current") or hasFlag(s,"trail") or hasFlag(s,"aura"))
-                project(c,g.id,g.name,kind,raw,period,anchor,g.stop,false,rolling,regular)
+                project(c,g.id,g.name,kind,raw,period,anchor,g.stop,false,rolling,regular,spread)
                 return
             end
         end
@@ -3003,7 +3070,53 @@ do
         list[#list] = nil
     end
 
+    -- Keep matching and expiry on the uncorrected clock. Never train a
+    -- predictor against its own corrected ETA or against ambiguous orbs.
+    local clocks,clockCount={},0
+    local function timingKey(p)
+        return p.sid.."/"..p.name.."/"..p.spell
+    end
+    local function learn(p,now,dt)
+        local e=p.hit-now
+        if not finite(e) or math.abs(e)>math.min(.15,4*dt)+.001 or p.radius or now<=p.born then return end
+        local k=timingKey(p)
+        local q=clocks[k]
+        if not q then
+            if clockCount>=64 then
+                local stale,oldest=nil,math.huge
+                for id,v in pairs(clocks) do if v.at<oldest then stale,oldest=id,v.at end end
+                clocks[stale]=nil
+                clockCount=clockCount-1
+            end
+            clockCount=clockCount+1
+        end
+        if not q or now-q.at>12 or now<q.at or math.abs(p.speed-q.speed)>q.speed*.15 then
+            q={pos=0,speed=p.speed,sorted={},shift=0,spread=0}
+            clocks[k]=q
+        end
+        q.pos=q.pos%12+1
+        q[q.pos],q.at=e,now
+        if #q<4 then return end
+        local a=q.sorted
+        for i=1,#q do a[i]=q[i] end
+        table.sort(a)
+        local median=(a[math.ceil(#a/2)]+a[math.floor(#a/2)+1])*.5
+        local span=math.max(median-a[math.ceil(#a*.15)],a[math.ceil(#a*.85)]-median)
+        local bound=math.min(.1,3*dt)
+        q.shift=span<=dt*1.6 and clamp(median,-bound,bound) or 0
+        q.spread=math.min(bound,span+math.abs(median-q.shift))
+        if state.debug and (#q==4 or q.pos==12) then
+            trace("event=FLIGHT_CLOCK src=%d spell=%s n=%d shift_ms=%.0f scatter_ms=%.0f",p.sid,p.spell,#q,q.shift*1000,q.spread*1000)
+        end
+    end
+    local function correction(p,now)
+        if clockCount==0 or p.radius then return 0,0 end
+        local q=clocks[timingKey(p)]
+        if not q or #q<4 or now<q.at or now-q.at>12 or math.abs(p.speed-q.speed)>q.speed*.15 then return 0,0 end
+        return q.shift,q.spread
+    end
     function events.reset()
+        clocks,clockCount={},0
         shots, casts, splashes, lines = {}, {}, {}, {}
         state.contactDirty, state.contacts = nil, 0
         blockedUntil, serial = nil, 0
@@ -3334,11 +3447,15 @@ do
             method="direct"
         end
         if not best or tied then return end
+        if candidates==1 and not mixed and NPC.GetUnitName(d.source)==best.name then
+            learn(best,now,dt)
+        end
         best.landed,best.closed=now,true
         best.expires=math.max(now+settings.PROJ_GRACE,best.nextShot or now)
         state.dirty,state.contactDirty=true,true
         state.contacts=(state.contacts or 0)+1
         if state.debug then
+            planner.contact(now,sid,d.damage,best.hit)
             trace("event=CONTACT t=%.3f src=%d dst=%d kind=%s match=%s early_ms=%.0f amount=%.1f",
                 now,sid,dst,spell,method,(best.hit-now)*1000,d.damage)
         end
@@ -3408,12 +3525,15 @@ do
                 else
                     f.spells[p.spell] = true
                 end
-                local eta = p.hit - ctx.now
-                if eta < -1e-6 then p.closed = true end
+                local shift,spread=correction(p,ctx.now)
+                local raw=p.hit-ctx.now
+                local eta=raw-shift
+                -- An early prediction must not retire an unconfirmed missile.
+                if math.max(eta,raw)<-1e-6 then p.closed=true end
                 if p.closed then
                     if (p.landed or p.hit)+settings.PROJ_GRACE>=ctx.now then ctx.recentImpact = true end
                 elseif eta > ctx.horizon + 1e-6 then
-                    local due = p.hit - ctx.horizon
+                    local due = ctx.now+eta-ctx.horizon
                     if not ctx.wake or due < ctx.wake then ctx.wake = due end
                 else
                     eta = math.max(0, eta)
@@ -3435,7 +3555,13 @@ do
                             ctx.barrierDamage=ctx.barrierDamage+(p.barrierDamage or 0)
                             if not p.barrierDamage or p.kind~="phys" then ctx.barrierUncertain=true end
                         end
+                        local n=#ctx.rows
                         ctx:add(p.name, "projectile", p.sid, amount, eta, p.spell, p.kind, true,extra,method)
+                        if #ctx.rows>n then
+                            local row=ctx.rows[n+1]
+                            row.shift,row.spread=shift,spread
+                            ctx.etaSpread=math.max(ctx.etaSpread,spread)
+                        end
                     end
                 end
             end
@@ -3630,6 +3756,7 @@ function Snapshot:add(name,kind,id,dmg,eta,source,class,flight,extra,method)
     r.name,r.kind,r.sourceID,r.window=name,kind,id,dmg
     r.eta,r.src,r.class,r.flight=eta,source,class,flight
     r.extra,r.method=extra or 0,method
+    r.shift,r.spread=0,0
     self.bonusDamage=self.bonusDamage+r.extra
     if flight then
         local u=Entity.Get(id)
@@ -3668,7 +3795,6 @@ local function startSnapshot(hero,now,dt,quick,tick)
     c.window=(state.lastPing or 0)+clamp(number(frame,dt),0,0.2)+dt+state.toggle
     c.horizon=c.window+settings.ABUSE_RECOVER
     c.quick,c.debug,c.incomplete=quick,state.debug,not sampled or not finite(frame) or frame<0 or (state.uncertainUntil or -math.huge)>now
-    c.adaptive=controls.limits:Get()~=2
     c.first,c.second,c.latest,c.impact,c.after,c.firstDamage=nil,nil,0,nil,nil,0
     c.need,c.single,c.seen,c.leader,c.source=0,0,0,nil,nil
     c.wake,c.hint,c.gapRisk=nil,nil,false
@@ -3676,6 +3802,12 @@ local function startSnapshot(hero,now,dt,quick,tick)
     c.phaseSource=nil
     c.dotDamage,c.dotTicks,c.spears,c.dotActive,c.dotPartial,c.dotUnknown=0,0,0,false,false,nil
     c.dotMinTicks,c.dotMaxTicks,c.dotExtra=0,0,0
+    c.phases,c.phaseCount,c.phaseOverflow=c.phases or {},0,false
+    c.syncedDots,c.phaseSource=0,nil
+    c.plan,c.planBlocked=nil,false
+    c.planWindow,c.jitter,c.calibrated=nil,nil,false
+    c.etaSpread,c.clockSource=0,"base"
+    c.poolP,c.poolM,c.poolA=nil,nil,nil
     c.bonusDamage,c.spearRaw,c.spearMods,c.nativeCalls=0,0,0,0
     c.dotDirty=state.dotDirty
     state.dotDirty=nil
@@ -3761,6 +3893,124 @@ local function scan(c)
     end
 end
 
+-- Observe the native module passively. An ACK is a slider readback, not a toggle.
+do
+    local max,min=math.max,math.min
+    local function ms(x) return x and math.floor(x*1000+.5) or -1 end
+    planner.ms=ms
+    local function clock()
+        local db=state.timing
+        if not db or db.hero~=state.heroId then
+            db={hero=state.heroId}
+            state.timing=db
+        end
+        local key=view.boots and "boots" or "arm"
+        if not db[key] then db[key]={visible={},inferred={},frames={},ping={}} end
+        return db[key]
+    end
+    -- Bounded rolling percentiles, sorted on insertion only.
+    local function add(list,value,capacity)
+        list.pos=(list.pos or 0)%capacity+1
+        list[list.pos]=value
+        local ordered=list.ordered or {}
+        list.ordered=ordered
+        for i=1,#list do ordered[i]=list[i] end
+        table.sort(ordered)
+        list.p90=ordered[math.ceil(#list*.9)]
+    end
+    function planner.sample(r,t,dt,step)
+        if r.kind=="activation" or r.firstStage~=1 or r.steps<4 or r.first<r.active then return end
+        local elapsed=r.first-r.active-step
+        if math.abs(elapsed)>max(.07,dt*2+.002) or t-r.active>settings.ABUSE_RECOVER+max(.07,dt*2+.002) then return end
+        local series=clock()[r.kind]
+        add(series,clamp(elapsed,0,2*dt),16)
+        trace("event=CALIBRATE item=%s source=%s n=%d residual_ms=%d p90_ms=%d",
+            view.itemName,r.kind,#series,ms(max(0,elapsed)),ms(series.p90))
+    end
+    function planner.offset(s)
+        local db=clock()
+        if #db.visible>=3 then return db.visible.p90,"visible" end
+        -- Only full, validated six-stage recoveries date the ramp.
+        -- This is a residual from its start, never a command latency.
+        if #db.inferred>=4 then
+            return math.max(s.lastVisible or 0,db.inferred.p90),"inferred"
+        end
+        return s.lastVisible or 0,"base"
+    end
+    function planner.window(c,s)
+        local timing=clock()
+        local frame=number(GlobalVars.GetAbsFrameTime(),c.tick)
+        local ping=state.lastPing or 0
+        if timing.at~=c.tickId and not c.incomplete then
+            add(timing.frames,clamp(frame,0,.2),24)
+            add(timing.ping,ping,24)
+            timing.at=c.tickId
+        end
+        local late,source=planner.offset(s)
+        local jitter=max(0,(timing.frames.p90 or frame)-frame)+max(0,(timing.ping.p90 or ping)-ping)
+        c.planWindow=c.window+late
+        c.jitter=max(c.tick,min(.25,jitter),max(0,(timing.inferred.p90 or 0)-late))
+        c.calibrated,c.clockSource=source~="base",source
+    end
+    function planner.bound(hp,low,high)
+        if not low or not high or not finite(hp) then return "unknown" end
+        if low>=high then return "fixed" end
+        if hp<low then return "below_min" end
+        if hp>high then return "above_max" end
+        if hp==high or hp==low then return "edge" end
+        return "crossable"
+    end
+    function planner.monitor(t,hp,dt,hero)
+        local s=state.cycle
+        local ack=state.sliderAck
+        state.sliderAck=nil
+        if not state.debug or not s or s.badFrame or not finite(hp) or permissions(hero)~="ok" then
+            state.probe=nil
+            return
+        end
+        local q=state.probe
+        if not q or q.epoch~=state.epoch or t<q.t or t-q.t>max(.15,2*dt+.001) then
+            q={epoch=state.epoch,t=t}
+            state.probe=q
+        end
+        local p=q.pending
+        if p then
+            local r=s.ramp
+            if t-p.at>1.3 or (view.thr~=p.T and not p.off and not p.kind) then
+                trace("event=GATE_RESULT seq=%d via=%s result=%s off_ms=%d T=%d",
+                    p.seq,p.via,t-p.at>1.3 and "no_confirmed_cycle" or "threshold_changed",ms(p.off),p.T)
+                q.pending=nil
+            end
+        end
+        local raise=ack and ack.epoch==state.epoch and ack.on and finite(ack.hp) and ack.before<ack.hp and ack.value>ack.hp
+        local fall=q.on and q.T==view.thr and finite(q.T) and q.hp>q.T and hp<q.T and view.itemOn
+        if raise or (fall and not s.ramp and s.cap==q.cap) then
+            local via=raise and ((ack.t>ack.issued and hp~=ack.hp) and "mixed" or "slider") or "health"
+            if not q.pending then
+                q.pending={at=raise and ack.t or t,via=via,seq=raise and ack.seq or state.seq,T=view.thr,
+                    count=s.visible+s.inferred}
+                trace("event=GATE seq=%d item=%s via=%s hp=%.1f T=%d",q.pending.seq,view.itemName,via,
+                    raise and ack.hp or hp,view.thr)
+            end
+        end
+        p=q.pending
+        if p then
+            if q.on and not view.itemOn and not p.off then p.off=t-p.at end
+            local r=s.ramp
+            if r and r.at>=p.at and r.kind~="activation" then
+                p.kind=r.kind
+                p.active=r.active-p.at
+                if r.first then p.gain=r.first-p.at end
+            end
+            if s.visible+s.inferred>p.count and p.kind then
+                trace("event=GATE_RESULT seq=%d item=%s via=%s result=%s off_ms=%d active_ms=%d gain_ms=%d full_ms=%d",
+                    p.seq,view.itemName,p.via,p.kind,ms(p.off),ms(p.active),ms(p.gain),ms(t-p.at))
+                q.pending=nil
+            end
+        end
+        q.t,q.on,q.hp,q.cap,q.T=t,view.itemOn,hp,s.cap,view.thr
+    end
+end
 local recovery={}
 do
     local max,min,abs=math.max,math.min,math.abs
@@ -3800,7 +4050,7 @@ do
         if not i or i<r.stage or elapsed>(i+1)*step+tolerance then return false end
         if i==r.stage then return true end
         if abs(elapsed-i*step)>tolerance then return false end
-        r.first=r.first or t
+        if not r.first then r.first,r.firstStage=t,i end
         r.stage,r.steps,r.extra=i,r.steps+1,extra
         state.dirty,state.recoveryDirty=true,true
         if i==6 then
@@ -3810,6 +4060,8 @@ do
             elseif r.kind=="inferred" then s.inferred=s.inferred+1 end
             s.firstDelay,s.duration=r.first-r.at,t-r.at
             s.late=clamp(r.first-r.active-step,0,dt*2)
+            if r.kind=="visible" and r.firstStage==1 and r.steps>=4 then s.lastVisible=s.late end
+            planner.sample(r,t,dt,step)
             trace("event=RECOVERY t=%.3f kind=%s item=%s steps=%d first_ms=%.0f full_ms=%.0f visible=%d inferred=%d",
                 t,r.kind,view.itemName,r.steps,s.firstDelay*1000,s.duration*1000,s.visible,s.inferred)
             s.ramp=nil
@@ -3818,23 +4070,31 @@ do
     end
     local function observeNet(s,hp,cap,t,dt)
         if not s.time then return end
+        local age=s.pulse and t-s.pulse
         if s.hurt then
-            -- Do not learn external hits as passive health loss.
-            s.hurt,s.pulse,s.regen,s.run=nil,nil,nil,nil
+            -- Skip contaminated deltas, including overheal and absorbed damage.
+            -- An intervening hit does not invalidate the cadence of clean pulses.
+            s.hurt=nil
+            if not age or age>=step-.001 or cap~=s.cap or hp>=cap then
+                s.pulse,s.regen,s.run=nil,nil,nil
+            end
             return
         end
         local delta=hp-s.hp-(cap-s.cap)
-        if delta==0 then return end
-        local age=s.pulse and t-s.pulse
+        if delta==0 then
+            if age and age>step+min(.045,dt+.003) then s.pulse,s.regen,s.run=nil,nil,nil end
+            return
+        end
         if delta < -12 or delta>max(25,cap*.015) then
             s.pulse,s.regen,s.run=nil,nil,nil
             return
         end
         if age and abs(age-step)<=min(.045,dt+.003)
             and abs(delta-s.delta)<=max(2,abs(delta)*.25) then
-            s.regen=min(delta,s.delta)
+            s.regen=min(delta,s.delta,s.previousDelta or s.delta)
             s.run=(s.run or 1)+1
         else s.regen,s.run=nil,1 end
+        s.previousDelta=s.run>1 and s.delta or nil
         s.pulse,s.delta=t,delta
     end
     -- Unexplained changes invalidate only the hypothetical toggle. They are
@@ -3949,7 +4209,7 @@ do
     local function stageAt(seconds)
         return clamp(math.floor((seconds-.001)/step),0,6)
     end
-    local function gains(s,now,eta)
+    local function gains(s,now,eta,c)
         local r=s.ramp
         local gain,net=0,0
         if r and r.active and s.on then
@@ -3960,16 +4220,28 @@ do
         end
         if s.regen and now-s.pulse<=step+.001 then
             local pulses=max(0,math.floor((now+eta-s.pulse-.001)/step))
+            if c and c.dotActive then
+                -- Do not learn DoT losses as drain or project a heal through
+                -- uncertain impacts. Delay the first credit by a server tick.
+                if s.regen<=0 or (s.run or 0)<3 or s.hp>=s.cap or s.profileUnknown
+                    or s.hurt or c.dotPartial or c.dotUnknown or c.incomplete or c.uncertainTime
+                    or c.contactUncertain or c.barrierUncertain or c.brickDamage>0 then
+                    return gain,0
+                end
+                pulses=clamp(math.floor((now+eta-s.pulse-c.tick-.001)/step),0,3)
+            end
             net=s.regen*pulses
         end
         return gain,net
     end
+    recovery.gains=gains
     local function bucket(eta,tick)
         return math.ceil(max(0,eta-.001)/tick)+1
     end
     -- One reusable slot per server tick. A speculative attack may lead the
     -- display, but can't consume HP or hide a later committed impact.
     local groups,generation={},0
+    recovery.bucket=bucket
     -- Project one chronological balance for all sources. This is separate
     -- from the short committed-hit guard and never consumes real HP.
     local function remaining(v)
@@ -3981,8 +4253,9 @@ do
         if not b then return 0,0,0 end
         return remaining(b.physical),remaining(b.magic),remaining(b.all)
     end
+    recovery.pools=pools
     local function projectBudget(c,s,last)
-        if not (c.adaptive or c.debug) or last==0 or c.need<=0 or not s or s.badFrame then return end
+        if last==0 or c.need<=0 or not s or s.badFrame then return end
         -- Missing impact times, mixed barrier damage or uncertain contacts
         -- cannot justify a lower threshold. Preserve the raw estimate.
         if c.incomplete or c.uncertainTime or c.dotPartial or c.dotUnknown or c.contactUncertain
@@ -3994,11 +4267,14 @@ do
         local creditable=not c.risk and hp>c.need and reserve>0
         if creditable and NPC.GetBarriers then
             local ok,p,m,a=pcall(pools,c.hero)
-            if ok then phys,magic,all=p,m,a end
+            if ok then
+                phys,magic,all=p,m,a
+                c.poolP,c.poolM,c.poolA=p,m,a
+            end
         end
         -- Signed, observed pulses include passive drain. Do not extrapolate
         -- damage from a DoT a second time or count a one-off heal as regen.
-        local pulse=not c.dotActive and s.regen and (s.run or 0)>=3
+        local pulse=s.regen and (s.run or 0)>=3
             and s.pulse and c.now-s.pulse<=step+.001
         local lossRate=not c.dotActive and s.on and not s.ramp and max(0,c.rate) or 0
         local ramp=s.on and s.ramp and s.ramp.stage>=2
@@ -4007,7 +4283,7 @@ do
             local g=groups[i]
             if g and g.generation==generation then
                 local eta=g.at
-                local gain,net=gains(s,c.now,eta)
+                local gain,net=gains(s,c.now,eta,c)
                 if not ramp then gain=0 end
                 if not pulse then net=-lossRate*eta end
                 local growth=max(0,gain-prevGain)
@@ -4039,7 +4315,7 @@ do
                 peak=max(peak,spent+c.drain-credit)
             end
         end
-        if c.adaptive then c.pressure=max(0,peak) end
+        c.pressure=max(0,peak)
     end
     local function protect(c,s,last)
         if last==0 then return end
@@ -4048,8 +4324,7 @@ do
         for i=1,last do
             local g=groups[i]
             if g and g.generation==generation and g.damage>0 then
-                local gain,net=gains(s,c.now,g.eta)
-                if c.dotActive then net=0 end
+                local gain,net=gains(s,c.now,g.eta,c)
                 hp=clamp(hp+gain-prevGain+net-prevNet,1,s.cap+gain)
                 if hp<=g.damage then
                     c.firstLethalAt,c.hpAtRisk,c.damageAtRisk=g.eta,hp,g.damage
@@ -4116,15 +4391,14 @@ do
         end
         if not s or s.badFrame or damage<=0 then return end
         local r=s.ramp
-        local gain,net=gains(s,c.now,first)
-        if c.dotActive then net=0 end
+        local gain,net=gains(s,c.now,first,c)
         c.packet,c.restored,c.netGain=damage,gain,net
         c.byHit=clamp(s.hp+gain+net,1,s.cap+gain)
         if s.on and not c.resetUnknown then
             local already=r and granted(s,r,r.stage) or s.profile[6]
             local room=first-c.window
             if room>0 then
-                c.resetHP=max(1,max(1,s.hp-already)+s.profile[stageAt(room-(s.late or 0))]+min(0,net))
+                c.resetHP=max(1,max(1,s.hp-already)+s.profile[stageAt(room-planner.offset(s))]+min(0,net))
             end
         end
         if c.byHit<=damage then
@@ -4139,6 +4413,376 @@ do
     end
 end
 
+-- Single-cycle alternatives. The native slider is the only actuator.
+do
+    local max,min,floor=math.max,math.min,math.floor
+    local step=settings.ABUSE_RECOVER/6
+    function planner.phase(c,d,stepSize,a,b,lo,hi)
+        if c.phaseCount>=32 then c.phaseOverflow=true return end
+        local i=c.phaseCount+1
+        local r=c.phases[i] or {}
+        c.phases[i],c.phaseCount=r,i
+        r.damage,r.step,r.a,r.b,r.lo,r.hi=d,stepSize,a,b,lo,hi
+    end
+    -- Reuse the same bounded scratch space for all branches and replays.
+    local groups,order={},{}
+    local gen,last,n,total,hits,missing,overlap
+    local function clear()
+        gen=(gen or 0)+1
+        last,n,total,hits,missing,overlap=0,0,0,0,false,false
+    end
+    local function put(dt,eta,dmg,kind,typed,shot,dot,net)
+        if not finite(eta) or not finite(dmg) or (dmg<=0 and not net) then missing=true return end
+        local i=recovery.bucket(eta,dt)
+        if i>192 or hits>=192 then missing=true return end
+        local g=groups[i]
+        if not g then g={} groups[i]=g end
+        if g.gen~=gen then
+            g.gen,g.eta,g.damage,g.p,g.m,g.cover=gen,eta,0,0,0,0
+            g.shot,g.dot,g.net=false,false,0
+        end
+        g.net=g.net+(net or 0)
+        g.shot,g.dot=g.shot or shot,g.dot or dot
+        if g.shot and g.dot then overlap=true end
+        g.eta,g.damage=min(eta,g.eta),g.damage+dmg
+        if kind=="phys" then g.p=g.p+typed elseif kind=="magic" then g.m=g.m+typed end
+        if kind=="phys" or kind=="magic" or kind=="pure" then g.cover=g.cover+typed end
+        last,total,hits=max(last,i),total+dmg,hits+(net and 0 or 1)
+    end
+    local function collect(c,mode)
+        clear()
+        local shot,largest
+        for _,r in ipairs(c.rows) do
+            if r.flight and finite(r.eta) then
+                if mode=="burst" then
+                    if not largest or r.window>largest then shot,largest=r.eta,r.window end
+                else shot=min(shot or r.eta,r.eta) end
+            end
+            if finite(r.eta) and (mode or r.flight or r.kind=="dot") then
+                local eta=r.eta
+                if mode=="early" then eta=eta-(r.spread or 0)
+                elseif mode=="late" then eta=eta+(r.spread or 0) end
+                put(c.tick,max(0,eta),r.window,r.class,max(0,r.window-(r.extra or 0)),r.flight,r.kind=="dot")
+            elseif not finite(r.eta) and r.kind~="dot" then missing=true end
+        end
+        if not mode then return end
+        -- Each unknown-phase series replaces its untimed rows exactly once.
+        for i=1,c.phaseCount do
+            local r=c.phases[i]
+            local start,count=r.a,r.hi
+            if mode=="late" then
+                start,count=r.b-(r.lo-1)*r.step,r.lo
+            elseif (mode=="align" or mode=="burst") and shot and shot>=r.a and shot<=r.b then
+                start=max(r.a,shot-floor((shot-r.a+.000001)/r.step)*r.step)
+            end
+            for j=0,count-1 do
+                local at=start+j*r.step
+                if at>r.b+.00001 then break end
+                put(c.tick,at,r.damage,nil,0,false,true)
+            end
+        end
+    end
+    -- Compute barrier consumption once in time order. Each alternative
+    -- receives the same post-barrier trace. No barrier credit in hit replays.
+    local function prepare(c,s)
+        local phys,magic,all=c.poolP,c.poolM,c.poolA
+        local pulse=s.regen and (s.run or 0)>=3
+            and s.pulse and c.now-s.pulse<=step+.001
+        local prev=0
+        for i=1,last do
+            local g=groups[i]
+            if g and g.gen==gen then
+                local p,m=min(phys,g.p),min(magic,g.m)
+                local a=min(all,max(0,g.cover-p-m))
+                phys,magic,all=phys-p,magic-m,all-a
+                g.loss=g.damage-p-m-a
+                local gain,net=recovery.gains(s,c.now,g.eta,c)
+                if not pulse then net=0 end
+                g.gain,g.delta=gain,net-prev+g.net
+                prev=net
+                n=n+1
+                order[n]=g
+            end
+        end
+    end
+    local function simulate(c,s,reset)
+        local hp,cap,profile=s.hp,s.cap,s.profile
+        local low,granted,used=hp,0,false
+        for i=1,n do
+            local g=order[i]
+            if reset and not used and g.eta>=reset-.00001 then
+                local old=c.granted+granted
+                hp,cap=max(1,hp-old),cap-old
+                low,granted,used=min(low,hp),0,true
+            end
+            local gain=used and profile[clamp(floor((g.eta-reset-.001)/step),0,6)] or g.gain
+            cap=cap+gain-granted
+            local delta=g.delta
+            if used then delta=math.min(0,delta) end
+            hp=min(cap,max(1,hp+gain-granted+delta))-g.loss
+            if hp<=0 then return 0,0,g.eta end
+            low,granted=min(low,hp),gain
+        end
+        return hp,low,nil
+    end
+    local function trial(c,s,r,delay)
+        local at=delay+c.planWindow
+        r.hp,r.low,r.dead=simulate(c,s,at)
+        r.late=simulate(c,s,at+c.jitter)
+        r.delay=delay
+        r.worst=min(r.hp,r.late)
+        r.fragile=(r.hp>0)~=(r.late>0)
+    end
+    local function compare(c,s,out,search)
+        prepare(c,s)
+        out.groups,out.hits,out.damage,out.overlap,out.missing=n,hits,total,overlap,missing
+        out.hold=out.hold or {}
+        local h=out.hold
+        h.hp,h.low,h.dead=simulate(c,s)
+        out.bestHP,out.bestDelay,out.safeTicks,out.bestNow=h.hp,nil,0,h.hp
+        out.now,out.nextTick,out.after=out.now or {},out.nextTick or {},out.after or {}
+        trial(c,s,out.now,0)
+        trial(c,s,out.nextTick,c.tick)
+        trial(c,s,out.after,n>0 and (recovery.bucket(order[1].eta,c.tick)*c.tick) or c.tick)
+        out.fragile=out.now.fragile
+        if not search or n==0 then return end
+        local untilHit=order[n].eta-c.planWindow
+        local count=min(24,floor(untilHit/c.tick+.00001))
+        if count>=24 and untilHit>=25*c.tick then out.missing=true end
+        out.candidate=out.candidate or {}
+        for k=0,count do
+            local r=k==0 and out.now or k==1 and out.nextTick or out.candidate
+            if k>1 then trial(c,s,r,k*c.tick) end
+            out.bestNow=max(out.bestNow,r.hp,r.late)
+            if r.fragile then out.fragile=true end
+            if r.worst>0 and r.delay+c.jitter<untilHit then
+                -- Check intermediate whole ticks too when jitter is large.
+                for j=1,min(8,math.ceil(c.jitter/c.tick)-1) do
+                    local alt=simulate(c,s,r.delay+c.planWindow+j*c.tick)
+                    r.worst=min(r.worst,alt)
+                    if r.worst<=0 then break end
+                end
+                if r.worst>0 then
+                    out.safeTicks=out.safeTicks+1
+                    if r.worst>out.bestHP then out.bestHP,out.bestDelay=r.worst,r.delay end
+                end
+            end
+        end
+    end
+    local ms=planner.ms
+    -- Pair a native contact with the next observed HP and barrier snapshot.
+    -- Multiple contacts in one update share a delta. Never attribute all of
+    -- that delta to one source or feed it back into damage estimates.
+    local function shields(hero)
+        if not NPC.GetBarriers then return nil end
+        local ok,p,m,a=pcall(recovery.pools,hero)
+        if ok then return p+m+a end
+    end
+    function planner.contact(now,id,amount,eta)
+        local c=view.ctx
+        local record=state.receipt
+        if not record then
+            local known=c and c.plan and not c.plan.partial
+            record={hp=state.lastHP,cap=state.lastMax,t=now,amount=0,n=0,id=id,seq=c and c.seq or -1,
+                shield=known and (c.poolP+c.poolM+c.poolA) or nil,eta=eta}
+            state.receipt=record
+        end
+        record.amount,record.n=record.amount+amount,record.n+1
+        if record.id~=id then record.id=-1 end
+    end
+    function planner.observe(hero,t,hp,cap,dt,dead)
+        local r=state.receipt
+        if r then
+            state.receipt=nil
+            local shield=shields(hero)
+            local valid=r.cap==cap and finite(r.hp) and finite(hp) and t>=r.t and t-r.t<=max(.15,dt*2+.001)
+            trace("event=OBSERVED_HP seq=%d src=%d count=%d observed=%.1f hp_delta=%.1f shield_delta=%.1f early_ms=%d valid=%s",
+                r.seq,r.id,r.n,r.amount,valid and (r.hp-hp) or -1,
+                valid and shield and r.shield and (r.shield-shield) or -1,ms(r.eta-r.t),tostring(valid))
+        end
+        local a=state.episode
+        if not a then return end
+        local broken=t<a.last or t-a.last>max(.15,dt*2+.001)
+        a.last=t
+        if finite(hp) then a.low=min(a.low,hp) end
+        if dead or broken or t>=a.stop then
+            trace("event=EPISODE seq=%d item=%s outcome=%s start_hp=%.1f min_hp=%.1f hold=%.1f now=%.1f known=%.1f extra=%.1f contacts=%d writes=%d visible=%d inferred=%d",
+                a.seq,a.item,broken and "gap" or dead and "death" or "alive_at_horizon",a.hp,a.low,a.hold,a.now,a.known,
+                a.extra,(state.contacts or 0)-a.contacts,(state.requests or 0)-a.writes,
+                max(0,(state.cycle and state.cycle.visible or 0)-a.visible),
+                max(0,(state.cycle and state.cycle.inferred or 0)-a.inferred))
+            state.episode=nil
+        end
+    end
+    local function episode(c,p,s)
+        if state.episode or p.known.hits==0 or (s.hp>settings.THR_MAX and p.known.hold.hp>0) then return end
+        state.episode={seq=c.seq,item=view.itemName,hp=s.hp,low=s.hp,last=c.now,stop=c.now+c.horizon,
+            known=p.confirmed,extra=max(0,c.need+c.dotExtra-p.confirmed),now=p.known.now.hp,hold=p.known.hold.hp,
+            contacts=state.contacts or 0,writes=state.requests or 0,visible=s.visible,inferred=s.inferred}
+        for i=1,min(n,12) do
+            local g=order[i]
+            trace("event=EPISODE_GROUP seq=%d at_ms=%d loss=%.1f raw=%.1f dot=%s flight=%s",
+                c.seq,ms(g.eta),g.loss,g.damage,tostring(g.dot or false),tostring(g.shot or false))
+        end
+    end
+    local function logPlan(c,p,blocked)
+        local a,b=p.known,p.all
+        local key=p.bound..tostring(blocked)..tostring(a.now.fragile)..tostring(a.now.dead~=nil)
+            ..tostring(a.hold.dead~=nil)..tostring(p.overlap)..(p.reason or "-")..(c.phaseSource or "-")
+        if state.planLog==key and c.now<(state.planAt or 0) then return end
+        state.planLog,state.planAt=key,c.now+.3
+        trace("event=PLAN seq=%d item=%s bound=%s control=%s known=%.1f possible_extra=%.1f groups=%d hold=%.1f now=%.1f next=%.1f after=%.1f delayed=%.1f best_ms=%d best_hp=%.1f safe_ticks=%d all_hp=%.1f early=%.1f late=%.1f aligned=%.1f overlap=%s window_ms=%d jitter_ms=%d calibrated=%s partial=%s deferred=%s clock=%s spread_ms=%d worst_hp=%.1f reason=%s effect=%s synced=%d",
+            c.seq,view.itemName,p.bound,p.control,a.damage,p.potential,a.groups,a.hold.hp,a.now.hp,a.nextTick.hp,a.after.hp,a.now.late,
+            ms(a.bestDelay),a.bestHP,a.safeTicks,b.now.hp,p.early,p.late,p.aligned,tostring(p.overlap),ms(c.planWindow),
+            ms(c.jitter),tostring(c.calibrated),tostring(p.partial),tostring(blocked),c.clockSource,ms(c.etaSpread),p.worstHP,
+            p.reason or "-",c.dotUnknown or c.phaseSource or "-",c.syncedDots)
+    end
+    function planner.evaluate(c,low,high,t,want)
+        local s=state.cycle
+        if not s or s.badFrame or not s.on or s.profileUnknown or s.hp<=0 or s.hp>s.cap then return false end
+        planner.window(c,s)
+        if c.need<=0 and c.phaseCount==0 then return false end
+        local noShieldInfo=false
+        if not c.poolP then
+            c.poolP,c.poolM,c.poolA=0,0,0
+            if NPC.GetBarriers then
+                local ok,x,y,z=pcall(recovery.pools,c.hero)
+                if ok then c.poolP,c.poolM,c.poolA=x,y,z else noShieldInfo=true end
+            else noShieldInfo=true end
+        end
+        local p=c.planBuffer or {known={},mixed={},slow={},sync={},burst={}}
+        c.planBuffer=p
+        c.granted=s.ramp and (s.ramp.stage==6 and s.profile[6] or s.profile[s.ramp.stage]+s.ramp.extra) or s.profile[6]
+        p.bound=planner.bound(s.hp,low,high)
+        p.control=p.bound
+        if p.bound=="crossable" then
+            p.control=t<s.hp and "raise_available" or t==s.hp and "at_slider" or "already_below"
+        end
+        collect(c,nil)
+        local a=p.known
+        compare(c,s,a,true)
+        p.confirmed=a.damage
+        if state.debug then episode(c,p,s) end
+        p.all=a
+        if c.phaseCount>0 or a.hits<#c.rows or c.etaSpread>0 then
+            collect(c,"early")
+            compare(c,s,p.mixed,false)
+            p.all=p.mixed
+        end
+        local b=p.all
+        p.potential=max(0,b.damage-a.damage)
+        p.early,p.late,p.aligned=b.now.hp,b.now.hp,b.now.hp
+        p.overlap=b.overlap
+        p.reason=c.phaseOverflow and "phase_limit" or c.dotUnknown and "unknown_effect"
+            or c.resetUnknown and "hp_sync" or c.incomplete and "snapshot"
+            or c.contactUncertain and "unconfirmed_contact"
+            or (noShieldInfo or c.barrierUncertain or c.brickDamage>0) and "barrier"
+            or c.phaseCount>0 and "tick_phase" or c.dotPartial and "dot_estimate"
+            or c.uncertainTime and "untimed" or (a.missing or b.missing) and "coverage" or nil
+        p.worstHP,p.holdFloor=min(a.now.worst,b.now.worst),min(a.hold.hp,b.hold.hp)
+        if c.phaseCount>0 or c.etaSpread>0 then
+            collect(c,"late")
+            compare(c,s,p.slow,false)
+            collect(c,"align")
+            compare(c,s,p.sync,false)
+            p.late,p.aligned=p.slow.now.hp,p.sync.now.hp
+            p.overlap=p.overlap or p.sync.overlap or p.slow.overlap
+            p.worstHP=min(p.worstHP,p.slow.now.worst,p.sync.now.worst)
+            p.holdFloor=min(p.holdFloor,p.slow.hold.hp,p.sync.hold.hp)
+            if p.slow.missing or p.sync.missing then p.reason=p.reason or "coverage" end
+            if c.phaseCount>0 and a.hits>1 then
+                collect(c,"burst")
+                compare(c,s,p.burst,false)
+                if p.burst.missing then p.reason=p.reason or "coverage" end
+                p.worstHP=min(p.worstHP,p.burst.now.worst)
+                p.holdFloor=min(p.holdFloor,p.burst.hold.hp)
+                p.overlap=p.overlap or p.burst.overlap
+            end
+        end
+        p.partial=p.reason~=nil
+        -- Native slider guard. Never suppress on estimates alone.
+        local blocked=not p.partial and not s.ramp and not c.recentImpact
+            and p.bound=="crossable" and t>=low and t<s.hp and want>=s.hp
+            and a.hits>=2 and p.holdFloor>0
+            and a.now.dead~=nil and a.now.late<=0 and not a.missing
+        p.blocked=blocked
+        c.plan=p
+        if state.debug then logPlan(c,p,blocked) end
+        return blocked
+    end
+    -- Replay damage already taken (after mitigation) from a stable snapshot.
+    -- Do not mix frames from different lives, shifts in max HP or a late hit.
+    function planner.review(row,count,t,truncated,write)
+        local s=state.cycle
+        local function unsure(reason) write("DEATH_REVIEW","result=insufficient_data reason=%s",reason) end
+        if not s or not s.on or s.ramp or s.badFrame or s.profileUnknown or truncated then return unsure("state") end
+        local base,prev,idx
+        for i=1,count do
+            local r=row(i)
+            if r.kind=="FRAME" and t-r.t<=.95 and r.t<=t then
+                if r.epoch~=state.epoch or r.on~=true or r.native~=true or r.maxHP~=s.cap or r.cycle~="-"
+                    or r.unsynced or (prev and (r.t-prev>.15 or r.t<prev)) then
+                    base=nil
+                elseif not base and r.win and r.horizon and t-r.t<=r.horizon+.001 and r.before and r.hp>0 then
+                    base,idx=r,i
+                end
+                prev=r.t
+            end
+        end
+        if not base or not prev or t-prev>.15 then return unsure("no_stable_window") end
+        clear()
+        local at,prior,acc=nil,base.t,0
+        local previous,netSum,spent=base,0,0
+        for i=idx+1,count do
+            local r=row(i)
+            if r.t<prior or r.t>t+.001 then return unsure("order") end
+            prior=r.t
+            if r.kind=="HIT" then
+                if r.t<=base.t or not finite(r.damage) then return unsure("boundary") end
+                put(base.dt,r.t-base.t,r.damage,nil,0,false,false)
+                acc=acc+r.damage
+                at=r.t
+            else
+                if not finite(r.hp) or r.hp<=0 or r.hp>r.maxHP then return unsure("frame") end
+                -- Reconcile successive frames using only net changes observed
+                -- here. Never infer passive gain from missing damage at death.
+                local delta=r.hp-previous.hp+(acc-spent)
+                local pulses=max(1,math.ceil((r.t-previous.t-.001)/step))
+                if delta < -12*pulses or delta>max(25,base.maxHP*.015)*pulses then return unsure("hp_mismatch") end
+                if delta~=0 then
+                    put(base.dt,r.t-base.t,0,nil,0,false,false,delta)
+                    netSum=netSum+delta
+                end
+                previous,spent=r,acc
+            end
+        end
+        if not at or t-at>max(.075,2*base.dt) or acc-spent<previous.hp or missing then return unsure("missing_lethal_hit") end
+        local c={now=base.t,tick=base.dt,planWindow=base.win,jitter=base.jitter,
+            poolP=0,poolM=0,poolA=0,granted=s.profile[6],dotActive=true,replay=true}
+        local out={}
+        compare(c,{hp=base.hp,cap=base.maxHP,profile=s.profile},out,true)
+        local bound=planner.bound(base.hp,base.low,base.high)
+        if out.missing or out.hold.hp>0 or bound=="unknown" or bound=="edge" then return unsure("coverage") end
+        local result
+        if out.bestHP>0 then
+            -- A suggested future time can outlive the slider's useful range.
+            -- Report only the range observed at that time, never causation.
+            local chosen=base
+            for i=idx+1,count do
+                local r=row(i)
+                if r.t>base.t+out.bestDelay+.00001 then break end
+                if r.kind=="FRAME" then chosen=r end
+            end
+            bound=planner.bound(chosen.hp,base.low,base.high)
+            if bound=="edge" or bound=="unknown" then return unsure("slider_boundary") end
+            result=bound=="crossable" and "possible_alternative" or "threshold_limited"
+        elseif out.bestNow>0 then result="insufficient_data"
+        else result="no_survivor_in_model" end
+        write("DEATH_REVIEW","result=%s seq=%d item=%s bound=%s T=%d hp=%.1f hits=%d loss=%.1f window_ms=%d jitter_ms=%d best_ms=%d best_hp=%.1f scope=one_reset observed_net=%.1f final_loss=%.1f",
+            result,base.seq,base.item,bound,base.before,base.hp,hits,total,ms(base.win),ms(base.jitter),ms(out.bestDelay),out.bestHP,
+            netSum,acc-spent)
+    end
+end
 local function trend(c)
     local cycle=state.cycle
     if not cycle or cycle.badFrame or cycle.profileUnknown or cycle.ramp then
@@ -4212,7 +4856,7 @@ local function diagnostics(c)
         and state.lastStatus==view.status and state.lastNative==view.native then return end
     state.lastReason,state.lastStatus,state.lastNative=view.why,view.status,view.native
     state.reportAt=c.now+0.5
-    if c.adaptive and c.need>0 then
+    if c.need>0 then
         trace("event=BUDGET seq=%d groups=%d gross=%.1f drain=%.1f regen=%.1f item=%.1f shield=%.1f estimate=%.1f target=%s min_hp=%s",
             c.seq,c.batches,c.need,c.drain,c.healing,c.itemGrowth,c.shield,c.pressure,tostring(view.target),
             c.batches>0 and tostring(math.floor(c.minProjected)) or "-")
@@ -4220,7 +4864,7 @@ local function diagnostics(c)
     if c.packet then
         trace("event=IMPACT t=%.3f eta_ms=%.0f hit_group=%d hit_dmg=%.1f hp_before=%.0f item_gain=%.0f net_gain=%.0f reset_hp=%.0f risk=%s partial=%s",
             c.now,c.first*1000,c.packetCount,c.packet,c.byHit,c.restored,c.netGain,c.resetHP or -1,c.risk or "-",
-            tostring(c.uncertainTime or c.dotPartial or c.incomplete))
+            tostring(c.uncertainTime or c.dotPartial or c.incomplete or (c.plan and c.plan.partial) or false))
     end
     if c.firstLethalAt then
         trace("event=RISK seq=%d eta_ms=%.0f hp_before=%.1f hit=%.1f evidence=%s",
@@ -4302,6 +4946,7 @@ do
         r.riskStart,r.request,r.decision,r.ackSeq,r.ackValue=nil,nil,nil,nil,nil
         r.lethal,r.atRisk,r.hitRisk,r.evidence=nil,nil,nil,nil
         r.low,r.high,r.epoch=nil,nil,state.epoch
+        r.win,r.jitter,r.dt,r.plan=nil,nil,nil,nil
         r.tick,r.hp,r.maxHP,r.prev=tick,hp,maxHP,last and now-last or 0
         r.on,r.native,r.before=view.itemOn,view.native,view.thr
         r.item,r.phase=view.itemName,view.status
@@ -4310,6 +4955,7 @@ do
         r.after,r.target,r.need,r.horizon,r.dot,r.bonus,r.why=nil,nil,nil,nil,nil,nil,nil
         local s=state.cycle
         local ramp=s and s.ramp
+        r.unsynced=not s or s.badFrame or s.profileUnknown
         r.cycle=ramp and ramp.kind or "-"
         r.stage=ramp and ramp.stage or -1
         r.visible,r.inferred=s and s.visible or 0,s and s.inferred or 0
@@ -4335,6 +4981,13 @@ do
         r.predictor=bonus.predictor()~=nil
         r.first,r.second,r.quick,r.incomplete=c.first,c.nextGroup,c.quick,c.incomplete
         r.low,r.high=state.range()
+        r.win,r.jitter,r.dt=c.planWindow,c.jitter,c.tick
+        if c.plan then
+            local a=c.plan.known
+            r.plan=string.format(" hold=%.1f now=%.1f next=%.1f after=%.1f best_ms=%d best_hp=%.1f bound=%s deferred=%s plan_reason=%s effect=%s synced=%d",
+                a.hold.hp,a.now.hp,a.nextTick.hp,a.after.hp,planner.ms(a.bestDelay),a.bestHP,c.plan.bound,tostring(c.planBlocked),
+                c.plan.reason or "-",c.dotUnknown or c.phaseSource or "-",c.syncedDots)
+        end
         r.lethal,r.atRisk,r.hitRisk,r.evidence=c.firstLethalAt,c.hpAtRisk,c.damageAtRisk,c.evidence
         if not r.lethal and c.risk=="hit" and finite(c.packet) and finite(c.byHit) then
             r.lethal,r.atRisk,r.hitRisk,r.evidence=c.first,c.byHit,c.packet,"estimate"
@@ -4346,7 +4999,8 @@ do
             activeRisk=nil
         end
         r.packet,r.group,r.byHit,r.reset=c.packet,c.packetCount,c.byHit,c.resetHP
-        r.gain,r.netGain,r.risk,r.partial=c.restored,c.netGain,c.risk,c.uncertainTime or c.dotPartial or c.incomplete or c.barrierUncertain or c.contactUncertain or false
+        r.gain,r.netGain,r.risk,r.partial=c.restored,c.netGain,c.risk,c.uncertainTime or c.dotPartial or c.incomplete
+            or c.barrierUncertain or c.contactUncertain or (c.plan and c.plan.partial) or false
         r.net=state.lastPing
         if #c.rows==0 then return end
         local rows=r.list or {}
@@ -4433,6 +5087,9 @@ do
         else
             write("DEATH_RISK","observation=insufficient_data")
         end
+        if not guard("review",planner.review,row,count,t,wrappedAt~=nil and wrappedAt>=t-.95,write) then
+            write("DEATH_REVIEW","result=insufficient_data reason=review_error")
+        end
         local summary={}
         for i=1,count do
             local r=row(i)
@@ -4459,7 +5116,7 @@ do
                     if not r.need then
                         calc=calc.." why="..tostring(r.decision).." T_after="..tostring(r.after).." forecast=none"
                     end
-                    calc=calc..string.format(" ramp=%s stage=%d visible=%d inferred=%d first_gain_ms=%d full_gain_ms=%d contacts=%d",
+                    calc=calc..(r.plan or "")..string.format(" ramp=%s stage=%d visible=%d inferred=%d first_gain_ms=%d full_gain_ms=%d contacts=%d",
                         r.cycle,r.stage,r.visible,r.inferred,ms(r.firstGain),ms(r.fullGain),r.contacts)
                     write("DEATH_FRAME","t=%.3f seq=%d tick=%d gap_ms=%d frame_ms=%d net_ms=%d hp=%s max_hp=%s item=%s on=%s native=%s status=%s T=%s%s",
                         r.t,r.seq,r.tick,ms(r.prev),ms(r.frame),ms(r.net),tostring(r.hp),tostring(r.maxHP),r.item or "-",
@@ -4569,6 +5226,9 @@ local function installHud()
 	end
 
 	function hud.invalidate()
+		hud.refresh,hud.anchor,hud.combatUntil,hud.lastAlarm,hud.alarmUntil=nil,nil,nil,nil,nil
+		hud.infoUntil,hud.info,hud.infoAt=nil,nil,nil
+		hud.rowWidth=nil
 		version, theme_at, groups_version = nil, 0, nil
 	end
 
@@ -4581,6 +5241,7 @@ local function installHud()
 	end
 
 	function hud.reset(game_end)
+		hud.invalidate()
 		cancel()
 		if game_end then state.swallow = false end
 		rect.visible, hover, missing_up, hud.hoverFor = false, false, nil, 0
@@ -4771,7 +5432,7 @@ local function installHud()
 
 	-- Put the warning first, including on narrow screens. A later lethal group
 	-- must use its own pre-impact HP, damage and time together.
-	local function alert(c,ru,limit,mini)
+	local function alert(c,ru,limit,mini,prefix)
 		local hit=c.risk=="hit"
 		local before,amount,eta=c.hpAtRisk,c.damageAtRisk,c.firstLethalAt
 		if not finite(eta) then before,amount,eta=c.byHit,c.packet,c.first end
@@ -4780,10 +5441,17 @@ local function installHud()
 			label=ru and "! Риск смерти" or "! Lethal risk"
 			if finite(before) and finite(amount) and amount>=before then
 				local deficit=amount-before
-				label=deficit==0 and "! 0 HP" or "! −"..ceil(deficit).." HP"
+				local title=mini and c.dotActive and (ru and "Риск " or "Risk ") or "! "
+				label=title..(deficit==0 and "0" or "−"..ceil(deficit)).." HP"
 			end
 		end
-		segment(label,col.red,true)
+		segment(label,col.red,true,prefix,nil,mini and c.dotActive and "info" or nil)
+		if mini then
+			if hit and not c.dotActive and finite(eta) and not phaseUnknown(c) and not c.uncertainTime then
+				segment(ms(eta,ru),col.ink,true,true)
+			end
+			return
+		end
 		local extra
 		if hit and finite(eta) and not phaseUnknown(c) and not c.uncertainTime then
 			local arrival=ru and "Удар через " or "Hit in "
@@ -4879,22 +5547,58 @@ local function installHud()
 		if over then icon("warn",col.red,false,true,"!") end
 	end
 
+	-- The presentation clock never delays calculations, commands or a new
+	-- lethal alert. For a cleared reset warning retain just its label, never
+	-- an old damage, countdown or HP estimate.
+	local function stableHUD(v,now)
+		local ctx=forecast(v)
+		local busy=v~=example and ctx and (ctx.need>0 or ctx.dotActive or danger(ctx))
+		if busy then hud.combatUntil=now+1.25 end
+		hud.combat=ctx~=nil and v~=example and now<(hud.combatUntil or 0)
+		if not hud.combat then
+			hud.lastAlarm,hud.alarmUntil,hud.anchor=nil,nil,nil
+		elseif danger(ctx) then
+			hud.lastAlarm,hud.alarmUntil=ctx.risk,now+((ctx.risk=="hit" or ctx.dotActive) and .80 or .30)
+		elseif now>=(hud.alarmUntil or 0) then
+			hud.lastAlarm=nil
+		end
+		hud.recent=hud.lastAlarm and not danger(ctx)
+		return hud.lastAlarm
+	end
+	local function tag(v,notice,live)
+		if v~=example and v.native==true and v.status=="ok" and isMini then
+			segment("Abuse",col.accent,true)
+		else
+			local change=notice and live
+			local symbol=change and (v.thr>v.before and "up" or "down") or "heart"
+			icon(symbol,col.accent,false,false,change and (v.thr>v.before and "↑" or "↓") or "♥")
+		end
+	end
+	local function warning(v,c,ru,limit,mini,tight)
+		if not danger(c) and not hud.recent then return false end
+		local prefix=not tight and finite(v.thr) and (grid or mini or limit>=round(380*scale))
+		if prefix then
+			tag(v,false,false)
+			segment(hp(v.thr).." HP",col.ink,true,false,5)
+		end
+		if mini and hud.lastAlarm=="reset" then
+			segment(ru and "Риск сброса" or "Reset risk",hud.recent and col.gold or col.red,true,prefix,nil,"info")
+		elseif hud.recent then
+			segment(mini and (ru and "Была угроза" or "Recent risk") or hud.lastAlarm=="reset" and (ru and "Риск сброса" or "Reset risk") or
+				(ru and "Недавний риск" or "Recent danger"),col.gold,true,prefix,nil,mini and "info" or nil)
+		else
+			alert(c,ru,limit,mini,prefix)
+		end
+		return true
+	end
 	local function compose(v,ru,short,tight,notice,preview,live,complete,limit)
 		count,width,ratingColor=0,round(12*scale),nil
 		local c,actual=forecast(v),finite(v.thr)
 		local change=notice and actual and live
 		if v==example then segment(ru and "Пример" or "Demo",col.gold,true) end
-		if danger(c) then
-			alert(c,ru,limit)
-			if not tight and actual then
-				segment(translate("at_txt_thr"),col.dim,false,true)
-				segment(hp(v.thr).." HP",col.ink,true)
-			end
-			return
-		end
-		local symbol=change and (v.thr>v.before and "up" or "down") or "heart"
-		icon(symbol,col.accent,false,false,change and (v.thr>v.before and "↑" or "↓") or "♥")
-		local caption=preview or not short or not actual
+		if warning(v,c,ru,limit,false,tight) then return end
+		tag(v,notice,live)
+		local caption=preview or (not short and not hud.combat) or not actual
 		if caption and not tight then
 			segment(preview and (ru and "В меню" or "In menu") or translate("at_txt_thr"),col.dim,false,false,8)
 		end
@@ -4977,6 +5681,18 @@ local function installHud()
 					addDetail(hp(before).." HP − "..hp(amount),col.hint,limit)
 				end
 			end
+			if explain and c and c.plan and not state.drag then
+				local p=c.plan
+				if c.planBlocked then
+					addDetail(ru and "Сброс опасен, ждём тик" or "Risky reset, waiting one tick",col.gold,limit)
+				elseif p.bound=="below_min" then
+					addDetail(ru and "HP ниже минимума" or "HP below minimum",col.hint,limit)
+				elseif p.known.now.fragile then
+					addDetail(ru and "Риск при задержке" or "Timing sensitive",col.gold,limit)
+				elseif p.overlap then
+					addDetail(ru and "Тик и удар рядом" or "Tick near impact",col.hint,limit)
+				end
+			end
 			if timeline and finite(c.first) and not c.uncertainTime and not phaseUnknown(c) then
 				local later=lethal and c.firstLethalAt>c.first+.001
 				if c.risk~="hit" or later then
@@ -5037,14 +5753,46 @@ local function installHud()
 		if not grid and width+round(14*scale)>limit then count,width=n,w end
 	end
 
+	-- The optional label has its own clock. Never cache HP, stack counts,
+	-- mode, estimates, or a previous warning as current information.
+	local function miniInfo(v,c,ru,complete)
+		local now=v.now or 0
+		local key
+		if c.dotActive then
+			key=(c.spears or 0)>0 and "spears" or "dot"
+		elseif not complete then key="partial"
+		elseif controls.score:Get() then key="score"
+		elseif c.need==0 then key="quiet"
+		else key="active" end
+		if hud.infoAt and now<hud.infoAt then hud.infoUntil=nil end
+		hud.infoAt=now
+		if now<(hud.infoUntil or 0) and not resetRelevant(c) then
+			-- A brief change of confidence must not flash the score for one
+			-- frame. Never retain a number or "no threats" across a change.
+			if hud.info=="partial" and (key=="quiet" or (key=="score" and not c.dotActive and c.need<v.thr)) then
+				key="partial"
+			elseif hud.info=="dot" and key=="spears" then key="dot" end
+		end
+		if key~=hud.info then
+			hud.info,hud.infoUntil=key,now+.80
+		end
+		if key=="spears" then
+			segment((ru and "Копья ×" or "Spears ×")..c.spears,c.need>=v.thr and col.red or col.gold,true,true)
+		elseif key=="dot" then
+			segment(ru and "Период. урон" or "DoT active",c.need>=v.thr and col.red or col.gold,true,true,nil,"info")
+		elseif key=="partial" then
+			segment(resetRelevant(c) and uncertainLabel(c,ru) or (ru and "Уточняю" or "Checking"),col.gold,true,true)
+		elseif key=="score" then score(c,v.thr,ru,true)
+		elseif key=="quiet" then segment(ru and "Угроз нет" or "No threats",col.hint,false,true)
+		elseif c.need>=v.thr then icon("warn",col.red,true,true,"!") end
+	end
 	function hud.miniRow(v,ru,notice,live,complete,limit)
 		count,width,ratingColor=0,round(8*scale),nil
 		detail,detailW,detailH,detailColor=nil,nil,nil,nil
 		local c,st=forecast(v),v.status
 		local change=notice and live
 		if v==example then segment(ru and "Пример" or "Demo",col.gold,true) end
-		if danger(c) then
-			alert(c,ru,limit,true)
+		if warning(v,c,ru,limit,true,false) then
 			full=2*ceil((width+round(10*scale))/2)
 			return
 		end
@@ -5053,22 +5801,15 @@ local function installHud()
 			full=2*ceil((width+round(10*scale))/2)
 			return
 		end
-		local symbol=change and (v.thr>v.before and "up" or "down") or "heart"
-		icon(symbol,col.accent,false,false,change and (v.thr>v.before and "↑" or "↓") or "♥")
-		if finite(v.thr) then segment(hp(v.thr).." HP",col.ink,true,false,5) end
-		if live and complete then
-			if c.dotActive then periodicBadge(c,v.thr,ru,true)
-			elseif controls.score:Get() then score(c,v.thr,ru,true)
-			elseif c.need==0 then segment(ru and "Угроз нет" or "No threats",col.hint,false,true)
-			elseif c.need>=v.thr then icon("warn",col.red,true,true,"!") end
-			fixed(v,ru,limit)
-		elseif live and phaseUnknown(c) then
-			periodicBadge(c,v.thr,ru,true)
-			if ticks(c,ru) then
-				local n,w=count,width
-				segment(ru and "Время тика неизвестно" or "Tick time unknown",col.gold,false,true)
-				if width+round(10*scale)>limit then count,width=n,w end
-			end
+		tag(v,notice,live)
+		if finite(v.thr) then
+			local arrow=change and (v.thr>v.before and " ↑" or " ↓") or ""
+			segment(hp(v.thr).." HP"..arrow,col.ink,true,false,5)
+		end
+		if live and c then
+			local low,high=state.range()
+			if low and low==high and not c.dotActive and st=="ok" then fixed(v,ru,limit)
+			else miniInfo(v,c,ru,complete) end
 		else
 			local label,tone=nil,col.gold
 			if st=="error" or st=="missing" or st=="manual" or st=="conflict" then
@@ -5081,7 +5822,6 @@ local function installHud()
 			elseif c then label=uncertainLabel(c,ru)
 			else label=ru and "Неполный расчёт" or "Incomplete" end
 			segment(label,tone,true,count>1)
-			if live and c and c.dotActive then periodicBadge(c,v.thr,ru,true) end
 		end
 		full=2*ceil((width+round(10*scale))/2)
 	end
@@ -5129,7 +5869,7 @@ local function installHud()
 		gap=round(controls.space:Get()*scale)
 		grid=not mini and controls.layout:Get()~=0
 		local preview=st=="preview"
-		local live=st=="ok" and finite(v.thr) and v.native==true
+		local live=finite(v.thr) and st=="ok" and v.native==true
 		local complete=c and finite(c.need) and not uncertain(c) and not danger(c)
 		if mini or st=="stale" or st=="swap" or st=="dead" or st=="ambiguous" or st=="waiting" then
 			grid=false
@@ -5296,7 +6036,7 @@ local function installHud()
 				rule(gx+inset+gap/2,yy,gx+gridW-inset-gap/2,yy+1)
 			end
 		end
-		local start=x+floor((w-width-round((mini and 10 or 14)*scale))/2)
+		local start=hud.combat and x or x+floor((w-width-round((mini and 10 or 14)*scale))/2)
 		for i=1,count do
 			local s=pool[i]
 			if grid then
@@ -5390,17 +6130,46 @@ local function installHud()
 			and finite(v.before) and finite(v.thr) and v.thr ~= v.before and v.status=="ok"
 		local timer = controls.timer:Get() and not mini and v.why == "HOLD" and finite(v.holdLeft) and max(0, ceil(v.holdLeft * 10)) or 0
 		local limit = floor(screen.x)
-		if version ~= v.version or last_zoom ~= zoom or last_screen ~= limit or last_height~=screen.y or last_mask ~= mask
-			or last_timer ~= timer or last_ru ~= ru or last_notice ~= notice then
+		local now=v~=example and v.now or state.clock
+		local alarm=stableHUD(v,now)
+		local ctx=forecast(v)
+		local sync=ctx and resetRelevant(ctx) or false
+		local fatal=ctx and not ctx.dotActive and finite(v.thr) and ctx.single and ctx.single>=v.thr or false
+		local dots=ctx and ctx.dotActive or false
+		local style=last_zoom~=zoom or last_screen~=limit or last_height~=screen.y or last_mask~=mask or last_ru~=ru
+		if style or state.drag then hud.anchor,hud.rowWidth=nil,nil end
+		if hud.mode~=v.status or not mini then hud.infoUntil,hud.info=nil,nil end
+		local priority=style or hud.mode~=v.status or hud.alarm~=alarm or version==nil
+			or hud.shownT~=v.thr or hud.busy~=hud.combat or hud.sync~=sync or hud.fatal~=fatal or hud.dots~=dots
+		local due=not hud.combat or now>=(hud.refresh or 0) or alarm=="hit" or state.drag
+		if priority or (due and (version~=v.version or last_timer~=timer or last_notice~=notice or hud.wasRecent~=hud.recent)) then
 			bodyH,panelH=fit(v,ru,compact,notice,timer,limit,floor(screen.y),mini,zoom)
+			if not hud.refresh or now>=hud.refresh or style then hud.refresh=now+.2 end
+			hud.sync,hud.fatal,hud.dots=sync,fatal,dots
+			hud.busy,hud.mode,hud.alarm,hud.shownT,hud.wasRecent=hud.combat,v.status,alarm,v.thr,hud.recent
 			last_zoom,last_height=zoom,screen.y
 			version, last_mask, last_timer = v.version, mask, timer
 			last_screen, last_ru, last_notice = limit, ru, notice
 		end
 		local body,h=bodyH,panelH
 		if not h or full>limit or h>screen.y then cancel() return end
-		local w = animate(dt, limit)
+		-- Let a short row reclaim its space even during continuous combat.
+		local w
+		if isMini and hud.combat then
+			-- Absorb small changes such as one extra digit without retaining
+			-- space from an earlier long warning or the expanded panel.
+			local prev=hud.rowWidth or 0
+			w=prev>=full and prev<=full+12 and prev or full
+			hud.rowWidth,drawn,wanted=w,w,w
+		else
+			hud.rowWidth=nil
+			w=animate(dt,limit)
+		end
 		local x = clamp(round(screen.x * (v==example and .5 or state.pos.x) - w / 2), 0, limit - w)
+		if hud.combat and isMini and not state.drag then
+			hud.anchor=hud.anchor or x
+			x=clamp(hud.anchor,0,limit-w)
+		end
 		local y = clamp(round(screen.y * (v==example and .045 or state.pos.y)), 0, floor(screen.y) - h)
 		rect.sw, rect.sh = screen.x, screen.y
 		paint(x, y, w, h, body, dt, notice, isMini,v)
@@ -5458,9 +6227,9 @@ local function publish(status,why,changed)
         end
         if state.debug and view.visible and (state.panelStatus~=status or state.panelItem~=view.itemName
             or state.shownOn~=view.itemOn or state.shownNative~=view.native or state.panelBoots~=controls.boots:Get()) then
-            trace("event=PANEL seq=%d item=%s toggle=%s native=%s boots_auto=%s status=%s T=%s",
+            trace("event=PANEL seq=%d item=%s toggle=%s native=%s boots_auto=%s status=%s T=%s controller=%s",
                 state.seq,view.itemName or "-",tostring(view.itemOn),tostring(view.native),
-                tostring(controls.boots:Get()),status,tostring(view.thr))
+                tostring(controls.boots:Get()),status,tostring(view.thr),view.native==true and "native" or "none")
             state.panelStatus,state.panelItem,state.panelBoots=status,view.itemName,controls.boots:Get()
         end
         state.shownNative,state.shownT,state.shownOn=view.native,view.thr,view.itemOn
@@ -5597,6 +6366,13 @@ local function decide(c)
         return status,"WAIT"
     end
     local t=view.thr
+    local ok,defer=guard("planner",planner.evaluate,c,low,high,t,want)
+    if ok and defer then
+        c.planBlocked,view.target=true,t
+        interruptLower()
+        state.recheckAt=c.now+c.tick
+        return status,"UNSAFE_RESET"
+    end
     if c.debug then guard("guard comparison",compareDecision,c,t,want,high) end
     local why
     if want>t then
@@ -5662,6 +6438,7 @@ local function update()
     if state.lastNow and now<state.lastNow and state.lastNow-now<=tickInterval()+0.001 then now=state.lastNow end
     view.now=now
     if state.lastNow and now<state.lastNow-1e-6 then
+        state.timing=nil
         newLife()
         trace("event=CLOCK_RESET")
     end
@@ -5682,6 +6459,7 @@ local function update()
     if not Entity.IsAlive(hero) then
         if settling and settling.lost then settling=nil end
         if not state.dead then
+            if state.debug then guard("end episode",planner.observe,hero,now,0,Entity.GetMaxHealth(hero),tickInterval(),true) end
             local ok,recorded=guard("history flush",history.death,hero,now)
             newLife()
             if ok and recorded then history.afterDeath(now) end
@@ -5706,6 +6484,9 @@ local function update()
     if not selectForm(hero,now,dt) then return end
     local hp,cap=Entity.GetHealth(hero),Entity.GetMaxHealth(hero)
     if not guard("recovery",recovery.watch,hero,hp,cap,now,dt) then state.cycle=nil end
+    guard("observation",planner.monitor,now,hp,dt,hero)
+    if state.debug then guard("episode",planner.observe,hero,now,hp,cap,dt,false)
+    else state.episode,state.receipt=nil,nil end
     if controls.history:Get() then guard("history frame",history.frame,now,hp,cap,tick) end
     local expired=state.fullTime and now-state.fullTime>math.max(3*settings.TICK,4*dt)+1e-6
     if expired then
@@ -5771,7 +6552,7 @@ local function update()
     state.wake=c.wake
     state.failedAt=nil
     state.lastCalc=state.clock
-    if c.adaptive then trend(c) end
+    trend(c)
     recovery.predict(c)
     state.finished=state.finished+1
     if c.quick and not corrected and not c.impact and not c.dotDirty and not c.dotActive and not c.incomplete and view.ctx and not view.ctx.quick then
@@ -5810,6 +6591,14 @@ end
 local function option(name)
     local cached=controls[name]
     local value=widgets[name]:Get()
+    -- Some clients restore profiles after registering callbacks.
+    if name=="limits" and value~=0 and value~=1 then
+        if cached.normalizing then return end
+        cached.normalizing=true
+        guard("restore auto range",function() widgets.limits:Set(0) end)
+        cached.normalizing=nil
+        value=0
+    end
     if value==cached.value then return end
     cached.value=value
     state.debug=controls.debug:Get()
@@ -5827,7 +6616,7 @@ local function option(name)
         else stop("OFF") end
     elseif name=="hold" or name=="margin" or name=="keep" or name=="stable" or name=="radius" or name=="boots"
         or name=="limits" or name=="min_hp" or name=="max_hp" or name=="dot" or name=="onhit" then
-        if name=="limits" then state.samples=nil availability() end
+        if name=="limits" then availability() end
         if name=="dot" then periodic.reset() end
         if name=="onhit" then bonus.reset() end
         interruptLower()
@@ -7271,6 +8060,7 @@ function script.OnScriptsLoaded()
     H.upd_refresh_ui()
 end
 function script.OnGameEnd()
+    state.timing=nil
     stop("END")
     hud.reset(true)
     state.clock,state.seq=0,0

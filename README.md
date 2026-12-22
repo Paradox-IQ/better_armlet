@@ -4,7 +4,7 @@ Armlet Pro для Umbrella (Dota 2): умный автопорог-дополн�
 
 Armlet Pro for Umbrella Dota 2: smart HP threshold add-on for built-in Armlet Abuse supporting Armlet of Mordiggian and Sabatons of Mordiggian, periodic and bonus attack damage tracking, manual threshold protection, customizable HUD, and built-in auto-updater.
 
-Latest Version: **v1.1.0** (`315818` bytes, SHA-256 `7D0728C0802D`)
+Latest Version: **v1.2.0** (`355530` bytes, SHA-256 `7988BF74BE00`)
 
 ## Download / Скачать
 
@@ -18,8 +18,8 @@ Latest Version: **v1.1.0** (`315818` bytes, SHA-256 `7D0728C0802D`)
 ## Quick Start / Быстрый старт
 
 - **Menu / Меню:** `Miscellaneous -> In Game -> Armlet Abuse -> Armlet Pro`
-- **RU:** Это дополнение-автопорог к встроенному **Armlet Abuse** в Umbrella. Встроенный модуль обязательно держите включённым.
-- **EN:** This is an auto-threshold add-on for Umbrella's built-in **Armlet Abuse**. Keep the native module enabled.
+- **RU:** Включите **Абуз Армлета** на вкладке **Основной** и **Авто-порог** на вкладке **Armlet Pro**. Для сапога включите **Применять порог для Sabatons**.
+- **EN:** Enable **Armlet Abuse** under **Main** and **Auto threshold** under **Armlet Pro**. For Sabatons, enable **Use HP Threshold for Sabatons**.
 
 ## Credits / Благодарность
 
@@ -28,18 +28,18 @@ Latest Version: **v1.1.0** (`315818` bytes, SHA-256 `7D0728C0802D`)
 
 ---
 
-## What's New in v1.1.0 / Что нового в v1.1.0
+## What's New in v1.2.0 / Что нового в v1.2.0
 
 ### Русский
-- Переработан адаптивный автопорог: убран искусственный минимум 350 HP, теперь используется полный диапазон 200-500 HP с возвратом к 200 HP без угроз
-- Алгоритм прогнозирует потерю HP с учетом текущего и максимального здоровья, регенерации, пинга, FPS, сопротивлений, барьеров и восстановления HP предметом
-- Учитываются количество угроз, скорость атак, летящие снаряды, периодический и дополнительный урон, а также порядок одновременных попаданий
-- Общая логика работает для всех героев, Armlet и Sabatons; ручные границы, ручной минимум и сохраненные настройки меню сохранены
-- Прежняя формула по сумме урона доступна в режиме Базовый; в отладочный лог добавлено событие BUDGET для разбора решений
+- Armlet Pro рассчитывает порог HP для Armlet и Sabatons. Предмет переключает штатный Armlet Abuse, его нужно включить на вкладке Основной
+- Автопорог сравнивает несколько моментов сброса и может отложить опасное повышение порога на один тик
+- Прогноз учитывает время полёта снарядов от разных источников, одновременные попадания и стабильную регенерацию при периодическом уроне. Изменение силы тика больше не сбивает его расписание
+- Мини-плашка показывает статус Abuse и сжимается после предупреждений. В журнале видны причины неполного прогноза и изменения HP перед смертью
+- Остались Авто и Свои границы. Старый режим Базовый переходит в Авто с сохранением настроек
 
 ### English
-- Reworked adaptive auto-threshold: removed the artificial 350 HP floor so Auto uses the full 200-500 HP range and returns to 200 HP when clear
-- Forecasts HP loss using current and max HP, regeneration, latency, FPS, resistances, barriers, and active item HP recovery
-- Accounts for threat count, attack speed, incoming projectiles, periodic and bonus attack damage, and the sequence of simultaneous hits
-- Unified logic applies across all heroes for both Armlet and Sabatons while preserving custom limits, manual floors, and saved menu settings
-- The previous damage-sum formula remains available in Basic mode; added BUDGET debug log entries for decision diagnostics
+- Armlet Pro calculates the HP threshold for Armlet and Sabatons. Enable native Armlet Abuse under Main to toggle the item
+- Auto threshold compares several reset timings and can delay a risky threshold increase by one tick
+- Forecasts account for flight timing by source, overlapping hits and stable regen during damage over time. Changes in damage can preserve a confirmed tick schedule
+- The mini HUD shows Abuse status and shrinks after alerts. Logs explain incomplete forecasts and HP changes before death
+- The two range options are Auto and Custom limits. Older Basic profiles switch to Auto and keep their settings
