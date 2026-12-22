@@ -4,7 +4,7 @@ Armlet Pro для Umbrella (Dota 2): умный автопорог-дополн�
 
 Armlet Pro for Umbrella Dota 2: smart HP threshold add-on for built-in Armlet Abuse supporting Armlet of Mordiggian and Sabatons of Mordiggian, periodic and bonus attack damage tracking, manual threshold protection, customizable HUD, and built-in auto-updater.
 
-Latest Version: **v1.2.0** (`355530` bytes, SHA-256 `7988BF74BE00`)
+Latest Version: **v1.2.1** (`358485` bytes, SHA-256 `FD3B789D4536`)
 
 ## Download / Скачать
 
@@ -28,18 +28,16 @@ Latest Version: **v1.2.0** (`355530` bytes, SHA-256 `7988BF74BE00`)
 
 ---
 
-## What's New in v1.2.0 / Что нового в v1.2.0
+## What's New in v1.2.1 / Что нового в v1.2.1
 
 ### Русский
-- Armlet Pro рассчитывает порог HP для Armlet и Sabatons. Предмет переключает штатный Armlet Abuse, его нужно включить на вкладке Основной
-- Автопорог сравнивает несколько моментов сброса и может отложить опасное повышение порога на один тик
-- Прогноз учитывает время полёта снарядов от разных источников, одновременные попадания и стабильную регенерацию при периодическом уроне. Изменение силы тика больше не сбивает его расписание
-- Мини-плашка показывает статус Abuse и сжимается после предупреждений. В журнале видны причины неполного прогноза и изменения HP перед смертью
-- Остались Авто и Свои границы. Старый режим Базовый переходит в Авто с сохранением настроек
+- Исправлено автообновление на Windows: после проверки резервной копии скрипт теперь корректно заменяет текущий файл с запасной записью и откатом при ошибке
+- Проверка скачанного файла больше не срывается, если функция load недоступна в песочнице клиента
+- Улучшен поиск пути к файлу скрипта при установке обновления, включая пути с кириллицей и обновление единственной переименованной копии
+- Боевая логика, расчёт автопорога, настройки меню и HUD сохранены без изменений
 
 ### English
-- Armlet Pro calculates the HP threshold for Armlet and Sabatons. Enable native Armlet Abuse under Main to toggle the item
-- Auto threshold compares several reset timings and can delay a risky threshold increase by one tick
-- Forecasts account for flight timing by source, overlapping hits and stable regen during damage over time. Changes in damage can preserve a confirmed tick schedule
-- The mini HUD shows Abuse status and shrinks after alerts. Logs explain incomplete forecasts and HP changes before death
-- The two range options are Auto and Custom limits. Older Basic profiles switch to Auto and keep their settings
+- Fixed auto-updater on Windows: after verifying the backup copy, the script now replaces the active file properly with direct-write fallback and rollback on error
+- Downloaded script verification no longer fails when load is unavailable in the client sandbox
+- Improved target script path resolution during updates, including non-ASCII Windows paths and updating a single renamed copy
+- Combat logic, auto-threshold calculations, menu settings, and HUD remain unchanged

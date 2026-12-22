@@ -2,6 +2,20 @@
 
 Русский | English - [README](README.md) | [Гайд (RU)](FEATURES.md) | [Feature Guide (EN)](FEATURES_EN.md) | [Direct Download](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua)
 
+## v1.2.1
+
+### Русский
+- Исправлено автообновление на Windows: после проверки резервной копии скрипт теперь корректно заменяет текущий файл с запасной записью и откатом при ошибке
+- Проверка скачанного файла больше не срывается, если функция load недоступна в песочнице клиента
+- Улучшен поиск пути к файлу скрипта при установке обновления, включая пути с кириллицей и обновление единственной переименованной копии
+- Боевая логика, расчёт автопорога, настройки меню и HUD сохранены без изменений
+
+### English
+- Fixed auto-updater on Windows: after verifying the backup copy, the script now replaces the active file properly with direct-write fallback and rollback on error
+- Downloaded script verification no longer fails when load is unavailable in the client sandbox
+- Improved target script path resolution during updates, including non-ASCII Windows paths and updating a single renamed copy
+- Combat logic, auto-threshold calculations, menu settings, and HUD remain unchanged
+
 ## v1.2.0
 
 ### Русский

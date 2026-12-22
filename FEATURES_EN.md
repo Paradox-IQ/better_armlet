@@ -81,6 +81,13 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 3. Before restarting the game, save only the relevant Armlet Pro lines. Include the block from `DEATH` through `DEATH_END` with `DEATH_RISK` and nearby `DEATH_LATE` entries. The closest `PROFILE`, `ACK`, `CONTACT`, `RECOVERY`, `BUDGET` and `GUARD_COMPARE` lines help explain the outcome.
 4. Remove personal data and unrelated entries before sharing the excerpt and a short description of the hero, item and timing.
 
+## Changes in 1.2.1
+
+- Fixed auto-updater on Windows: after verifying the backup copy, the script now replaces the active file properly with direct-write fallback and rollback from backup on error.
+- Downloaded script verification no longer fails when `load` is unavailable in the client sandbox.
+- Improved target script path resolution during updates, including non-ASCII Windows paths and updating a single renamed copy.
+- Combat logic, auto-threshold calculations, menu settings, and HUD remain unchanged.
+
 ## Changes in 1.2.0
 
 ### Forecast, history and HUD

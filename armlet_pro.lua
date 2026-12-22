@@ -308,7 +308,7 @@ local qLocalization = (function()
 
 	return lib
 end)()
-local BUILD = "1.2.0"
+local BUILD = "1.2.1"
 local localization = qLocalization.new({
     en = {
         at_layout = "Layout",
@@ -359,7 +359,7 @@ local localization = qLocalization.new({
         at_group_pill = "Status pill",
         at_enable = "Auto threshold",
         at_enable_tip = "Enable Armlet Abuse under Main. Armlet Pro adjusts the HP threshold. Umbrella toggles the item.\nAfter a manual change, turn Auto threshold off and on to resume.",
-        at_gear_calc = "Calculation · v1.2.0",
+        at_gear_calc = "Calculation · v1.2.1",
         at_dot = "Periodic damage",
         at_onhit = "Bonus damage on attacks",
         at_onhit_tip = "Include attack modifiers in each matching attack. Estimates depend on available data.",
@@ -415,7 +415,7 @@ local localization = qLocalization.new({
         at_upd_m_ask = "Ask me",
         at_upd_m_auto = "Auto",
         at_upd_m_off = "Off",
-        at_upd_status_lbl = "v1.2.0",
+        at_upd_status_lbl = "v1.2.1",
         at_upd_check = "Check / Update",
         at_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
         at_upd_changelog = "What's New",
@@ -507,7 +507,7 @@ local localization = qLocalization.new({
         at_group_pill = "Плашка",
         at_enable = "Авто-порог",
         at_enable_tip = "Включи Абуз Армлета на вкладке Основной. Armlet Pro меняет порог HP, а Umbrella переключает предмет.\nПосле ручной правки выключи и включи Авто-порог, чтобы вернуть автоматику.",
-        at_gear_calc = "Расчёт · v1.2.0",
+        at_gear_calc = "Расчёт · v1.2.1",
         at_dot = "Периодический урон",
         at_onhit = "Доп. урон от атак",
         at_onhit_tip = "Учитывать прибавки в составе каждого подходящего удара. Точность зависит от доступных данных.",
@@ -563,7 +563,7 @@ local localization = qLocalization.new({
         at_upd_m_ask = "Спрашивать",
         at_upd_m_auto = "Авто",
         at_upd_m_off = "Выкл",
-        at_upd_status_lbl = "v1.2.0",
+        at_upd_status_lbl = "v1.2.1",
         at_upd_check = "Проверить / Обновить",
         at_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
         at_upd_changelog = "Что нового",
@@ -616,24 +616,37 @@ local K = {
 	DB_KEY = "armlet_pro",
 	FINGERPRINT_KEY = "at_group_main",
 	ICON_PATH = "panorama/images/items/armlet_png.vtex_c",
-	VERSION = "v1.2.0",
+	VERSION = "v1.2.1",
 	CHANGELOG = {
 		ru = {
-			"Armlet Pro рассчитывает порог HP для Armlet и Sabatons. Предмет переключает штатный Armlet Abuse, его нужно включить на вкладке Основной",
-			"Автопорог сравнивает несколько моментов сброса и может отложить опасное повышение порога на один тик",
-			"Прогноз учитывает время полёта снарядов от разных источников, одновременные попадания и стабильную регенерацию при периодическом уроне. Изменение силы тика больше не сбивает его расписание",
-			"Мини-плашка показывает статус Abuse и сжимается после предупреждений. В журнале видны причины неполного прогноза и изменения HP перед смертью",
-			"Остались Авто и Свои границы. Старый режим Базовый переходит в Авто с сохранением настроек",
+			"Исправлено автообновление на Windows: после проверки резервной копии скрипт теперь корректно заменяет текущий файл с запасной записью и откатом при ошибке",
+			"Проверка скачанного файла больше не срывается, если функция load недоступна в песочнице клиента",
+			"Улучшен поиск пути к файлу скрипта при установке обновления, включая пути с кириллицей и обновление единственной переименованной копии",
+			"Боевая логика, расчёт автопорога, настройки меню и HUD сохранены без изменений",
 		},
 		en = {
-			"Armlet Pro calculates the HP threshold for Armlet and Sabatons. Enable native Armlet Abuse under Main to toggle the item",
-			"Auto threshold compares several reset timings and can delay a risky threshold increase by one tick",
-			"Forecasts account for flight timing by source, overlapping hits and stable regen during damage over time. Changes in damage can preserve a confirmed tick schedule",
-			"The mini HUD shows Abuse status and shrinks after alerts. Logs explain incomplete forecasts and HP changes before death",
-			"The two range options are Auto and Custom limits. Older Basic profiles switch to Auto and keep their settings",
+			"Fixed auto-updater on Windows: after verifying the backup copy, the script now replaces the active file properly with direct-write fallback and rollback on error",
+			"Downloaded script verification no longer fails when load is unavailable in the client sandbox",
+			"Improved target script path resolution during updates, including non-ASCII Windows paths and updating a single renamed copy",
+			"Combat logic, auto-threshold calculations, menu settings, and HUD remain unchanged",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.2.1",
+			ru = {
+				"Исправлено автообновление на Windows: после проверки резервной копии скрипт теперь корректно заменяет текущий файл с запасной записью и откатом при ошибке",
+				"Проверка скачанного файла больше не срывается, если функция load недоступна в песочнице клиента",
+				"Улучшен поиск пути к файлу скрипта при установке обновления, включая пути с кириллицей и обновление единственной переименованной копии",
+				"Боевая логика, расчёт автопорога, настройки меню и HUD сохранены без изменений",
+			},
+			en = {
+				"Fixed auto-updater on Windows: after verifying the backup copy, the script now replaces the active file properly with direct-write fallback and rollback on error",
+				"Downloaded script verification no longer fails when load is unavailable in the client sandbox",
+				"Improved target script path resolution during updates, including non-ASCII Windows paths and updating a single renamed copy",
+				"Combat logic, auto-threshold calculations, menu settings, and HUD remain unchanged",
+			},
+		},
 		{
 			ver = "v1.2.0",
 			ru = {
@@ -766,7 +779,7 @@ function H.upd_path_safe(path)
 	end
 	for i = 1, #path do
 		local b = path:byte(i)
-		if b < 32 or b > 126 then
+		if b < 32 or b == 127 then
 			return false
 		end
 	end
@@ -809,16 +822,57 @@ function H.upd_write_file(path, content, permitted)
 		return false, "changed"
 	end
 	if not allowed() then return false, "cancelled" end
-	if not os or type(os.rename) ~= "function" then return false, "staged" end
-	local ok, moved = pcall(os.rename, tmp, path)
-	if not ok or not moved then
-		if H.upd_read_file(path) == orig and H.upd_read_file(tmp) == content then
-			return false, "staged"
+	local has_rm = os and type(os.remove) == "function"
+	local has_rn = os and type(os.rename) == "function"
+	local removed_orig = false
+	if has_rn then
+		local ok, moved = pcall(os.rename, tmp, path)
+		if ok and moved and H.upd_read_file(path) == content then
+			return true
 		end
-		return false, "replace"
+		if has_rm and H.upd_read_file(bak) == orig and H.upd_read_file(tmp) == content then
+			if not allowed() then return false, "cancelled" end
+			local ok_rm, res_rm = pcall(os.remove, path)
+			if ok_rm and res_rm ~= false and H.upd_read_file(path) == nil then
+				removed_orig = true
+				local ok2, moved2 = pcall(os.rename, tmp, path)
+				if ok2 and moved2 and H.upd_read_file(path) == content then
+					return true
+				end
+			end
+		end
 	end
-	if H.upd_read_file(path) ~= content then return false, "verify" end
-	return true
+	if H.upd_read_file(bak) == orig and allowed() then
+		local fw = io.open(path, "wb")
+		if fw then
+			local ok_w, wrote = pcall(function() return fw:write(content) and fw:flush() end)
+			local ok_c, closed = pcall(function() return fw:close() end)
+			if ok_w and wrote and ok_c and closed and H.upd_read_file(path) == content then
+				if has_rm then pcall(os.remove, tmp) end
+				return true
+			end
+		end
+	end
+	if removed_orig or H.upd_read_file(path) ~= orig then
+		local restored = false
+		if has_rn and H.upd_read_file(bak) == orig then
+			local ok_r, moved_r = pcall(os.rename, bak, path)
+			if ok_r and moved_r and H.upd_read_file(path) == orig then
+				restored = true
+			end
+		end
+		if not restored then
+			local fr = io.open(path, "wb")
+			if fr then
+				pcall(function() return fr:write(orig) and fr:flush() end)
+				pcall(function() return fr:close() end)
+			end
+		end
+	end
+	if H.upd_read_file(path) == orig and H.upd_read_file(tmp) == content then
+		return false, "staged"
+	end
+	return false, "replace"
 end
 
 function H.upd_validate_script(body, target_ver)
@@ -843,9 +897,10 @@ function H.upd_validate_script(body, target_ver)
 		or not body:find(K.FINGERPRINT_KEY, 1, true)
 		or not body:find("function%s+script%.OnUpdate%s*%(")
 		or not body:find("return%s+script%s*$") then return false, "package_mismatch" end
-	if type(load) ~= "function" then return false, "compiler_unavailable" end
-	local ok, chunk = pcall(load, body, K.DB_KEY .. "_upd", "t")
-	if not ok or type(chunk) ~= "function" then return false, "compile_failed" end
+	if type(load) == "function" then
+		local ok, chunk = pcall(load, body, K.DB_KEY .. "_upd", "t")
+		if not ok or type(chunk) ~= "function" then return false, "compile_failed" end
+	end
 	return true
 end
 
@@ -992,7 +1047,7 @@ function H.upd_inspect_file(path, fname)
 				return nil
 			end
 			f:seek("set", 0)
-			head_txt = f:read(math.min(sz, 393216))
+			head_txt = f:read(math.min(sz, 524288))
 			f:seek("set", math.max(0, sz - 128))
 			tail_txt = f:read(128)
 		end
@@ -6849,9 +6904,32 @@ end
 
 function H.upd_script_path()
 	local files = H.upd_consolidate_files().files
-	local f = files[1]
-	if #files ~= 1 or not f.is_canon or f.ver ~= K.VERSION then return nil end
-	return f.path
+	if #files == 1 then
+		local f = files[1]
+		if f.ver == K.VERSION then return f.path end
+		return nil
+	end
+	if #files > 1 then
+		return nil
+	end
+	if debug and type(debug.getinfo) == "function" then
+		local ok, info = pcall(debug.getinfo, 1, "S")
+		local src = ok and info and info.source
+		if type(src) == "string" and src:sub(1, 1) == "@" then
+			local cand = src:sub(2):gsub("\\", "/")
+			local base = cand:match("([^/]+)$")
+			if base and base:find("%.lua$") then
+				local sdir = H.upd_scripts_dir()
+				if sdir then
+					local rel = H.upd_inspect_file(sdir .. "/" .. base, base)
+					if rel and rel.ver == K.VERSION then return rel.path end
+				end
+				local direct = H.upd_inspect_file(cand, base)
+				if direct and direct.ver == K.VERSION then return direct.path end
+			end
+		end
+	end
+	return nil
 end
 
 function H.upd_refresh_ui()
