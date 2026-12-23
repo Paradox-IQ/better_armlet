@@ -2,6 +2,18 @@
 
 Русский | English - [README](README.md) | [Гайд (RU)](FEATURES.md) | [Feature Guide (EN)](FEATURES_EN.md) | [Direct Download](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua)
 
+## v1.2.3
+
+### Русский
+- Контрольный релиз поверх v1.2.2 для проверки живого автообновления в клиенте
+- Включает все исправления автоапдейтера из v1.2.2 (схема Better Invoker, сведение дубликатов, замена файла на Windows)
+- Боевая логика, расчёт автопорога, настройки меню и HUD не изменялись
+
+### English
+- Verification release over v1.2.2 to confirm live in-client auto-updating
+- Includes all v1.2.2 auto-updater fixes (Better Invoker pipeline, duplicate consolidation, Windows file replacement)
+- Combat logic, auto-threshold math, menu settings, and HUD remain unchanged
+
 ## v1.2.2
 
 ### Русский

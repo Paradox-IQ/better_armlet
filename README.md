@@ -4,7 +4,7 @@ Armlet Pro для Umbrella (Dota 2): умный автопорог-дополн�
 
 Armlet Pro for Umbrella Dota 2: smart HP threshold add-on for built-in Armlet Abuse supporting Armlet of Mordiggian and Sabatons of Mordiggian, periodic and bonus attack damage tracking, manual threshold protection, customizable HUD, and built-in auto-updater.
 
-Latest Version: **v1.2.2** (`365056` bytes, SHA-256 `20D04CDBA71A`)
+Latest Version: **v1.2.3** (`365415` bytes, SHA-256 `1E0012D9BA88`)
 
 ## Download / Скачать
 
@@ -28,16 +28,14 @@ Latest Version: **v1.2.2** (`365056` bytes, SHA-256 `20D04CDBA71A`)
 
 ---
 
-## What's New in v1.2.2 / Что нового в v1.2.2
+## What's New in v1.2.3 / Что нового в v1.2.3
 
 ### Русский
-- Автообновление переведено на проверенную схему из Better Invoker: автоматическое сведение дубликатов, запасной путь записи scripts/armlet_pro.lua и надёжная замена файла на Windows
-- Исправлены отказы при наличии второй копии в папке scripts и при нестандартном возврате flush/close
-- На карточке при сбое теперь выводится короткий код причины для быстрой диагностики
+- Контрольный релиз поверх v1.2.2 для проверки живого автообновления в клиенте
+- Включает все исправления автоапдейтера из v1.2.2 (схема Better Invoker, сведение дубликатов, замена файла на Windows)
 - Боевая логика, расчёт автопорога, настройки меню и HUD не изменялись
 
 ### English
-- Switched auto-updater to the proven Better Invoker pipeline: automatic duplicate consolidation, relative scripts/armlet_pro.lua fallback, and reliable Windows file replacement
-- Fixed update failures when duplicate copies exist in scripts or when flush/close returns nil
-- Update card now displays a short reason code on error for faster diagnostics
+- Verification release over v1.2.2 to confirm live in-client auto-updating
+- Includes all v1.2.2 auto-updater fixes (Better Invoker pipeline, duplicate consolidation, Windows file replacement)
 - Combat logic, auto-threshold math, menu settings, and HUD remain unchanged

@@ -308,7 +308,7 @@ local qLocalization = (function()
 
 	return lib
 end)()
-local BUILD = "1.2.2"
+local BUILD = "1.2.3"
 local localization = qLocalization.new({
     en = {
         at_layout = "Layout",
@@ -359,7 +359,7 @@ local localization = qLocalization.new({
         at_group_pill = "Status pill",
         at_enable = "Auto threshold",
         at_enable_tip = "Enable Armlet Abuse under Main. Armlet Pro adjusts the HP threshold. Umbrella toggles the item.\nAfter a manual change, turn Auto threshold off and on to resume.",
-        at_gear_calc = "Calculation · v1.2.2",
+        at_gear_calc = "Calculation · v1.2.3",
         at_dot = "Periodic damage",
         at_onhit = "Bonus damage on attacks",
         at_onhit_tip = "Include attack modifiers in each matching attack. Estimates depend on available data.",
@@ -415,7 +415,7 @@ local localization = qLocalization.new({
         at_upd_m_ask = "Ask me",
         at_upd_m_auto = "Auto",
         at_upd_m_off = "Off",
-        at_upd_status_lbl = "v1.2.2",
+        at_upd_status_lbl = "v1.2.3",
         at_upd_check = "Check / Update",
         at_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
         at_upd_changelog = "What's New",
@@ -507,7 +507,7 @@ local localization = qLocalization.new({
         at_group_pill = "Плашка",
         at_enable = "Авто-порог",
         at_enable_tip = "Включи Абуз Армлета на вкладке Основной. Armlet Pro меняет порог HP, а Umbrella переключает предмет.\nПосле ручной правки выключи и включи Авто-порог, чтобы вернуть автоматику.",
-        at_gear_calc = "Расчёт · v1.2.2",
+        at_gear_calc = "Расчёт · v1.2.3",
         at_dot = "Периодический урон",
         at_onhit = "Доп. урон от атак",
         at_onhit_tip = "Учитывать прибавки в составе каждого подходящего удара. Точность зависит от доступных данных.",
@@ -563,7 +563,7 @@ local localization = qLocalization.new({
         at_upd_m_ask = "Спрашивать",
         at_upd_m_auto = "Авто",
         at_upd_m_off = "Выкл",
-        at_upd_status_lbl = "v1.2.2",
+        at_upd_status_lbl = "v1.2.3",
         at_upd_check = "Проверить / Обновить",
         at_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
         at_upd_changelog = "Что нового",
@@ -616,23 +616,34 @@ local K = {
 	DB_KEY = "armlet_pro",
 	FINGERPRINT_KEY = "at_group_main",
 	ICON_PATH = "panorama/images/items/armlet_png.vtex_c",
-	VERSION = "v1.2.2",
+	VERSION = "v1.2.3",
 	DUP_GUARD_MIN_VER = { 1, 2, 2 },
 	CHANGELOG = {
 		ru = {
-			"Автообновление переведено на проверенную схему из Better Invoker: автоматическое сведение дубликатов, запасной путь записи scripts/armlet_pro.lua и надёжная замена файла на Windows",
-			"Исправлены отказы при наличии второй копии в папке scripts и при нестандартном возврате flush/close",
-			"На карточке при сбое теперь выводится короткий код причины для быстрой диагностики",
+			"Контрольный релиз поверх v1.2.2 для проверки живого автообновления в клиенте",
+			"Включает все исправления автоапдейтера из v1.2.2 (схема Better Invoker, сведение дубликатов, замена файла на Windows)",
 			"Боевая логика, расчёт автопорога, настройки меню и HUD не изменялись",
 		},
 		en = {
-			"Switched auto-updater to the proven Better Invoker pipeline: automatic duplicate consolidation, relative scripts/armlet_pro.lua fallback, and reliable Windows file replacement",
-			"Fixed update failures when duplicate copies exist in scripts or when flush/close returns nil",
-			"Update card now displays a short reason code on error for faster diagnostics",
+			"Verification release over v1.2.2 to confirm live in-client auto-updating",
+			"Includes all v1.2.2 auto-updater fixes (Better Invoker pipeline, duplicate consolidation, Windows file replacement)",
 			"Combat logic, auto-threshold math, menu settings, and HUD remain unchanged",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.2.3",
+			ru = {
+				"Контрольный релиз поверх v1.2.2 для проверки живого автообновления в клиенте",
+				"Включает все исправления автоапдейтера из v1.2.2 (схема Better Invoker, сведение дубликатов, замена файла на Windows)",
+				"Боевая логика, расчёт автопорога, настройки меню и HUD не изменялись",
+			},
+			en = {
+				"Verification release over v1.2.2 to confirm live in-client auto-updating",
+				"Includes all v1.2.2 auto-updater fixes (Better Invoker pipeline, duplicate consolidation, Windows file replacement)",
+				"Combat logic, auto-threshold math, menu settings, and HUD remain unchanged",
+			},
+		},
 		{
 			ver = "v1.2.2",
 			ru = {
