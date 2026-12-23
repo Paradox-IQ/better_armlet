@@ -81,6 +81,13 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 3. Before restarting the game, save only the relevant Armlet Pro lines. Include the block from `DEATH` through `DEATH_END` with `DEATH_RISK` and nearby `DEATH_LATE` entries. The closest `PROFILE`, `ACK`, `CONTACT`, `RECOVERY`, `BUDGET` and `GUARD_COMPARE` lines help explain the outcome.
 4. Remove personal data and unrelated entries before sharing the excerpt and a short description of the hero, item and timing.
 
+## Changes in 1.2.2
+
+- Switched auto-updater to the proven `Better Invoker` pipeline: automatic duplicate consolidation, relative `scripts/armlet_pro.lua` fallback, and reliable Windows file replacement.
+- Fixed update failures when duplicate copies exist in `scripts` or when `flush`/`close` returns `nil`.
+- Update card now shows a short reason code on failure for faster diagnostics.
+- Combat logic, auto-threshold math, menu settings, and HUD remain unchanged.
+
 ## Changes in 1.2.1
 
 - Fixed auto-updater on Windows: after verifying the backup copy, the script now replaces the active file properly with direct-write fallback and rollback from backup on error.

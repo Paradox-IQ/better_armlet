@@ -4,7 +4,7 @@ Armlet Pro для Umbrella (Dota 2): умный автопорог-дополн�
 
 Armlet Pro for Umbrella Dota 2: smart HP threshold add-on for built-in Armlet Abuse supporting Armlet of Mordiggian and Sabatons of Mordiggian, periodic and bonus attack damage tracking, manual threshold protection, customizable HUD, and built-in auto-updater.
 
-Latest Version: **v1.2.1** (`358485` bytes, SHA-256 `FD3B789D4536`)
+Latest Version: **v1.2.2** (`365056` bytes, SHA-256 `20D04CDBA71A`)
 
 ## Download / Скачать
 
@@ -28,16 +28,16 @@ Latest Version: **v1.2.1** (`358485` bytes, SHA-256 `FD3B789D4536`)
 
 ---
 
-## What's New in v1.2.1 / Что нового в v1.2.1
+## What's New in v1.2.2 / Что нового в v1.2.2
 
 ### Русский
-- Исправлено автообновление на Windows: после проверки резервной копии скрипт теперь корректно заменяет текущий файл с запасной записью и откатом при ошибке
-- Проверка скачанного файла больше не срывается, если функция load недоступна в песочнице клиента
-- Улучшен поиск пути к файлу скрипта при установке обновления, включая пути с кириллицей и обновление единственной переименованной копии
-- Боевая логика, расчёт автопорога, настройки меню и HUD сохранены без изменений
+- Автообновление переведено на проверенную схему из Better Invoker: автоматическое сведение дубликатов, запасной путь записи scripts/armlet_pro.lua и надёжная замена файла на Windows
+- Исправлены отказы при наличии второй копии в папке scripts и при нестандартном возврате flush/close
+- На карточке при сбое теперь выводится короткий код причины для быстрой диагностики
+- Боевая логика, расчёт автопорога, настройки меню и HUD не изменялись
 
 ### English
-- Fixed auto-updater on Windows: after verifying the backup copy, the script now replaces the active file properly with direct-write fallback and rollback on error
-- Downloaded script verification no longer fails when load is unavailable in the client sandbox
-- Improved target script path resolution during updates, including non-ASCII Windows paths and updating a single renamed copy
-- Combat logic, auto-threshold calculations, menu settings, and HUD remain unchanged
+- Switched auto-updater to the proven Better Invoker pipeline: automatic duplicate consolidation, relative scripts/armlet_pro.lua fallback, and reliable Windows file replacement
+- Fixed update failures when duplicate copies exist in scripts or when flush/close returns nil
+- Update card now displays a short reason code on error for faster diagnostics
+- Combat logic, auto-threshold math, menu settings, and HUD remain unchanged

@@ -2,6 +2,20 @@
 
 Русский | English - [README](README.md) | [Гайд (RU)](FEATURES.md) | [Feature Guide (EN)](FEATURES_EN.md) | [Direct Download](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua)
 
+## v1.2.2
+
+### Русский
+- Автообновление переведено на проверенную схему из Better Invoker: автоматическое сведение дубликатов, запасной путь записи scripts/armlet_pro.lua и надёжная замена файла на Windows
+- Исправлены отказы при наличии второй копии в папке scripts и при нестандартном возврате flush/close
+- На карточке при сбое теперь выводится короткий код причины для быстрой диагностики
+- Боевая логика, расчёт автопорога, настройки меню и HUD не изменялись
+
+### English
+- Switched auto-updater to the proven Better Invoker pipeline: automatic duplicate consolidation, relative scripts/armlet_pro.lua fallback, and reliable Windows file replacement
+- Fixed update failures when duplicate copies exist in scripts or when flush/close returns nil
+- Update card now displays a short reason code on error for faster diagnostics
+- Combat logic, auto-threshold math, menu settings, and HUD remain unchanged
+
 ## v1.2.1
 
 ### Русский

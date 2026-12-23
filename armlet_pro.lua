@@ -308,7 +308,7 @@ local qLocalization = (function()
 
 	return lib
 end)()
-local BUILD = "1.2.1"
+local BUILD = "1.2.2"
 local localization = qLocalization.new({
     en = {
         at_layout = "Layout",
@@ -359,7 +359,7 @@ local localization = qLocalization.new({
         at_group_pill = "Status pill",
         at_enable = "Auto threshold",
         at_enable_tip = "Enable Armlet Abuse under Main. Armlet Pro adjusts the HP threshold. Umbrella toggles the item.\nAfter a manual change, turn Auto threshold off and on to resume.",
-        at_gear_calc = "Calculation · v1.2.1",
+        at_gear_calc = "Calculation · v1.2.2",
         at_dot = "Periodic damage",
         at_onhit = "Bonus damage on attacks",
         at_onhit_tip = "Include attack modifiers in each matching attack. Estimates depend on available data.",
@@ -415,7 +415,7 @@ local localization = qLocalization.new({
         at_upd_m_ask = "Ask me",
         at_upd_m_auto = "Auto",
         at_upd_m_off = "Off",
-        at_upd_status_lbl = "v1.2.1",
+        at_upd_status_lbl = "v1.2.2",
         at_upd_check = "Check / Update",
         at_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
         at_upd_changelog = "What's New",
@@ -446,7 +446,7 @@ local localization = qLocalization.new({
         at_upd_toast_ready_manual = "[Armlet Pro] Updated to %s! Click Reload to apply.",
         at_upd_toast_avail = "[Armlet Pro] New version %s is available",
         at_upd_toast_latest = "[Armlet Pro] Already on the latest version (%s)",
-        at_upd_toast_dedup = "[Armlet Pro] Found %d identical extra copies. Keep one file in scripts. No files removed.",
+        at_upd_toast_dedup = "[Armlet Pro] Removed %d duplicate script copy(ies), kept armlet_pro.lua.",
         at_upd_toast_dedup_lock = "[Armlet Pro] Found %d different copies. Choose one in scripts before updating. See the log.",
         at_upd_st_conflict = "%s (choose a copy)",
         at_upd_st_staged = "Manual install from .tmp",
@@ -507,7 +507,7 @@ local localization = qLocalization.new({
         at_group_pill = "Плашка",
         at_enable = "Авто-порог",
         at_enable_tip = "Включи Абуз Армлета на вкладке Основной. Armlet Pro меняет порог HP, а Umbrella переключает предмет.\nПосле ручной правки выключи и включи Авто-порог, чтобы вернуть автоматику.",
-        at_gear_calc = "Расчёт · v1.2.1",
+        at_gear_calc = "Расчёт · v1.2.2",
         at_dot = "Периодический урон",
         at_onhit = "Доп. урон от атак",
         at_onhit_tip = "Учитывать прибавки в составе каждого подходящего удара. Точность зависит от доступных данных.",
@@ -563,7 +563,7 @@ local localization = qLocalization.new({
         at_upd_m_ask = "Спрашивать",
         at_upd_m_auto = "Авто",
         at_upd_m_off = "Выкл",
-        at_upd_status_lbl = "v1.2.1",
+        at_upd_status_lbl = "v1.2.2",
         at_upd_check = "Проверить / Обновить",
         at_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
         at_upd_changelog = "Что нового",
@@ -594,7 +594,7 @@ local localization = qLocalization.new({
         at_upd_toast_ready_manual = "[Armlet Pro] Обновлен до %s! Нажмите Перезагрузить.",
         at_upd_toast_avail = "[Armlet Pro] Доступна новая версия %s",
         at_upd_toast_latest = "[Armlet Pro] У вас уже последняя версия (%s)",
-        at_upd_toast_dedup = "[Armlet Pro] Лишних одинаковых копий %d. Оставьте одну в scripts. Все файлы сохранены.",
+        at_upd_toast_dedup = "[Armlet Pro] Удалены дубликаты скрипта (%d шт.), оставлен armlet_pro.lua.",
         at_upd_toast_dedup_lock = "[Armlet Pro] Обнаружено разных копий %d. Выберите одну в scripts до обновления. Имена в журнале.",
         at_upd_st_conflict = "%s (выберите копию)",
         at_upd_st_staged = "Установка вручную из .tmp",
@@ -616,22 +616,38 @@ local K = {
 	DB_KEY = "armlet_pro",
 	FINGERPRINT_KEY = "at_group_main",
 	ICON_PATH = "panorama/images/items/armlet_png.vtex_c",
-	VERSION = "v1.2.1",
+	VERSION = "v1.2.2",
+	DUP_GUARD_MIN_VER = { 1, 2, 2 },
 	CHANGELOG = {
 		ru = {
-			"Исправлено автообновление на Windows: после проверки резервной копии скрипт теперь корректно заменяет текущий файл с запасной записью и откатом при ошибке",
-			"Проверка скачанного файла больше не срывается, если функция load недоступна в песочнице клиента",
-			"Улучшен поиск пути к файлу скрипта при установке обновления, включая пути с кириллицей и обновление единственной переименованной копии",
-			"Боевая логика, расчёт автопорога, настройки меню и HUD сохранены без изменений",
+			"Автообновление переведено на проверенную схему из Better Invoker: автоматическое сведение дубликатов, запасной путь записи scripts/armlet_pro.lua и надёжная замена файла на Windows",
+			"Исправлены отказы при наличии второй копии в папке scripts и при нестандартном возврате flush/close",
+			"На карточке при сбое теперь выводится короткий код причины для быстрой диагностики",
+			"Боевая логика, расчёт автопорога, настройки меню и HUD не изменялись",
 		},
 		en = {
-			"Fixed auto-updater on Windows: after verifying the backup copy, the script now replaces the active file properly with direct-write fallback and rollback on error",
-			"Downloaded script verification no longer fails when load is unavailable in the client sandbox",
-			"Improved target script path resolution during updates, including non-ASCII Windows paths and updating a single renamed copy",
-			"Combat logic, auto-threshold calculations, menu settings, and HUD remain unchanged",
+			"Switched auto-updater to the proven Better Invoker pipeline: automatic duplicate consolidation, relative scripts/armlet_pro.lua fallback, and reliable Windows file replacement",
+			"Fixed update failures when duplicate copies exist in scripts or when flush/close returns nil",
+			"Update card now displays a short reason code on error for faster diagnostics",
+			"Combat logic, auto-threshold math, menu settings, and HUD remain unchanged",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.2.2",
+			ru = {
+				"Автообновление переведено на проверенную схему из Better Invoker: автоматическое сведение дубликатов, запасной путь записи scripts/armlet_pro.lua и надёжная замена файла на Windows",
+				"Исправлены отказы при наличии второй копии в папке scripts и при нестандартном возврате flush/close",
+				"На карточке при сбое теперь выводится короткий код причины для быстрой диагностики",
+				"Боевая логика, расчёт автопорога, настройки меню и HUD не изменялись",
+			},
+			en = {
+				"Switched auto-updater to the proven Better Invoker pipeline: automatic duplicate consolidation, relative scripts/armlet_pro.lua fallback, and reliable Windows file replacement",
+				"Fixed update failures when duplicate copies exist in scripts or when flush/close returns nil",
+				"Update card now displays a short reason code on error for faster diagnostics",
+				"Combat logic, auto-threshold math, menu settings, and HUD remain unchanged",
+			},
+		},
 		{
 			ver = "v1.2.1",
 			ru = {
@@ -805,74 +821,79 @@ function H.upd_write_file(path, content, permitted)
 	if not H.upd_path_safe(path) or type(content) ~= "string" or #content == 0
 		or not io or type(io.open) ~= "function" then return false, "path" end
 	local function allowed() return not permitted or permitted() end
-	local function stage(dest, bytes)
-		if not allowed() then return false end
-		local f = io.open(dest, "wb")
-		if not f then return false end
-		local ok, wrote = pcall(function() return f:write(bytes) and f:flush() end)
-		local closed, result = pcall(function() return f:close() end)
-		return ok and wrote and closed and result and H.upd_read_file(dest) == bytes
-	end
-	local orig = H.upd_read_file(path)
-	if not orig or #orig == 0 then return false, "original" end
-	local bak, tmp = path .. ".backup", path .. ".tmp"
-	if not stage(bak, orig) then return false, "backup" end
-	if not stage(tmp, content) then return false, "staging" end
-	if H.upd_read_file(path) ~= orig or H.upd_read_file(bak) ~= orig or H.upd_read_file(tmp) ~= content then
-		return false, "changed"
-	end
 	if not allowed() then return false, "cancelled" end
+	local orig = H.upd_read_file(path)
+	local bak, tmp = path .. ".backup", path .. ".tmp"
+	local bak_ok = false
+	if orig and #orig > 0 then
+		local fb = io.open(bak, "wb")
+		if fb then
+			local ok_bw, res_bw = pcall(function() return fb:write(orig) end)
+			local ok_bf, res_bf = pcall(function() return fb:flush() end)
+			local ok_bc, res_bc = pcall(function() return fb:close() end)
+			if ok_bw and res_bw and ok_bf and res_bf ~= false and ok_bc and res_bc ~= false
+				and H.upd_read_file(bak) == orig then
+				bak_ok = true
+			end
+		end
+	end
 	local has_rm = os and type(os.remove) == "function"
 	local has_rn = os and type(os.rename) == "function"
-	local removed_orig = false
-	if has_rn then
-		local ok, moved = pcall(os.rename, tmp, path)
-		if ok and moved and H.upd_read_file(path) == content then
-			return true
-		end
-		if has_rm and H.upd_read_file(bak) == orig and H.upd_read_file(tmp) == content then
-			if not allowed() then return false, "cancelled" end
-			local ok_rm, res_rm = pcall(os.remove, path)
-			if ok_rm and res_rm ~= false and H.upd_read_file(path) == nil then
-				removed_orig = true
-				local ok2, moved2 = pcall(os.rename, tmp, path)
-				if ok2 and moved2 and H.upd_read_file(path) == content then
+	local tmp_ok = false
+	if not allowed() then return false, "cancelled" end
+	local ft = io.open(tmp, "wb")
+	if ft then
+		local ok_tw, res_tw = pcall(function() return ft:write(content) end)
+		local ok_tf, res_tf = pcall(function() return ft:flush() end)
+		local ok_tc, res_tc = pcall(function() return ft:close() end)
+		if ok_tw and res_tw and ok_tf and res_tf ~= false and ok_tc and res_tc ~= false
+			and H.upd_read_file(tmp) == content then
+			tmp_ok = true
+			if has_rn and allowed() then
+				local ok_ren, res_ren = pcall(os.rename, tmp, path)
+				if (not ok_ren or not res_ren) and has_rm and allowed() then
+					pcall(os.remove, path)
+					ok_ren, res_ren = pcall(os.rename, tmp, path)
+				end
+				if ok_ren and res_ren and H.upd_read_file(path) == content then
 					return true
 				end
 			end
 		end
 	end
-	if H.upd_read_file(bak) == orig and allowed() then
+	if allowed() then
 		local fw = io.open(path, "wb")
 		if fw then
-			local ok_w, wrote = pcall(function() return fw:write(content) and fw:flush() end)
-			local ok_c, closed = pcall(function() return fw:close() end)
-			if ok_w and wrote and ok_c and closed and H.upd_read_file(path) == content then
+			local ok_fw, res_fw = pcall(function() return fw:write(content) end)
+			local ok_ff, res_ff = pcall(function() return fw:flush() end)
+			local ok_fc, res_fc = pcall(function() return fw:close() end)
+			if ok_fw and res_fw and ok_ff and res_ff ~= false and ok_fc and res_fc ~= false
+				and H.upd_read_file(path) == content then
 				if has_rm then pcall(os.remove, tmp) end
 				return true
 			end
 		end
 	end
-	if removed_orig or H.upd_read_file(path) ~= orig then
+	if orig and #orig > 0 and H.upd_read_file(path) ~= orig then
 		local restored = false
-		if has_rn and H.upd_read_file(bak) == orig then
-			local ok_r, moved_r = pcall(os.rename, bak, path)
-			if ok_r and moved_r and H.upd_read_file(path) == orig then
-				restored = true
-			end
+		if bak_ok and has_rn then
+			local ok_r, res_r = pcall(os.rename, bak, path)
+			restored = ok_r and res_r == true and H.upd_read_file(path) == orig
 		end
 		if not restored then
 			local fr = io.open(path, "wb")
 			if fr then
-				pcall(function() return fr:write(orig) and fr:flush() end)
-				pcall(function() return fr:close() end)
+				pcall(function() fr:write(orig) end)
+				pcall(function() fr:flush() end)
+				pcall(function() fr:close() end)
 			end
 		end
 	end
-	if H.upd_read_file(path) == orig and H.upd_read_file(tmp) == content then
+	if orig and #orig > 0 and tmp_ok and H.upd_read_file(path) == orig and H.upd_read_file(tmp) == content then
 		return false, "staged"
 	end
-	return false, "replace"
+	if has_rm and not tmp_ok then pcall(os.remove, tmp) end
+	return false, tmp_ok and "replace" or "write"
 end
 
 function H.upd_validate_script(body, target_ver)
@@ -1134,26 +1155,115 @@ function H.upd_scan_files(include_log)
 	return found
 end
 
--- Inventory is advisory. Neither a filename nor a version header proves
--- that a different instance finished loading.
+function H.upd_is_browser_dup_name(fname)
+	local low = tostring(fname or ""):lower()
+	local canon_low = K.UPD_FILE:lower()
+	if low == "" or low == canon_low then
+		return false
+	end
+	local stem = canon_low:gsub("%.lua$", "")
+	local esc = H.upd_escape_pat(stem)
+	if low:match("^" .. esc .. "%s*%(%d+%)") then
+		return true
+	end
+	if low:match("^" .. esc .. "[_%-]%d+%.lua$") then
+		return true
+	end
+	if low:match("^" .. esc .. "%s*%-") then
+		return true
+	end
+	return false
+end
+
 function H.upd_consolidate_files(force)
-	if force or not H.inventory then
-		local files = H.upd_scan_files(true)
-		local report = { files = files, extras = math.max(0, #files - 1), conflict = false }
-		if #files > 1 then
-			local first = H.upd_read_file(files[1].path)
-			for i, f in ipairs(files) do
-				if not first or (i > 1 and H.upd_read_file(f.path) ~= first) then
-					report.conflict = true
-				end
+	if not force and H.inventory and H.inventory.checked then
+		return H.inventory.removed or 0, H.inventory.locked or 0, false
+	end
+	local sdir = H.upd_scripts_dir()
+	if not sdir then
+		return 0, 0, false
+	end
+	local files = H.upd_scan_files(true)
+	if #files <= 1 then
+		H.inventory = { files = files, extras = 0, conflict = false, removed = 0, locked = 0, checked = true }
+		return 0, 0, false
+	end
+	local best = nil
+	local canon = nil
+	local had_prefix_old = false
+	for i = 1, #files do
+		local f = files[i]
+		if f.is_canon then
+			canon = f
+		end
+		if K.DUP_GUARD_MIN_VER and H.upd_ver_cmp(f.ver_t, K.DUP_GUARD_MIN_VER) < 0 then
+			had_prefix_old = true
+		end
+		if not best then
+			best = f
+		else
+			local cmp = H.upd_ver_cmp(f.ver_t, best.ver_t)
+			if cmp > 0 or (cmp == 0 and f.is_canon and not best.is_canon) then
+				best = f
+			end
+		end
+	end
+	local my_ver_t = H.upd_parse_ver(K.VERSION)
+	if not best or (my_ver_t and H.upd_ver_cmp(best.ver_t, my_ver_t) < 0) then
+		H.inventory = { files = files, extras = #files, conflict = true, removed = 0, locked = #files, checked = true }
+		return 0, #files, false
+	end
+	local canon_path = sdir .. "/" .. K.UPD_FILE
+	local canon_ok = false
+	if canon and H.upd_ver_cmp(canon.ver_t, best.ver_t) == 0 then
+		local cb = H.upd_read_file(canon.path)
+		if cb and H.upd_validate_script(cb, canon.ver) then
+			canon_ok = true
+			canon_path = canon.path
+		end
+	end
+	if not canon_ok then
+		local src_bytes = H.upd_read_file(best.path)
+		if src_bytes and H.upd_validate_script(src_bytes, best.ver) then
+			if src_bytes:sub(1, 3) == "\239\187\191" then
+				src_bytes = src_bytes:sub(4)
+			end
+			if H.upd_write_file(canon_path, src_bytes) and H.upd_read_file(canon_path) == src_bytes then
+				canon_ok = true
+			end
+		end
+	end
+	if not canon_ok then
+		local lock_n = #files - 1
+		H.inventory = { files = files, extras = lock_n, conflict = true, removed = 0, locked = lock_n, checked = true }
+		return 0, lock_n, false
+	end
+	local canon_low = canon_path:lower()
+	local canon_name_low = K.UPD_FILE:lower()
+	local removed = 0
+	local locked = 0
+	for i = 1, #files do
+		local f = files[i]
+		if f.path:lower() ~= canon_low and (f.name or ""):lower() ~= canon_name_low and not f.is_canon then
+			if H.upd_path_safe(f.path) and os and type(os.remove) == "function" then
+				pcall(os.remove, f.path)
+			end
+			if H.upd_read_file(f.path) == nil then
+				removed = removed + 1
 				if Log and type(Log.Write) == "function" then
-					Log.Write("[Armlet Pro] file=" .. f.name .. " version=" .. f.ver)
+					Log.Write("[" .. K.SCRIPT_TITLE .. "] Removed duplicate script: " .. f.name .. " (" .. f.ver .. ")")
+				end
+			else
+				locked = locked + 1
+				if Log and type(Log.Write) == "function" then
+					Log.Write("[" .. K.SCRIPT_TITLE .. "] Failed to remove duplicate script: " .. f.name)
 				end
 			end
 		end
-		H.inventory = report
 	end
-	return H.inventory
+	local need_reload = had_prefix_old or (my_ver_t ~= nil and H.upd_ver_cmp(best.ver_t, my_ver_t) > 0)
+	H.inventory = { files = files, extras = locked, conflict = (locked > 0), removed = removed, locked = locked, checked = true }
+	return removed, locked, need_reload
 end
 
 do
@@ -6828,6 +6938,7 @@ state.upd = {
 	last_mode = nil,
 	checked_latest = false,
 	dup_warn = nil,
+	dup_reload_at = nil,
 	layout_cache = nil,
 	card_open = false,
 	card_mode = "whatsnew",
@@ -6903,31 +7014,29 @@ function H.primary_color()
 end
 
 function H.upd_script_path()
-	local files = H.upd_consolidate_files().files
-	if #files == 1 then
-		local f = files[1]
-		if f.ver == K.VERSION then return f.path end
-		return nil
-	end
-	if #files > 1 then
-		return nil
-	end
+	local sdir = H.upd_scripts_dir()
 	if debug and type(debug.getinfo) == "function" then
 		local ok, info = pcall(debug.getinfo, 1, "S")
 		local src = ok and info and info.source
 		if type(src) == "string" and src:sub(1, 1) == "@" then
 			local cand = src:sub(2):gsub("\\", "/")
 			local base = cand:match("([^/]+)$")
-			if base and base:find("%.lua$") then
-				local sdir = H.upd_scripts_dir()
-				if sdir then
-					local rel = H.upd_inspect_file(sdir .. "/" .. base, base)
-					if rel and rel.ver == K.VERSION then return rel.path end
+			if cand ~= "" and cand:find("%.lua$") and base and not H.upd_is_browser_dup_name(base) then
+				if sdir and H.upd_read_file(sdir .. "/" .. base) ~= nil then
+					return sdir .. "/" .. base
 				end
-				local direct = H.upd_inspect_file(cand, base)
-				if direct and direct.ver == K.VERSION then return direct.path end
+				if H.upd_read_file(cand) ~= nil then
+					return cand
+				end
 			end
 		end
+	end
+	local files = H.upd_scan_files(true)
+	if #files == 1 and not H.upd_is_browser_dup_name(files[1].name) then
+		return files[1].path
+	end
+	if sdir then
+		return sdir .. "/" .. K.UPD_FILE
 	end
 	return nil
 end
@@ -6973,7 +7082,7 @@ function H.upd_refresh_ui()
 	ui_upd.upd_status:ForceLocalization(text)
 	ui_upd.upd_status:Name(text)
 	if ui_upd.upd_reload then
-		ui_upd.upd_reload:Visible(u.pending_reload == true)
+		ui_upd.upd_reload:Visible(u.pending_reload == true or u.dup_reload_at ~= nil)
 	end
 end
 
@@ -7374,12 +7483,7 @@ function H.upd_install(target_ver, manual)
 	end
 	local path = H.upd_script_path()
 	if not path then
-		H.upd_stop("nowrite", "ambiguous_or_missing_script", "conflict")
-		return
-	end
-	local original = H.upd_read_file(path)
-	if not original then
-		H.upd_stop("nowrite", "original", "failed")
+		H.upd_stop("nowrite", "no_scripts_dir", "failed")
 		return
 	end
 	u.req_id = u.req_id + 1
@@ -7405,17 +7509,41 @@ function H.upd_install(target_ver, manual)
 			return
 		end
 		if body:sub(1, 3) == "\239\187\191" then body = body:sub(4) end
-		if H.upd_read_file(path) ~= original then
-			H.upd_stop("nowrite", "file_changed", "conflict")
-			return
-		end
 		local ran, wrote, why = pcall(H.upd_write_file, path, body, permitted)
+		local verified = ran and wrote == true and H.upd_read_file(path) == body
+		if not verified and permitted() then
+			local fname = (path and path:match("([^/]+)$")) or K.UPD_FILE
+			local rel_path = "scripts/" .. fname
+			if rel_path ~= path then
+				local ran2, wrote2, why2 = pcall(H.upd_write_file, rel_path, body, permitted)
+				if ran2 and wrote2 == true and H.upd_read_file(rel_path) == body then
+					path = rel_path
+					verified = true
+				elseif ran2 and why2 == "staged" then
+					ran, wrote, why = ran2, wrote2, why2
+				end
+			end
+		end
 		if my_id ~= u.req_id or not H.upd_owner() then return end
-		if not ran or not wrote then
+		if not verified then
 			local staged = ran and why == "staged"
-			H.upd_stop(staged and "staged" or "nowrite", tostring(ran and why or wrote) .. " " .. path,
+			H.upd_stop(staged and "staged" or "nowrite", tostring(ran and why or wrote),
 				staged and "staged" or "failed")
 			return
+		end
+		local path_low = path:lower()
+		local kept_name_low = (path:match("([^/]+)$") or K.UPD_FILE):lower()
+		local all_files = H.upd_scan_files(true)
+		for i = 1, #all_files do
+			local f = all_files[i]
+			if f.path:lower() ~= path_low and (f.name or ""):lower() ~= kept_name_low and not f.is_canon then
+				if H.upd_path_safe(f.path) and os and type(os.remove) == "function" then
+					pcall(os.remove, f.path)
+				end
+				if H.upd_read_file(f.path) == nil and Log and type(Log.Write) == "function" then
+					Log.Write("[" .. K.SCRIPT_TITLE .. "] Cleaned duplicate after update: " .. f.name)
+				end
+			end
 		end
 		H.upd_dl_mark(false)
 		H.inventory = nil
@@ -7539,12 +7667,33 @@ function H.upd_dedup_on_load(force)
 	if not H.upd_owner() then return end
 	H.upd_loaded()
 	local u = state.upd
-	local report = H.upd_consolidate_files(force)
-	u.dup_warn = report.extras > 0 and report.extras or nil
-	u.conflict = report.conflict
-	if u.dup_warn and Render and type(Render.CenteredNotification) == "function" then
-		local key = report.conflict and "at_upd_toast_dedup_lock" or "at_upd_toast_dedup"
-		Render.CenteredNotification(string.format(translate(key), report.conflict and #report.files or report.extras), 9.0)
+	local removed, locked, need_reload = H.upd_consolidate_files(force)
+	u.dup_warn = (locked > 0) and locked or nil
+	u.conflict = (locked > 0)
+	if locked > 0 and Render and type(Render.CenteredNotification) == "function" then
+		Render.CenteredNotification(string.format(translate("at_upd_toast_dedup_lock"), locked), 9.0)
+	end
+	if removed > 0 then
+		if need_reload then
+			H.upd_kv_set("dup_cleaned", tostring(removed))
+			local now_ts = (os and type(os.time) == "function") and os.time() or 0
+			local last_ts = tonumber(H.upd_kv_get("dup_reload_at", 0)) or 0
+			if now_ts == 0 or (now_ts - last_ts) >= 60 then
+				u.dup_reload_at = os.clock() + 1.0
+				u.pending_reload = true
+			elseif Render and type(Render.CenteredNotification) == "function" then
+				Render.CenteredNotification(string.format(translate("at_upd_toast_dedup"), removed), 7.0)
+			end
+		elseif Render and type(Render.CenteredNotification) == "function" then
+			Render.CenteredNotification(string.format(translate("at_upd_toast_dedup"), removed), 7.0)
+		end
+	end
+	local prev_cleaned = tonumber(H.upd_kv_get("dup_cleaned", "")) or 0
+	if prev_cleaned > 0 and not u.dup_reload_at then
+		H.upd_kv_set("dup_cleaned", nil)
+		if Render and type(Render.CenteredNotification) == "function" then
+			Render.CenteredNotification(string.format(translate("at_upd_toast_dedup"), prev_cleaned), 7.0)
+		end
 	end
 end
 
@@ -7576,6 +7725,23 @@ function H.upd_tick()
 			H.upd_kv_set("upd_post_ver", nil)
 			H.upd_open_card("done")
 		end
+	end
+	if u.dup_reload_at and clk >= u.dup_reload_at and lobby then
+		if H.upd_any_other_downloading() then
+			u.dup_reload_at = clk + 1.0
+			return
+		end
+		u.dup_reload_at = nil
+		local now_ts = (os and type(os.time) == "function") and os.time() or 0
+		if now_ts > 0 then
+			H.upd_kv_set("dup_reload_at", now_ts)
+		end
+		H.upd_dl_mark(false)
+		H.upd_stack_clear()
+		if Engine and type(Engine.ReloadScriptSystem) == "function" then
+			pcall(Engine.ReloadScriptSystem)
+		end
+		return
 	end
 	if u.pending_reload and u.reload_at and clk >= u.reload_at then
 		H.upd_reload(false)
@@ -7960,7 +8126,12 @@ function H.upd_draw_card()
 	elseif is_ready then
 		Render.Text(R.font_n, 12, translate("at_upd_card_ready"), Vec2(px + pad, fy_base + 4), Color(94, 224, 140, math.floor(245 * e)))
 	elseif failure_key then
-		Render.Text(R.font_n, 12, translate(failure_key), Vec2(px + pad, fy_base + 4), Color(255, 183, 96, math.floor(245 * e)))
+		local msg = translate(failure_key)
+		if (u.st == "nowrite" or u.st == "err") and u.err then
+			local code = tostring(u.err):gsub("[%r\n]+", " "):sub(1, 28)
+			if code ~= "" then msg = msg .. " (" .. code .. ")" end
+		end
+		Render.Text(R.font_n, 12, msg, Vec2(px + pad, fy_base + 4), Color(255, 183, 96, math.floor(245 * e)))
 	end
 
 	local fy = py + h - pad - footer_h
