@@ -81,6 +81,12 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 3. Before restarting the game, save only the relevant Armlet Pro lines. Include the block from `DEATH` through `DEATH_END` with `DEATH_RISK` and nearby `DEATH_LATE` entries. The closest `PROFILE`, `ACK`, `CONTACT`, `RECOVERY`, `BUDGET` and `GUARD_COMPARE` lines help explain the outcome.
 4. Remove personal data and unrelated entries before sharing the excerpt and a short description of the hero, item and timing.
 
+## Changes in 1.2.4
+
+- **What's New**, **Check / Update**, manual download, and manual reload now work directly in demo mode and in-game without the main-menu deferral message.
+- Automatic update popups and auto-reload still wait for the lobby, and manual reload cleanly releases the threshold slider first.
+- Combat logic, auto-threshold math, menu settings, and HUD remain unchanged.
+
 ## Changes in 1.2.3
 
 - Verification release over `v1.2.2` to confirm live in-client auto-updating (includes all `v1.2.2` auto-updater fixes).

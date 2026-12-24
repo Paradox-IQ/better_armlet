@@ -308,7 +308,7 @@ local qLocalization = (function()
 
 	return lib
 end)()
-local BUILD = "1.2.3"
+local BUILD = "1.2.4"
 local localization = qLocalization.new({
     en = {
         at_layout = "Layout",
@@ -359,7 +359,7 @@ local localization = qLocalization.new({
         at_group_pill = "Status pill",
         at_enable = "Auto threshold",
         at_enable_tip = "Enable Armlet Abuse under Main. Armlet Pro adjusts the HP threshold. Umbrella toggles the item.\nAfter a manual change, turn Auto threshold off and on to resume.",
-        at_gear_calc = "Calculation · v1.2.3",
+        at_gear_calc = "Calculation · v1.2.4",
         at_dot = "Periodic damage",
         at_onhit = "Bonus damage on attacks",
         at_onhit_tip = "Include attack modifiers in each matching attack. Estimates depend on available data.",
@@ -415,7 +415,7 @@ local localization = qLocalization.new({
         at_upd_m_ask = "Ask me",
         at_upd_m_auto = "Auto",
         at_upd_m_off = "Off",
-        at_upd_status_lbl = "v1.2.3",
+        at_upd_status_lbl = "v1.2.4",
         at_upd_check = "Check / Update",
         at_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
         at_upd_changelog = "What's New",
@@ -507,7 +507,7 @@ local localization = qLocalization.new({
         at_group_pill = "Плашка",
         at_enable = "Авто-порог",
         at_enable_tip = "Включи Абуз Армлета на вкладке Основной. Armlet Pro меняет порог HP, а Umbrella переключает предмет.\nПосле ручной правки выключи и включи Авто-порог, чтобы вернуть автоматику.",
-        at_gear_calc = "Расчёт · v1.2.3",
+        at_gear_calc = "Расчёт · v1.2.4",
         at_dot = "Периодический урон",
         at_onhit = "Доп. урон от атак",
         at_onhit_tip = "Учитывать прибавки в составе каждого подходящего удара. Точность зависит от доступных данных.",
@@ -563,7 +563,7 @@ local localization = qLocalization.new({
         at_upd_m_ask = "Спрашивать",
         at_upd_m_auto = "Авто",
         at_upd_m_off = "Выкл",
-        at_upd_status_lbl = "v1.2.3",
+        at_upd_status_lbl = "v1.2.4",
         at_upd_check = "Проверить / Обновить",
         at_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
         at_upd_changelog = "Что нового",
@@ -616,21 +616,34 @@ local K = {
 	DB_KEY = "armlet_pro",
 	FINGERPRINT_KEY = "at_group_main",
 	ICON_PATH = "panorama/images/items/armlet_png.vtex_c",
-	VERSION = "v1.2.3",
+	VERSION = "v1.2.4",
 	DUP_GUARD_MIN_VER = { 1, 2, 2 },
 	CHANGELOG = {
 		ru = {
-			"Контрольный релиз поверх v1.2.2 для проверки живого автообновления в клиенте",
-			"Включает все исправления автоапдейтера из v1.2.2 (схема Better Invoker, сведение дубликатов, замена файла на Windows)",
+			"Кнопки Что нового, Проверить / Обновить, ручное скачивание и ручная перезагрузка теперь работают прямо в демо-режиме и в матче без ошибки про главное меню",
+			"Автоматические всплывающие окна и автоперезагрузка по-прежнему ждут выхода в лобби, а перед ручной перезагрузкой ползунок порога корректно освобождается",
 			"Боевая логика, расчёт автопорога, настройки меню и HUD не изменялись",
 		},
 		en = {
-			"Verification release over v1.2.2 to confirm live in-client auto-updating",
-			"Includes all v1.2.2 auto-updater fixes (Better Invoker pipeline, duplicate consolidation, Windows file replacement)",
+			"What's New, Check / Update, manual download, and manual reload now work directly in demo mode and in-game without the main-menu deferral message",
+			"Automatic update popups and auto-reload still wait for the lobby, and manual reload cleanly releases the threshold slider first",
 			"Combat logic, auto-threshold math, menu settings, and HUD remain unchanged",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.2.4",
+			ru = {
+				"Кнопки Что нового, Проверить / Обновить, ручное скачивание и ручная перезагрузка теперь работают прямо в демо-режиме и в матче без ошибки про главное меню",
+				"Автоматические всплывающие окна и автоперезагрузка по-прежнему ждут выхода в лобби, а перед ручной перезагрузкой ползунок порога корректно освобождается",
+				"Боевая логика, расчёт автопорога, настройки меню и HUD не изменялись",
+			},
+			en = {
+				"What's New, Check / Update, manual download, and manual reload now work directly in demo mode and in-game without the main-menu deferral message",
+				"Automatic update popups and auto-reload still wait for the lobby, and manual reload cleanly releases the threshold slider first",
+				"Combat logic, auto-threshold math, menu settings, and HUD remain unchanged",
+			},
+		},
 		{
 			ver = "v1.2.3",
 			ru = {
@@ -7230,10 +7243,7 @@ function H.upd_fetch_changelog(target_ver, on_done, is_stale_fn)
 end
 
 function H.upd_open_card(mode, manual)
-	if not H.upd_lobby() then
-		if manual then H.upd_hint("deferred") end
-		return
-	end
+	if not manual and not H.upd_lobby() then return end
 	local u = state.upd
 	u.card_generation = (u.card_generation or 0) + 1
 	u.card_open, u.card_manual = true, manual == true
@@ -7474,8 +7484,8 @@ function H.upd_valid(id)
 		H.upd_mode_changed()
 		return false
 	end
-	if not H.upd_lobby() then
-		H.upd_stop("deferred", "not_lobby", u.request_manual and "deferred" or nil)
+	if not u.request_manual and not H.upd_lobby() then
+		H.upd_stop("deferred", "not_lobby", nil)
 		return false
 	end
 	return true
@@ -7488,8 +7498,8 @@ function H.upd_install(target_ver, manual)
 	if not manual and mode ~= 1 then return end
 	local target = H.upd_parse_ver(target_ver)
 	if not target or target_ver ~= u.latest or H.upd_ver_cmp(target, H.upd_parse_ver(K.VERSION)) <= 0 then return end
-	if not H.upd_lobby() then
-		H.upd_stop("deferred", "not_lobby", manual and "deferred" or nil)
+	if not manual and not H.upd_lobby() then
+		H.upd_stop("deferred", "not_lobby", nil)
 		return
 	end
 	local path = H.upd_script_path()
@@ -7578,14 +7588,18 @@ function H.upd_reload(manual)
 		u.reload_at = nil
 		return
 	end
-	if not H.upd_lobby() or H.upd_any_other_downloading() then
-		if manual then
-			u.reload_at = nil
-			H.upd_hint("deferred")
-		else
+	if not manual then
+		if not H.upd_lobby() or H.upd_any_other_downloading() then
 			u.reload_at = os.clock() + 1.0
+			return
 		end
+	elseif H.upd_any_other_downloading() then
+		u.reload_at = nil
+		H.upd_hint("deferred")
 		return
+	end
+	if manual and type(release) == "function" and (lease.own ~= nil or lease.pending) then
+		pcall(release, "OFF")
 	end
 	u.reload_at, u.pending_reload, u.card_open = nil, false, false
 	u.ready_id = nil
@@ -7603,10 +7617,7 @@ function H.upd_check(manual)
 	local u = state.upd
 	local mode = H.upd_mode()
 	if not H.upd_owner() or u.st == "downloading" or u.st == "checking" or u.pending_reload then return end
-	if not H.upd_lobby() then
-		if manual then H.upd_hint("deferred") end
-		return
-	end
+	if not manual and not H.upd_lobby() then return end
 	if not manual and (mode == 2 or u.st == "staged") then return end
 	if type(K.UPD_MIRRORS) ~= "table" or #K.UPD_MIRRORS == 0 then return end
 	if manual and (u.dup_warn or u.st == "nowrite") then H.upd_dedup_on_load(true) end
@@ -7936,7 +7947,7 @@ function H.upd_draw_card()
 		end
 		return
 	end
-	if not H.upd_lobby() then
+	if (not u.card_manual or u.card_mode == "done") and not H.upd_lobby() then
 		u.card_open = false
 		u.pressed = nil
 		H.upd_stack_clear()
@@ -8176,7 +8187,7 @@ end
 function H.upd_on_key(data)
 	local u = state.upd
 	if not data then return true end
-	if u.card_open and not H.upd_lobby() then
+	if u.card_open and (not u.card_manual or u.card_mode == "done") and not H.upd_lobby() then
 		u.card_open, u.pressed, u.sb_drag, u.card_rect = false, nil, nil, nil
 		H.upd_stack_clear()
 	end
@@ -8266,9 +8277,7 @@ function H.upd_on_key(data)
 			u.reload_at, u.card_open = nil, false
 			H.upd_stack_clear()
 		elseif p.id == "update" or p.id == "reload" then
-			if not p.lobby or not H.upd_lobby() then
-				H.upd_hint("deferred")
-			elseif p.id == "reload" then
+			if p.id == "reload" then
 				H.upd_reload(true)
 			elseif u.latest then
 				H.upd_install(u.latest, true)

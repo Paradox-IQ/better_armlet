@@ -2,6 +2,18 @@
 
 Русский | English - [README](README.md) | [Гайд (RU)](FEATURES.md) | [Feature Guide (EN)](FEATURES_EN.md) | [Direct Download](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua)
 
+## v1.2.4
+
+### Русский
+- Кнопки Что нового, Проверить / Обновить, ручное скачивание и ручная перезагрузка теперь работают прямо в демо-режиме и в матче без ошибки про главное меню
+- Автоматические всплывающие окна и автоперезагрузка по-прежнему ждут выхода в лобби, а перед ручной перезагрузкой ползунок порога корректно освобождается
+- Боевая логика, расчёт автопорога, настройки меню и HUD не изменялись
+
+### English
+- What's New, Check / Update, manual download, and manual reload now work directly in demo mode and in-game without the main-menu deferral message
+- Automatic update popups and auto-reload still wait for the lobby, and manual reload cleanly releases the threshold slider first
+- Combat logic, auto-threshold math, menu settings, and HUD remain unchanged
+
 ## v1.2.3
 
 ### Русский
