@@ -81,6 +81,14 @@ Big thanks to **expmyhead (по гофру)** for sharing the original script pu
 3. Before restarting the game, save only the relevant Armlet Pro lines. Include the block from `DEATH` through `DEATH_END` with `DEATH_RISK` and nearby `DEATH_LATE` entries. The closest `PROFILE`, `ACK`, `CONTACT`, `RECOVERY`, `BUDGET` and `GUARD_COMPARE` lines help explain the outcome.
 4. Remove personal data and unrelated entries before sharing the excerpt and a short description of the hero, item and timing.
 
+## Changes in 1.2.5
+
+- Fixed periodic damage estimates for items (Radiance, Spirit Vessel, Urn of Shadows, Witch Blade, Orb of Venom, Cloak of Flames) and added Parasma, Blood Grenade, and Essence Distiller.
+- Fixed dropped bonus damage on a second enhanced projectile from the same attacker and eliminated the one-frame delay for a second projectile arriving in the same game tick.
+- Barriers with unknown expiry no longer defer a threshold increase, and hovered HUD details clarify when an incoming hit alert excludes active shield capacity.
+- Fixed false switches to manual mode on delayed slider return after selling/rebuying the item, swapping forms, toggling rapidly, or reloading scripts mid-match.
+- Improved the mini HUD (Sabatons suggested threshold, Abuse off visibility, immediate refresh on stack or confidence changes), death diagnostics, and safer auto-updater file handling.
+
 ## Changes in 1.2.4
 
 - **What's New**, **Check / Update**, manual download, and manual reload now work directly in demo mode and in-game without the main-menu deferral message.

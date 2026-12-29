@@ -2,6 +2,22 @@
 
 Русский | English - [README](README.md) | [Гайд (RU)](FEATURES.md) | [Feature Guide (EN)](FEATURES_EN.md) | [Direct Download](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua)
 
+## v1.2.5
+
+### Русский
+- Исправлен учёт периодического урона от предметов (Radiance, Spirit Vessel, Urn of Shadows, Witch Blade, Orb of Venom, Cloak of Flames) и добавлена поддержка Parasma, Blood Grenade и Essence Distiller
+- Исправлена потеря бонусного урона второго усиленного снаряда одного атакующего и задержка реакции на второй снаряд в том же игровом тике
+- Барьеры без известного срока действия больше не откладывают повышение порога, а в подсказке при наведении на плашку уточняется запас щита
+- Устранено ложное переключение автопорога в ручной режим при задержке возврата ползунка (продажа/пересборка, смена формы, быстрое переключение и ручная перезагрузка)
+- Улучшена компактная плашка (совет порога для Sabatons, видимость статуса Abuse выкл, мгновенное обновление при смене стаков или неполных данных), диагностика смертей и защита файлов при автообновлении
+
+### English
+- Fixed periodic damage estimates for items (Radiance, Spirit Vessel, Urn of Shadows, Witch Blade, Orb of Venom, Cloak of Flames) and added Parasma, Blood Grenade, and Essence Distiller
+- Fixed dropped bonus damage on a second enhanced projectile from the same attacker and eliminated the one-frame delay for a second projectile arriving in the same game tick
+- Barriers with unknown expiry no longer defer a threshold increase, and hovered HUD details clarify when an incoming hit alert excludes active shield capacity
+- Fixed false switches to manual mode on delayed slider return after selling/rebuying the item, swapping forms, toggling rapidly, or reloading scripts mid-match
+- Improved the mini HUD (Sabatons suggested threshold, Abuse off visibility, immediate refresh on stack or confidence changes), death diagnostics, and safer auto-updater file handling
+
 ## v1.2.4
 
 ### Русский
