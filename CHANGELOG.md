@@ -2,6 +2,32 @@
 
 Русский | English - [README](README.md) | [Гайд (RU)](FEATURES.md) | [Feature Guide (EN)](FEATURES_EN.md) | [Direct Download](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/better_armlet.lua)
 
+## v2.0.1
+
+### Русский
+- Улучшен адаптивный автопорог и повторное переключение предмета (Armlet и Berserker's Sabatons для всех героев). В режиме Свои границы добавлен отдельный диапазон первого включения (200-1200 HP) и переключатель Показать базу в Авто.
+- Улучшена обработка одновременных атак нескольких противников.
+- Уточнено прогнозирование ближних и дальних атак, замахов и летящих снарядов.
+- Снижено количество преждевременных и ненужных переключений.
+- Улучшена работа при неполных данных о входящем уроне и резком изменении скорости атак противника.
+- Добавлена попытка безопасного возврата предмета после контроля при подтверждённом OFF и отдельное предупреждение о конфликте со старым фиксом armlet.lua.
+- Расширена диагностика (mix_rev=2, поля reason, exchange, pair_hp, события BA_CONTROL_RETURN и BA_CONTROL_UNCERTAIN) и сохранена совместимость настроек.
+- Добавлено встроенное автообновление через 4 зеркала с режимами Спрашивать, Авто и Выкл.
+- Ручные кнопки Что нового, Проверить / Обновить, скачивание и перезагрузка работают прямо в демо-режиме и в матче. Во время активного сброса перезагрузка ждёт его завершения.
+- Безопасная замена файла с проверенной резервной копией, откатом запасного пути, защитой от дубликатов (удаляются только идентичные копии) и общим стеком карточек. Обновления 2.x отделены через version_v2.txt и changelog_v2.txt.
+
+### English
+- Improved adaptive auto threshold and repeated toggling for Armlet and Berserker's Sabatons across all heroes. Added optional separate first-activation limits (200-1200 HP) in Custom mode and Show base values in Auto.
+- Improved handling of simultaneous attacks from multiple enemies.
+- Refined forecasting for melee and ranged attacks, windups, and incoming projectiles.
+- Reduced premature and unnecessary toggles.
+- Improved handling of incomplete incoming-damage events and sudden enemy attack-speed changes.
+- Added safe post-control return attempts on confirmed OFF and a dedicated conflict notice for the legacy armlet.lua fix.
+- Expanded diagnostics (mix_rev=2, reason, exchange, pair_hp, BA_CONTROL_RETURN and BA_CONTROL_UNCERTAIN) while preserving settings compatibility.
+- Added a built-in 4-mirror auto-updater with Ask me, Auto, and Off modes.
+- Manual What's New, Check / Update, download, and reload buttons work in demo mode and in matches. Manual reload waits for any active toggle reset to finish.
+- Added backup-verified file replacement, fallback path rollback, duplicate guard (byte-identical copies only), reload failure recovery, and shared update card stacking. Isolated 2.x updates via version_v2.txt and changelog_v2.txt.
+
 ## v2.0.0
 
 ### Русский

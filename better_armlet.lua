@@ -1,4 +1,4 @@
--- Better Armlet v2.0.0 | standalone Armlet & Sabatons controller. No updater, no external slider writes.
+-- Better Armlet v2.0.1 | standalone Armlet & Sabatons controller with built-in auto-updater. No external slider writes.
 -- Forecast, recovery tracker and HUD adapted from the user's 1.2.5 (280209692B73).
 -- New decision kernel, readiness adapter and confirmed command sequence.
 local serialOwner={}
@@ -318,7 +318,7 @@ local qLocalization = (function()
 
 	return lib
 end)()
-local BUILD = "2.0.0"
+local BUILD = "2.0.1"
 local localization = qLocalization.new({
     en = {
         at_layout = "Layout",
@@ -358,18 +358,24 @@ local localization = qLocalization.new({
         at_motion = "Animation",
         at_speed = "Cycle duration",
         at_fx_tip = "Subtle color movement without flashing. The effect pauses with the game. Warning colors stay fixed.",
-        at_limits = "Threshold range",
+        at_limits = "Mode",
+        ba_split = "Separate first activation",
+        ba_split_tip = "Off links first activation to reset limits. On unlocks a separate first activation range. Re-enabling after a reset is always part of that reset.",
+        ba_on_min = "First activation min",
+        ba_on_max = "First activation max",
+        ba_live = "Auto · adapts in game",
+        ba_live_tip = "Effective reserve, hero search radius and delay before lowering.\nOpen the Mode gear to view saved base values.",
         at_auto_range = "Auto",
         at_old_auto_range = "Auto · 200-500 HP",
         at_my_range = "Custom limits",
-        at_min_hp = "Minimum HP",
-        at_max_hp = "Maximum HP",
-        at_limits_tip = "Auto adjusts the normal threshold from 200 to 500 HP.\nCustom sets its range. A lethal forecast can trigger\nan earlier attempt in either mode.",
-        at_bound_tip = "10 HP steps. Invalid limits pause automatic actions.",
+        at_min_hp = "Reset minimum",
+        at_max_hp = "Reset maximum",
+        at_limits_tip = "Auto adapts to timing, item and incoming damage. Normal reset range 200-500 HP. The first activation can start earlier.\nCustom keeps your limits. A confirmed lethal hit can trigger either mode above its normal threshold.",
+        at_bound_tip = "10 HP steps. Reversed bounds pause the affected action.",
         ba_group = "Survival",
         at_group_pill = "Status pill",
         at_enable = "Abuse and auto threshold",
-        at_enable_tip = "Predict damage and toggle the item.\nTurn off the original Armlet Abuse and other controllers.",
+        at_enable_tip = "Leave Better Armlet on. In Umbrella, turn off Enable under Miscellaneous -> In Game -> Armlet Abuse -> Main.\nUnload the old 1.x script. Only one controller should toggle the item.",
         at_gear_calc = "Calculation",
         at_dot = "Periodic damage",
         at_onhit = "Bonus damage on attacks",
@@ -377,12 +383,14 @@ local localization = qLocalization.new({
         at_history = "Last 2 s before death",
         at_history_tip = "Log the last 2 seconds. Debug mode also keeps a local summary\nof up to 8 deaths. Damage events depend on the client.",
         at_dot_tip = "Estimates active enemy burns, poisons and other recurring damage inside the forecast window. A warning replaces the rating while the effect is active.",
-        at_radius = "Enemy search radius",
-        at_radius_tip = "For heroes and illusions. Incoming projectiles are tracked separately.",
-        at_margin = "Threshold margin",
-        at_margin_tip = "Extra HP added before rounding to 10 HP.\n243 damage plus a 60 HP reserve gives 310 HP.\nA proven shield or recovery may offset part of it.",
+        at_radius = "Base search radius",
+        at_radius_tip = "Base search radius. Auto can widen it when the connection is slow. Incoming projectiles are tracked separately.",
+        at_margin = "Base HP reserve",
+        ba_show_base = "Show base values in Auto",
+        ba_show_base_tip = "Show your saved reserve, search radius and lowering delay. Auto adapts from these values. Hiding them does not reset them.",
+        at_margin_tip = "Base reserve before rounding. Auto can add a small allowance for delay during real attacks. Zero stays zero. Custom uses your exact reserve.",
         at_hold = "Lower after",
-        at_hold_tip = "Time below the current threshold before lowering it. Increases are immediate.",
+        at_hold_tip = "Base time before lowering. Auto can release an old peak sooner after combat. Increases are immediate.",
 
         at_example = "HUD preview in menu",
         at_example_tip = "Preview the pill when the menu is open without a live item.",
@@ -420,7 +428,9 @@ local localization = qLocalization.new({
         at_txt_changed = "Threshold changed",
         ba_rescue = "Instant healing",
         ba_rescue_tip = "Use Faerie Fire, Stick or Wand only to prevent a predicted death.\nRequires charges and known healing modifiers.",
-        ba_hint = "Disable the original Armlet Abuse",
+        ba_hint = "Disable Armlet Abuse in Umbrella",
+        ba_hint_legacy = "Disable the old Armlet fix",
+        ba_hint_legacy_tip = "Turn off the legacy Armlet fix. Keep only Better Armlet enabled.",
         ba_version = "Better Armlet · v"..BUILD.." · PAIR-03c",
         ba_pair = "Send OFF and ON together",
         ba_pair_tip = "Send both commands together during a reset. First activation is a single command.\nWait for OFF when a heal is planned or timing is missing. A failed pair also restores that check until respawn or an item change.",
@@ -428,6 +438,53 @@ local localization = qLocalization.new({
         ba_bind_tip = "Optional. Use a separate key for automatic control.\nDuring a reset waits for the item to return.",
         ba_badge = "Abuse On / Off on item",
         ba_badge_tip = "Click the label at the bottom left of the item to toggle automation.\nThe rest of the icon controls the item itself.",
+        ba_group_update = "Auto Update",
+        ba_upd_mode = "Mode",
+        ba_upd_mode_tip = "Ask shows a release card. Auto installs in the lobby when safe replacement is available. Off allows manual checks only. Differing copies stay on disk.",
+        ba_upd_m_ask = "Ask me",
+        ba_upd_m_auto = "Auto",
+        ba_upd_m_off = "Off",
+        ba_upd_status_lbl = "v" .. BUILD,
+        ba_upd_check = "Check / Update",
+        ba_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
+        ba_upd_changelog = "What's New",
+        ba_upd_changelog_tip = "Open a compact summary of changes for the current or available version.",
+        ba_upd_reload = "Reload Scripts",
+        ba_upd_reload_tip = "Reload Umbrella scripts to apply the verified update. In a match, waits for any active toggle reset to finish first.",
+        ba_upd_st_idle = "%s (latest)",
+        ba_upd_st_checking = "%s (checking...)",
+        ba_upd_st_downloading = "Downloading %s...",
+        ba_upd_st_avail = "Available: %s",
+        ba_upd_st_ready = "Installed %s (reload)",
+        ba_upd_st_err = "%s (no response)",
+        ba_upd_st_off = "%s (auto off)",
+        ba_upd_st_dup = "%s (duplicates: %d)",
+        ba_upd_st_conflict = "%s (choose a copy)",
+        ba_upd_st_staged = "Manual install from .tmp",
+        ba_upd_st_deferred = "Retry in main menu",
+        ba_upd_st_failed = "Install failed. See log",
+        ba_upd_card_title = "Better Armlet",
+        ba_upd_card_sub_avail = "Update available",
+        ba_upd_card_sub_done = "Updated",
+        ba_upd_card_sub_cur = "What's new",
+        ba_upd_card_dl = "Downloading update...",
+        ba_upd_card_ready = "Update installed. Reload scripts to apply.",
+        ba_upd_card_fallback = "Stability fixes and small improvements.",
+        ba_upd_btn_update = "Update",
+        ba_upd_btn_later = "Later",
+        ba_upd_btn_skip = "Skip",
+        ba_upd_btn_reload = "Reload now",
+        ba_upd_btn_ok = "Got it",
+        ba_upd_toast_ready = "[Better Armlet] Updated to %s! Reloading...",
+        ba_upd_toast_ready_manual = "[Better Armlet] Updated to %s! Click Reload to apply.",
+        ba_upd_toast_avail = "[Better Armlet] New version %s is available",
+        ba_upd_toast_latest = "[Better Armlet] Already on the latest version (%s)",
+        ba_upd_toast_dedup = "[Better Armlet] Removed %d duplicate script copy(ies), kept better_armlet.lua.",
+        ba_upd_toast_dedup_lock = "[Better Armlet] Found %d different copies. Choose one in scripts before updating. See the log.",
+        ba_upd_hint_staged = "Rename the verified .tmp copy manually after closing the game.",
+        ba_upd_hint_deferred = "Retry after the active toggle finishes or in the main menu.",
+        ba_upd_hint_failed = "Could not verify or install the update. Check the log.",
+        ba_upd_hint_reload = "Could not reload. Reload scripts manually in the main menu.",
 
     },
     ru = {
@@ -468,18 +525,24 @@ local localization = qLocalization.new({
         at_motion = "Анимация",
         at_speed = "Длительность цикла",
         at_fx_tip = "Плавная смена цвета без вспышек. На паузе движение останавливается. Цвета предупреждений сохраняются.",
-        at_limits = "Границы порога",
+        at_limits = "Режим",
+        ba_split = "Первое включение отдельно",
+        ba_split_tip = "По умолчанию обе границы общие. Включите для отдельного диапазона первого включения. Возврат предмета после сброса от него не зависит.",
+        ba_on_min = "Минимум включения",
+        ba_on_max = "Максимум включения",
+        ba_live = "Авто · подстройка в игре",
+        ba_live_tip = "Текущий запас HP, радиус поиска и время до снижения порога.\nБазовые значения доступны в шестерёнке режима.",
         at_auto_range = "Авто",
         at_old_auto_range = "Авто · 200-500 HP",
         at_my_range = "Свои границы",
-        at_min_hp = "Минимум HP",
-        at_max_hp = "Максимум HP",
-        at_limits_tip = "Авто меняет обычный порог от 200 до 500 HP.\nСвои границы задают диапазон вручную. При угрозе\nсмерти оба режима могут сработать выше порога.",
-        at_bound_tip = "Шаг 10 HP. При пустом диапазоне переключение приостановлено.",
+        at_min_hp = "Минимум сброса",
+        at_max_hp = "Максимум сброса",
+        at_limits_tip = "Авто учитывает задержку, предмет и входящий урон. Обычный сброс в диапазоне 200-500 HP. Первое включение возможно раньше.\nСвои границы сохраняют ваш диапазон. При подтверждённом смертельном уроне оба режима могут сработать выше порога.",
+        at_bound_tip = "Шаг 10 HP. Перепутанные границы приостанавливают действие.",
         ba_group = "Выживание",
         at_group_pill = "Плашка",
         at_enable = "Абуз и автопорог",
-        at_enable_tip = "Сам выбирает порог и переключает предмет.\nВыключи штатный \"Абуз Армлета\" и другие скрипты переключения.",
+        at_enable_tip = "Оставь Better Armlet включённым. В самой Umbrella открой\nПрочее -> В игре -> Абуз Армлета -> Основной и отключи \"Включить\".\nВыгрузи старый скрипт версии 1.x. Предметом должен управлять один скрипт.",
         at_gear_calc = "Расчёт",
         at_dot = "Периодический урон",
         at_onhit = "Доп. урон от атак",
@@ -487,12 +550,14 @@ local localization = qLocalization.new({
         at_history = "2 секунды до смерти",
         at_history_tip = "Последние 2 секунды боя в журнале. С отладкой сохраняется\nлокальная сводка до 8 смертей. Данные об уроне зависят от клиента.",
         at_dot_tip = "Учитывать горение, яды и другие действующие эффекты врага за время прогноза. Пока действует эффект, вместо процента видно предупреждение.",
-        at_radius = "Радиус поиска врагов",
-        at_radius_tip = "Для героев и иллюзий. Летящие в тебя снаряды учитываются отдельно.",
-        at_margin = "Запас к порогу",
-        at_margin_tip = "Запас прибавляется перед округлением до 10 HP.\n243 урона и запас 60 дают порог 310 HP.\nЩит или восстановление могут уменьшить прибавку.",
+        at_radius = "Базовый радиус",
+        at_radius_tip = "Базовый радиус. При высокой задержке Авто может расширить поиск. Летящие в вас снаряды учитываются отдельно.",
+        at_margin = "Базовый запас",
+        ba_show_base = "Показать базу в Авто",
+        ba_show_base_tip = "Показывает запас HP, радиус и задержку снижения. Авто использует их как основу. Скрытие сохраняет значения.",
+        at_margin_tip = "Запас перед округлением. При реальных атаках Авто может увеличить его с учётом задержки. Ноль остаётся нулём. В ручном режиме запас фиксирован.",
         at_hold = "Снижать через",
-        at_hold_tip = "Как долго угроза должна оставаться ниже порога. Рост без ожидания.",
+        at_hold_tip = "Время до снижения порога. В Авто после боя порог может снизиться раньше. Рост без задержки.",
 
         at_example = "Пример плашки в меню",
         at_example_tip = "Пример появляется в открытом меню, когда игровой плашки нет.",
@@ -530,7 +595,9 @@ local localization = qLocalization.new({
         at_txt_changed = "Изменение порога",
         ba_rescue = "Мгновенное лечение",
         ba_rescue_tip = "Потратить Faerie Fire, Stick или Wand при угрозе смерти,\nесли лечение спасает в прогнозе. Нужны заряды\nи известная поправка на лечение.",
-        ba_hint = "Выключи штатный \"Абуз Армлета\"",
+        ba_hint = "Отключи абуз Umbrella",
+        ba_hint_legacy = "Выключи старый фикс Армлета",
+        ba_hint_legacy_tip = "Отключи \"Включить фикс для абуза армлета\". Оставь включённым только Better Armlet.",
         ba_version = "Better Armlet · v"..BUILD.." · PAIR-03c",
         ba_pair = "Две команды за один тик",
         ba_pair_tip = "При сбросе обе команды уходят подряд. Первое включение одиночное.\nПри лечении или нехватке данных ждём выключения. После сбоя пары ждём его и при следующих сбросах до возрождения или смены предмета.",
@@ -538,6 +605,54 @@ local localization = qLocalization.new({
         ba_bind_tip = "По желанию. Выбери свободную клавишу отдельно от предмета.\nПри сбросе выключение дождётся возврата предмета.",
         ba_badge = "Abuse On / Off на предмете",
         ba_badge_tip = "Нажми на надпись слева внизу иконки, чтобы включить или выключить автоматику.\nОстальная часть иконки управляет самим предметом."
+        ,
+        ba_group_update = "Автообновление",
+        ba_upd_mode = "Режим",
+        ba_upd_mode_tip = "В режиме \"Спрашивать\" появится карточка. \"Авто\" устанавливает обновление в лобби, если доступна безопасная замена. \"Выкл\" оставляет ручную проверку. Отличающиеся копии сохраняются.",
+        ba_upd_m_ask = "Спрашивать",
+        ba_upd_m_auto = "Авто",
+        ba_upd_m_off = "Выкл",
+        ba_upd_status_lbl = "v" .. BUILD,
+        ba_upd_check = "Проверить / Обновить",
+        ba_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
+        ba_upd_changelog = "Что нового",
+        ba_upd_changelog_tip = "Открыть краткий список изменений текущей или новой версии.",
+        ba_upd_reload = "Перезагрузить скрипты",
+        ba_upd_reload_tip = "Перезагрузить скрипты Umbrella для применения проверенного обновления. В матче сначала дожидается завершения текущего сброса.",
+        ba_upd_st_idle = "%s (последняя)",
+        ba_upd_st_checking = "%s (проверка...)",
+        ba_upd_st_downloading = "Скачивание %s...",
+        ba_upd_st_avail = "Доступна %s",
+        ba_upd_st_ready = "Готова %s (релоад)",
+        ba_upd_st_err = "%s (нет ответа)",
+        ba_upd_st_off = "%s (авто выкл)",
+        ba_upd_st_dup = "%s (дубликаты: %d)",
+        ba_upd_st_conflict = "%s (выберите копию)",
+        ba_upd_st_staged = "Установка вручную из .tmp",
+        ba_upd_st_deferred = "Повторите в главном меню",
+        ba_upd_st_failed = "Сбой установки. См. журнал",
+        ba_upd_card_title = "Better Armlet",
+        ba_upd_card_sub_avail = "Доступно обновление",
+        ba_upd_card_sub_done = "Установлено",
+        ba_upd_card_sub_cur = "Что нового",
+        ba_upd_card_dl = "Скачиваем обновление...",
+        ba_upd_card_ready = "Обновление готово. Перезагрузите скрипты.",
+        ba_upd_card_fallback = "Улучшения стабильности и мелкие исправления.",
+        ba_upd_btn_update = "Обновить",
+        ba_upd_btn_later = "Позже",
+        ba_upd_btn_skip = "Пропустить",
+        ba_upd_btn_reload = "Перезагрузить",
+        ba_upd_btn_ok = "Понятно",
+        ba_upd_toast_ready = "[Better Armlet] Обновлен до %s! Перезагрузка...",
+        ba_upd_toast_ready_manual = "[Better Armlet] Обновлен до %s! Нажмите Перезагрузить.",
+        ba_upd_toast_avail = "[Better Armlet] Доступна новая версия %s",
+        ba_upd_toast_latest = "[Better Armlet] У вас уже последняя версия (%s)",
+        ba_upd_toast_dedup = "[Better Armlet] Удалены дубликаты скрипта (%d шт.), оставлен better_armlet.lua.",
+        ba_upd_toast_dedup_lock = "[Better Armlet] Обнаружено разных копий %d. Выберите одну в scripts до обновления. Имена в журнале.",
+        ba_upd_hint_staged = "После выхода из игры замените Lua вручную проверенной копией .tmp.",
+        ba_upd_hint_deferred = "Повторите после завершения переключения или в главном меню.",
+        ba_upd_hint_failed = "Сбой проверки или установки обновления. Подробности в журнале.",
+        ba_upd_hint_reload = "Сбой перезагрузки. Перезагрузите скрипты вручную в главном меню.",
 
     },
 })
@@ -559,6 +674,8 @@ local settings = {
     UNIT_RADIUS = 1000,
     RANGE_PAD = 100,
     PROJ_GRACE = 0.1,
+    -- Maximum ownership of a proven OFF while the hero cannot give orders.
+    CONTROL_RETURN_MAX = 3,
     ABUSE_RECOVER = 0.6,
     HOLD_TIME = 1.5,
     CAUSE_MAX = 5,
@@ -738,8 +855,41 @@ local settings = {
     },
     DAGONS = { "item_dagon", "item_dagon_2", "item_dagon_3", "item_dagon_4", "item_dagon_5" },
 }
+local updGuard = {}
+do
+    local key = "__better_armlet_inst"
+    local function generation()
+        if type(_G) ~= "table" then return nil end
+        local manager = _G["CallbacksManager"]
+        return type(manager) == "table" and tonumber(manager.load_count) or nil
+    end
+    local gen = generation()
+    local prev = type(_G) == "table" and _G[key] or nil
+    if type(prev) == "table" and prev.initialized and prev.gen == gen
+        and (gen ~= nil or not prev.loaded) then
+        if Log and type(Log.Write) == "function" then
+            pcall(Log.Write, "[Better Armlet " .. BUILD .. "] Duplicate skipped. Active version " .. tostring(prev.ver))
+        end
+        return {}
+    end
+    local mine = { gen = gen, loaded = false, ver = "v" .. BUILD }
+    function updGuard.claim()
+        mine.initialized = true
+        if type(_G) == "table" then _G[key] = mine end
+    end
+    function updGuard.owner()
+        if not mine.initialized or not ownsBetterArmlet() then return false end
+        if type(_G) == "table" and _G[key] ~= mine then return false end
+        return gen == nil or gen == generation()
+    end
+    function updGuard.loaded()
+        mine.loaded = true
+    end
+end
+
 local widgets = {}
-local shortcut,conflictHint
+local ui_upd = {}
+local shortcut,conflictHint,legacyHint
 local menuInfo={}
 
 do
@@ -755,6 +905,37 @@ do
 
     widgets.enable = mainGroup:Switch("at_enable", true, "")
     pcall(function() widgets.enable:ToolTip("at_enable_tip") end)
+    do
+        -- Read index 2 before a two-entry widget could clamp it to Custom (1).
+        -- The temporary alias is removed synchronously, before the first draw.
+        local choices={"at_auto_range","at_my_range"}
+        choices[3]="at_old_auto_range"
+        widgets.limits = mainGroup:Combo("at_limits", choices, 0)
+        local saved=widgets.limits:Get()==1 and 1 or 0
+        choices[3]=nil
+        widgets.limits:Update(choices)
+        if widgets.limits:Get()~=saved then widgets.limits:Set(saved) end
+    end
+    widgets.limits:ToolTip("at_limits_tip")
+    local limits = widgets.limits:Gear("at_my_range")
+    widgets.min_hp = limits:Slider("at_min_hp",200,500,200,"%d HP")
+    widgets.max_hp = limits:Slider("at_max_hp",200,500,500,"%d HP")
+    widgets.min_hp:ToolTip("at_bound_tip")
+    widgets.max_hp:ToolTip("at_bound_tip")
+    widgets.show_base=limits:Switch("ba_show_base",false)
+    widgets.show_base:ToolTip("ba_show_base_tip")
+    widgets.split_on=limits:Switch("ba_split",false)
+    widgets.split_on:ToolTip("ba_split_tip")
+    widgets.on_min=limits:Slider("ba_on_min",200,1200,200,"%d HP")
+    widgets.on_max=limits:Slider("ba_on_max",200,1200,500,"%d HP")
+    widgets.on_min:ToolTip("at_bound_tip")
+    widgets.on_max:ToolTip("at_bound_tip")
+    -- The status row is cosmetic and must not interrupt menu registration.
+    pcall(function()
+        local w=mainGroup:Label("ba_live")
+        if w and w.Visible and w.ForceLocalization then menuInfo.live=w end
+        if w and w.ToolTip then w:ToolTip("ba_live_tip") end
+    end)
     widgets.rescue=mainGroup:Switch("ba_rescue",false)
     widgets.rescue:ToolTip("ba_rescue_tip")
     local calculationOptions = widgets.enable:Gear("at_gear_calc")
@@ -782,23 +963,6 @@ do
     widgets.dot:ToolTip("at_dot_tip")
     widgets.onhit = mainGroup:Switch("at_onhit",true)
     widgets.onhit:ToolTip("at_onhit_tip")
-    do
-        -- Read index 2 before a two-entry widget could clamp it to Custom (1).
-        -- The temporary alias is removed synchronously, before the first draw.
-        local choices={"at_auto_range","at_my_range"}
-        choices[3]="at_old_auto_range"
-        widgets.limits = mainGroup:Combo("at_limits", choices, 0)
-        local saved=widgets.limits:Get()==1 and 1 or 0
-        choices[3]=nil
-        widgets.limits:Update(choices)
-        if widgets.limits:Get()~=saved then widgets.limits:Set(saved) end
-    end
-    widgets.limits:ToolTip("at_limits_tip")
-    local limits = widgets.limits:Gear("at_my_range")
-    widgets.min_hp = limits:Slider("at_min_hp",200,500,350,"%d HP")
-    widgets.max_hp = limits:Slider("at_max_hp",200,500,500,"%d HP")
-    widgets.min_hp:ToolTip("at_bound_tip")
-    widgets.max_hp:ToolTip("at_bound_tip")
     widgets.pill = displayGroup:Switch("at_pill", true, "")
     widgets.pill:ToolTip("at_pill_tip")
     widgets.badge=displayGroup:Switch("ba_badge",true)
@@ -852,6 +1016,22 @@ do
     widgets.notify_time = notificationOptions:Slider("at_notify_time", 1.0, 5.0, 2.5, "%.1f s")
     widgets.notify_time:Icon("")
 
+    local updateGroup = settingsPage:Create("ba_group_update", Enum.GroupSide.Left)
+    ui_upd.mode = updateGroup:Combo("ba_upd_mode", { "ba_upd_m_ask", "ba_upd_m_auto", "ba_upd_m_off" }, 0)
+    ui_upd.mode:Icon("\u{f021}")
+    ui_upd.mode:ToolTip("ba_upd_mode_tip")
+    ui_upd.status = updateGroup:Label("ba_upd_status_lbl", "\u{f05a}")
+    ui_upd.check = updateGroup:Button("ba_upd_check", function() end)
+    ui_upd.check:Icon("\u{f019}")
+    ui_upd.check:ToolTip("ba_upd_check_tip")
+    ui_upd.changelog = updateGroup:Button("ba_upd_changelog", function() end)
+    ui_upd.changelog:Icon("\u{f15c}")
+    ui_upd.changelog:ToolTip("ba_upd_changelog_tip")
+    ui_upd.reload = updateGroup:Button("ba_upd_reload", function() end)
+    ui_upd.reload:Icon("\u{f2f1}")
+    ui_upd.reload:ToolTip("ba_upd_reload_tip")
+    ui_upd.reload:Visible(false)
+
     -- Older clients may throw even on a member lookup. The entire inventory
     -- of saved options must exist before any optional UI extension is tried.
     local function optional(name,build)
@@ -872,6 +1052,12 @@ do
     end
     conflictHint=optional("hint",function()
         local w=mainGroup:Label("ba_hint","\u{f071}")
+        if w and w.ToolTip then pcall(function() w:ToolTip("at_enable_tip") end) end
+        if w and w.Visible then w:Visible(false) return w end
+    end)
+    legacyHint=optional("legacy_hint",function()
+        local w=mainGroup:Label("ba_hint_legacy","\u{f071}")
+        if w and w.ToolTip then pcall(function() w:ToolTip("ba_hint_legacy_tip") end) end
         if w and w.Visible then w:Visible(false) return w end
     end)
 end
@@ -959,6 +1145,12 @@ local state={
          y=clamp(savedNumber("better_armlet","pill_y",savedNumber("armlet_threshold","pill_y",0.09)),0,1)}
 }
 local function readOption(self) return self.value end
+-- These checks take a single enum flag. Some clients expose behavior
+-- fields as floats. A malformed field must not abort the entire hero scan.
+function state.behaviorFlag(bits,flag)
+    return finite(bits) and bits>=0 and bits%1==0 and finite(flag) and flag>0
+        and flag%1==0 and math.floor(bits/flag)%2==1
+end
 for name,item in pairs(widgets) do
     controls[name]={value=item:Get(),Get=readOption}
 end
@@ -980,9 +1172,33 @@ local function guard(where,fn,...)
     return ok,res
 end
 
+-- Adaptive values live in memory. Saved controls remain the user's baseline.
+function state.margin() return state.autoMargin or controls.margin:Get() end
+function state.radius() return state.autoRadius or controls.radius:Get() end
+function state.hold() return state.autoHold or controls.hold:Get() end
+function state.clearAuto()
+    state.autoMargin,state.autoRadius,state.autoHold=nil,nil,nil
+    state.autoLink,state.autoKeep,state.autoBusy,state.autoAt=nil,nil,nil,nil
+    menuInfo.nextUpdate=nil
+end
+function state.splitStart()
+    return controls.limits:Get()==1 and controls.split_on:Get()
+end
+function state.firstRange()
+    local step=settings.STEP
+    return math.ceil(controls.on_min:Get()/step)*step,math.floor(controls.on_max:Get()/step)*step
+end
+function state.firstThreshold(c)
+    local low,high=state.firstRange()
+    if low>high then return nil end
+    local need=c and c.life==state.life and c.epoch==state.epoch and c.pressure
+    if not finite(need) or need<=0 then return low end
+    local step=settings.STEP
+    return clamp(math.ceil((need+state.margin())/step)*step,low,high)
+end
 local function threshold(need,hasHits)
     if need<=0 and not hasHits then return settings.THR_MIN end
-    return clamp(math.ceil((need+controls.margin:Get())/settings.STEP)*settings.STEP,
+    return clamp(math.ceil((need+state.margin())/settings.STEP)*settings.STEP,
         settings.THR_MIN,settings.THR_MAX)
 end
 local function interruptLower()
@@ -991,11 +1207,13 @@ local function interruptLower()
     view.holdLeft=0
 end
 local function invalidate()
+    state.clearAuto()
     state.receipt=nil
     state.episode,state.receipt=nil,nil
     periodic.reset()
     bonus.reset()
     cadence.reset()
+    combat.resetCasts()
     state.lastPing=nil
     state.launchAt=nil
     state.emergencyAt=nil
@@ -1096,6 +1314,10 @@ local function permissions(me)
     if has(me,"MUTED") then return "muted" end
     local _,_,issue=state.range()
     if issue then return issue end
+    if view.itemOn==false and state.splitStart() and not drive.pending then
+        local low,high=state.firstRange()
+        if low>high then return "invalid" end
+    end
     return "ok"
 end
 local function commit(ctx,desired,reason)
@@ -1118,9 +1340,10 @@ do
     end
     function cadence.reset()
         hits,count={},0
+        cadence.clearSwings()
         deferred=nil
         inside,scratch,pollTick,pending,reason={},{},nil,nil,nil
-        cadence.rivals=0
+        cadence.rivals,cadence.inferredAt=0,nil
     end
     -- A duplicate, a pause in the series or a material speed change invalidates
     -- the previous phase. Keep only the three most recent complete intervals.
@@ -1159,6 +1382,21 @@ do
         forget(id)
         state.dirty,state.contactDirty=true,true
     end
+    -- Melee units produce no projectile on a target change. Forget ONLY
+    -- a tracked attacker's timing, never a projectile already in flight.
+    function cadence.otherHit(d)
+        if count==0 and not cadence.hasSwings() then return end
+        if not d.source or not d.target or d.ability
+           or not finite(d.damage) or d.damage<=0
+           or (type(d)=="table" and d.isAttack==false) then return end
+        local id=index(d.source)
+        cadence.cancelSwing(id)
+        local r=id and hits[id]
+        if r and r.melee and r.u==d.source then
+            cadence.retarget(d)
+            if not hits[id] then state.due=nil end
+        end
+    end
     local function fringe(period,dt)
         return min(period*.22,max(dt*3,period*.16))
     end
@@ -1178,14 +1416,14 @@ do
     function cadence.arrival(u,hero,why)
         if not state.enabledItem or not view.drive or not readyHero(hero) or not visible(u,hero) or not Entity.IsHero(u) then return end
         local id=index(u)
-        if id and inside[id]~=u and distance(u,hero)<=controls.radius:Get() then changed(id,why) end
+        if id and inside[id]~=u and distance(u,hero)<=state.radius() then changed(id,why) end
     end
     -- Poll only hero identities between full scans. A direct shot, hit or
     -- animation can also wake a second update in the same server tick.
     function cadence.poll(hero,tick,full)
         if pollTick==tick and not full and not pending then return end
         pollTick=tick
-        local list=Entity.GetHeroesInRadius(hero,controls.radius:Get(),Enum.TeamType.TEAM_ENEMY,false,true)
+        local list=Entity.GetHeroesInRadius(hero,state.radius(),Enum.TeamType.TEAM_ENEMY,false,true)
         if not list then
             cadence.rivals=0
             return nil,true,nil,"unavailable"
@@ -1223,10 +1461,128 @@ do
         end
         return list,different,id,why
     end
+    -- A hit can arrive just outside the previous short forecast. The set
+    -- used for a quick pass otherwise contains only enemies with damage rows.
+    -- Revalidate contacts already visible in this tick's hero list.
+    function cadence.revisit(c,consider)
+        if count==0 then return end
+        for id,u in pairs(inside) do
+            local r=hits[id]
+            if not c.scanned[id] and r and r.u==u and r.target==c.hero
+                and r.melee and c.now>=r.at and c.now<=r.untilAt then
+                consider(c,u,"hero")
+            end
+        end
+    end
+    -- A client may supply animation and HP updates but no OnEntityHurt.
+    -- Do not manufacture a damage callback, proc count or confirmed target.
+    -- Only move an existing melee estimate when both observations agree.
+    local swings,liveSwings={},0
+    local function clearSwing(id)
+        if swings[id] then swings[id]=nil liveSwings=liveSwings-1 end
+    end
+    function cadence.hasSwings() return liveSwings>0 end
+    cadence.cancelSwing=clearSwing
+    function cadence.clearSwings()
+        if liveSwings>0 then swings,liveSwings={},0 end
+    end
+    local function within(u,hero,dt)
+        if not visible(u,hero) or not Entity.IsHero(u) or NPC.IsRanged(u)~=false or NPC.IsIllusion(u)
+           or not NPC.GetTimeToFace then return false end
+        local reach=number(NPC.GetAttackRange(u),0)+number(NPC.GetAttackRangeBonus(u),0)
+            +number(NPC.GetHullRadius(u),0)+number(NPC.GetHullRadius(hero),0)
+        if reach<=0 or distance(u,hero)>reach then return false end
+        local face=NPC.GetTimeToFace(u,hero)
+        return finite(face) and face>=0 and face<=dt
+    end
+    function cadence.windup(data,hero)
+        local act=Enum.GameActivity
+        if not act or not data or not finite(data.activity)
+           or (data.activity~=act.ACT_DOTA_ATTACK and data.activity~=act.ACT_DOTA_ATTACK2) then return false end
+        -- Ordinary animations are not ability releases. Avoid the ability scan.
+        local u=data.unit
+        if not state.enabledItem or not view.drive or not readyHero(hero) or GameRules.IsPaused()
+           or not within(u,hero,tickInterval()) then return true end
+        local id,t=index(u),GameRules.GetGameTime()
+        if not id or not finite(t) then return true end
+        local dt=tickInterval()
+        local wind=NPC.GetAttackAnimPoint(u)
+        local period=NPC.GetSecondsPerAttack and NPC.GetSecondsPerAttack(u,false)
+        clearSwing(id)
+        if not finite(period) or period<4*dt or period>4 or not finite(wind)
+           or wind<dt or wind>=period or wind>1 then return true end
+        if liveSwings>=16 then
+            for key,r in pairs(swings) do if r.at+2*dt<t or r.born>t then clearSwing(key) end end
+            if liveSwings>=16 then return true end
+        end
+        local previous=hits[id]
+        if previous and previous.aligned and previous.u==u and previous.target==hero
+           and controls.limits:Get()==0 and t+wind<previous.at+previous.period-dt-.001 then
+            -- A new, early attack contradicted the old phase. Wake even
+            -- between regular scans. A cancelled animation cannot restore
+            -- the tighter interval and cannot close any other actor's shot.
+            previous.aligned=nil
+            if t+wind<previous.at+previous.period-fringe(previous.period,dt)-.001 then
+                forget(id)
+            end
+            state.dirty,state.contactDirty,state.due=true,true,nil
+        end
+        swings[id]={u=u,hero=hero,born=t,at=t+wind,p=period,life=state.life,epoch=state.epoch}
+        liveSwings=liveSwings+1
+        return true
+    end
+    function cadence.windupEnd(data)
+        if liveSwings==0 then return end
+        local id=index(data.unit)
+        local r=id and swings[id]
+        if r and (data.snap or GameRules.GetGameTime()<r.at-tickInterval()) then clearSwing(id) end
+    end
+    function cadence.estimate(hero,t,dt,loss)
+        if liveSwings==0 or loss<20 or events.hasShots() or not finite(loss)
+           or not state.cycle or state.cycle.ramp or state.cycle.profileUnknown
+           or state.cycle.badFrame or state.cycle.on~=true or drive.pending
+           or (drive.pauseUntil and drive.pauseUntil>t) or GameRules.IsPaused() then return end
+        local found,id,ambiguous
+        for key,r in pairs(swings) do
+            if r.hero~=hero or r.epoch~=state.epoch or r.life~=state.life or t<r.born or t>r.at+dt*1.5+.001 then
+                clearSwing(key)
+            elseif t>=r.at-dt-.001 then
+                clearSwing(key)
+                if found then ambiguous=true else found,id=r,key end
+            end
+        end
+        if not found or ambiguous or count>=48 then return end
+        local u=found.u
+        if not within(u,hero,dt) or index(u)~=id or not NPC.IsAttacking or not NPC.IsAttacking(u) then return end
+        local old=hits[id]
+        if old and not old.inferred and t<=old.retire then return end
+        local period=NPC.GetSecondsPerAttack(u,false)
+        local raw=NPC.GetTrueMaximumDamage(u)
+        local phys=NPC.GetArmorDamageMultiplier(hero)
+        if not finite(period) or abs(period-found.p)>dt or not finite(raw) or not finite(phys)
+           or phys<=0 or raw<=0 or abs(loss-raw*phys)>max(6,raw*phys*.16) then return end
+        local prior=view.ctx
+        if prior and (prior.castRisk or prior.castTail or prior.contactUncertain or prior.impact
+           or prior.incomplete or prior.dotUnknown or prior.lateShot) then return end
+        if old then
+            if t-old.at<period-max(dt,period*.10) then forget(id) return end
+            forget(id)
+        end
+        local at=min(t,found.at)
+        hits[id]={u=u,target=hero,name=NPC.GetUnitName(u),n=0,at=at,period=period,melee=true,
+           damage=loss,inferred=true,untilAt=at+period,retire=at+period, error=dt*2}
+        count=count+1
+        if deferred then deferred[id]=nil end
+        state.dirty,state.contactDirty,state.due=true,true,nil
+        cadence.inferredAt=t
+        trace("event=BA_CONTACT_ESTIMATE t=%.4f source=%d loss=%.1f offset_ms=%d",t,id,loss,math.floor((t-found.at)*1000+.5))
+    end
     function cadence.contact(d)
         if not state.enabledItem or not view.drive or not d or not finite(d.damage) or d.damage<=0
            or not readyHero(d.target) or GameRules.IsPaused() or not visible(d.source,d.target) then return end
         local u=d.source
+        local swing=liveSwings>0 and swings[index(u)]
+        if liveSwings>0 then clearSwing(index(u)) end
         cadence.arrival(u,d.target,"contact")
         if d.ability or (type(d)=="table" and d.isAttack==false) then return end
         local id=index(u)
@@ -1241,7 +1597,7 @@ do
         local dt=tickInterval()
         local slack=min(period*.24,max(dt*1.6,period*.10))
         local r=hits[id]
-        if r and (r.u~=u or r.target~=d.target or r.name~=NPC.GetUnitName(u)
+        if r and (r.inferred or r.u~=u or r.target~=d.target or r.name~=NPC.GetUnitName(u)
            or now<r.at or now>r.retire+.00001 or abs(period-r.period)>slack) then forget(id) r=nil end
         if not r then
             if count>=48 then trim(now) end
@@ -1250,6 +1606,9 @@ do
         else
             local delta=now-r.at
             if delta<dt*.5 then return end
+            -- Extra strikes can land before a normal swing recovers. Do not
+            -- infer a free interval from such a strike or its next sample.
+            if delta<period-slack then r.irregular=now+period+slack end
             -- Two mildly jittered intervals can disqualify an elective OFF.
             -- Never use them as a confirmed launch or to count extra damage.
             local pad=fringe(period,dt)
@@ -1264,8 +1623,34 @@ do
                 cadence.sample(r,delta,period,slack)
             end
         end
-        r.at,r.period,r.untilAt=now,period,now+period+slack
+        r.at,r.period,r.untilAt,r.damage=now,period,now+period+slack,d.damage
         r.retire=now+period+max(slack,fringe(period,dt))
+        -- OnEntityHurt does not normally expose isAttack. Require the
+        -- existing ability-free hostile contact AND a melee unit in reach.
+        -- Do not infer this interval for missiles, reflected ranged hits,
+        -- invisible heroes or a replacement unit with the same entity id.
+        r.melee=false
+        if Entity.IsHero(u) and NPC.IsRanged(u)==false and not NPC.IsIllusion(u)
+           and not (r.irregular and now<r.irregular) then
+            local reach=number(NPC.GetAttackRange(u),0)+number(NPC.GetAttackRangeBonus(u),0)
+                +number(NPC.GetHullRadius(u),0)+number(NPC.GetHullRadius(d.target),0)
+            r.melee=reach>0 and distance(u,d.target)<=reach+settings.RANGE_PAD
+            -- A previous scan may have put this attack beyond its horizon.
+            -- Refresh all nearby sources on contact, including a new rival.
+            if r.melee then state.due=nil end
+        end
+        -- A single contact has a large timing allowance. Narrow only the
+        -- next estimate after seeing this actor's wind-up and actual damage
+        -- within one tick of the predicted contact, at the same attack speed.
+        r.aligned=nil
+        if r.melee and controls.limits:Get()==0 and swing and swing.u==u and swing.hero==d.target and swing.epoch==state.epoch
+           and swing.life==state.life and abs(swing.at-now)<=dt+.001 and abs(swing.p-period)<=dt*.5
+           and NPC.IsAttacking then
+            local ok,active=pcall(NPC.IsAttacking,u)
+            if ok and active==true then
+                r.aligned=abs(swing.at-now)+abs(swing.p-period)
+            end
+        end
         if deferred then deferred[id]=nil end
         state.contactDirty,state.dirty=true,true
     end
@@ -1279,15 +1664,37 @@ do
         q.last,q.crossed,q.estimate,q.proven=c.now,nil,nil,nil
         return q
     end
+    -- Never start an elective reset into an unfinished nearby wind-up.
+    -- The fallback clock for one source does not clear a second source.
+    local function approaching(c,x,plan)
+        if liveSwings==0 or not finite(plan.slowFirst) or plan.slowFirst<=0 then return end
+        for id,r in pairs(swings) do
+            local left=r.at-c.now
+            if left < -1.5*c.tick-.001 or r.born>c.now or r.epoch~=c.epoch or r.hero~=c.hero then
+                clearSwing(id)
+            elseif left<=plan.slowFirst+2*c.tick and within(r.u,c.hero,c.tick)
+               and index(r.u)==id and NPC.IsAttacking and NPC.IsAttacking(r.u) then
+                return id,max(0,left-c.tick),max(0,left+c.tick)
+            end
+        end
+    end
     function cadence.review(c,x,plan)
         if not x.active or x.bonus<=0 or x.hp>x.bonus or x.hp<=1 then deferred=nil return end
         local wait=plan.reason=="defer" and plan.planned=="reset"
         local optional=plan.action=="reset" and not plan.useHeal and not x.burst
-            and ((plan.reason=="pressure" and plan.hold>0) or plan.reason=="last_window")
+            and ((plan.reason=="pressure" and (plan.hold>0 or
+                (controls.limits:Get()==0 and c.lateShot))) or plan.reason=="last_window")
         if not (optional or wait) then deferred=nil return end
         local now,dt=c.now,c.tick
         local edge=plan.slowFirst+dt
         local reason,actor,lo,hi
+        if optional then
+            local id,a,b=approaching(c,x,plan)
+            if id then reason,actor,lo,hi="windup",id,a,b end
+            if c.unpricedUntil and c.unpricedUntil>now then
+                reason,actor,lo,hi="unpriced",nil,0,c.unpricedUntil-now
+            end
+        end
         if optional and c.lateShot and c.lateUntil>now then
             reason,actor,lo,hi="elapsed",c.lateShot,0,c.lateUntil-now
         end
@@ -1395,6 +1802,55 @@ do
         -- A real projectile already owns its own ETA. Do not add a phantom
         -- swing, retime a committed hit, or assume a hit across a disarm.
         if c.now>r.untilAt then return phaseReason(s,launch,"expired") end
+        -- A melee contact already consumed this swing. Rebuilding the
+        -- wind-up at every update used to keep two fresh attackers just
+        -- inside the OFF window forever. Anchor the NEXT possible swing to
+        -- the contact, with a conservative early edge, never a confirmed hit.
+        if r.melee and s.melee and s.kind=="hero" and s.canFollow and ready<=c.tick
+           and travel==0 and not s.flight and state.cycle and state.cycle.on then
+            local trained=r.n>=2 and r.mid and abs(r.mid-p)<=slack
+            local period=trained and (r.mid+p)*.5 or min(p,r.period)
+            local eta=r.at+period-c.now
+            if eta>0 then
+                s.interval,s.samples=period,r.n
+                s.edgeLo,s.edgeHi=nil,nil
+                s.scatter=max(c.tick,r.error or 0,abs(period-p),trained and c.tick or fringe(p,c.tick))
+                -- Leave the measured multi-hit clock and late, inferred or
+                -- changed contacts alone. Never tighten across a new swing
+                -- which is due earlier than the previous contact suggested.
+                if not trained and r.aligned and controls.limits:Get()==0 and state.freshLock
+                   and abs(r.period-p)<=c.tick*.5 and (r.error or 0)<=2*c.tick+.001 then
+                    local spread=max(r.error or 0,c.tick+r.aligned+abs(r.period-p))
+                    local nextSwing=swings[id]
+                    if nextSwing and nextSwing.at<c.now+eta-spread then
+                        spread=c.now+eta-nextSwing.at+c.tick
+                    end
+                    s.scatter=min(s.scatter,spread)
+                end
+                -- If only the early edge is in range, stress the horizon
+                -- instead of dropping an entire possible hit at the border.
+                if eta>c.horizon and eta-s.scatter<=c.horizon then
+                    s.scatter=s.scatter-(eta-c.horizon)
+                    eta=c.horizon
+                end
+                local left=eta-s.scatter-c.horizon
+                if left>0 and left<=settings.TICK+c.tick then
+                    local due=c.now+max(c.tick,left)
+                    state.recheckAt=min(state.recheckAt or due,due)
+                end
+                s.contactClock=not trained
+                s.inferred=r.inferred==true
+                s.justHit=c.now-r.at<=min(.34,p*.5)
+                if s.justHit and not trained then
+                    c.openSwings=c.openSwings+1
+                    c.openHit=max(c.openHit,r.damage)
+                    c.openSum=c.openSum+max(r.damage,number(NPC.GetTrueMaximumDamage(u),0)*c.phys)
+                    c.openEdge=min(c.openEdge,eta-s.scatter)
+                    c.openWatch=max(c.openWatch,r.at+min(max(0,launch-ready),settings.ABUSE_RECOVER/3))
+                end
+                return phaseReason(s,max(ready,eta),trained and "used" or "melee")
+            end
+        end
         if r.n<2 then return phaseReason(s,launch,"samples") end
         if abs(r.mid-p)>slack then return phaseReason(s,launch,"scatter") end
         if s.flight and s.flight.attack>0 then return phaseReason(s,launch,"flight") end
@@ -2254,7 +2710,7 @@ do
     local function attackBehavior(a)
         local flag=Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_ATTACK
         local bits=flag and read(Ability.GetBehavior,a)
-        return bits and bits & flag~=0
+        return state.behaviorFlag(bits,flag)
     end
     local function proven(s,r,t)
         return r and r.pairs>=2 and t>=r.last and t-r.last<=s.ttl and r.serial==s.serial
@@ -2326,6 +2782,27 @@ do
         if not controls.onhit:Get() or not valid(u) or not Entity.IsHero(u) or NPC.IsIllusion(u) then return end
         return {id=index(u),broken=has(u,"PASSIVES_DISABLED"),native={},target=index(me)}
     end
+    -- Read the attacker's real tally. Hits on other units count too, so a
+    -- local counter of hits on our hero cannot establish a charged attack.
+    local function chargedBash(u,a)
+        local need=val(a,"attack_count")
+        if need<1 or need%1~=0 or kind(a)~="phys" then return end
+        local key="modifier_slardar_bash_active"
+        local m=read(NPC.GetModifier,u,key)
+        if not m then
+            for _,candidate in ipairs(read(NPC.GetModifiers,u) or {}) do
+                if read(Modifier.GetName,candidate)==key then m=candidate break end
+            end
+        end
+        if not m or read(Modifier.GetAbility,m)~=a then return nil,nil,need end
+        local caster=read(Modifier.GetCaster,m)
+        if caster and caster~=u then return nil,nil,need end
+        local n=read(Modifier.GetStackCount,m)
+        if not finite(n) or n<0 or n%1~=0 then return nil,nil,need end
+        if n~=need then return nil,n,need end
+        -- Avoid adding any part that might already be in the shown bonus.
+        return max(0,val(a,"bonus_damage")-max(0,number(read(NPC.GetBonusDamage,u),0))),n,need
+    end
     function bonus.inspect(p,u,me,a,explicit)
         if not p or not valid(a) or not Entity.IsAbility(a) then return end
         local name=Ability.GetName(a)
@@ -2367,6 +2844,7 @@ do
         end
         if p.broken then return end
         if name=="viper_predator" then p.missing=scaled(u,a,name,"damage")
+        elseif name=="slardar_bash" then p.bash,p.bashCount,p.bashNeed=chargedBash(u,a)
         elseif name=="life_stealer_feast" then p.maxPct=val(a,"hp_damage_percent")
         elseif name=="antimage_mana_break" then
             p.burn=val(a,"mana_per_hit")+val(a,"mana_per_hit_pct")*.01*number(read(NPC.GetMaxMana,me),0)
@@ -2405,6 +2883,16 @@ do
         end
         if finite(value) and value>0 and value<100000 then return value end
     end
+    -- Reject learned extras and non-empty bonus profiles, including any
+    -- new type of on-hit damage the estimator may learn in the future.
+    function bonus.plain(p,now)
+        local m=memory[p.id]
+        if m and m.n>0 and now>=m.time and now-m.time<=m.ttl then return false end
+        for key in pairs(p) do
+            if key~="native" and key~="broken" and key~="id" and key~="target" then return false end
+        end
+        return true
+    end
     function bonus.launch(u,me,orb,eta)
         local p=bonus.prepare(u,me)
         if not p then return end
@@ -2414,6 +2902,8 @@ do
         end
         if orb then bonus.inspect(p,u,me,orb,true) end
         p.committed=native(u,me,eta,true,false)
+        local ok,ranged=pcall(NPC.IsRanged,u)
+        if not ok or ranged~=true then p.unusualLaunch=true end
         return p
     end
     local function estimate(c,p,u,base,eta,slot,launch,flight)
@@ -2429,6 +2919,7 @@ do
             phys=phys+clamp(mana-slot*p.burn,0,p.burn)*p.burnMult
         end
         if p.fury then phys=phys+p.fury*(p.stacks+slot+1) end
+        if slot==0 and p.bash then phys=phys+p.bash end
         mag,pure=(p.fire or 0)+(p.arc or 0),p.steal or 0
         local orbReady=p.orb and ((flight and p.explicitOrb) or (launch>=p.cd and (slot==0 or slot<p.charges or (p.charges==0 and p.reuse<=0)
             or (p.reuse>0 and launch>=p.cd+max(1,slot-max(1,p.charges)+1)*p.reuse))))
@@ -2451,7 +2942,7 @@ do
         if s and s.unit==u and not p.broken and c.now>=s.time and c.now-s.time<=s.ttl then
             local learned=0
             for name,r in pairs(s.parts) do
-                if proven(s,r,c.now) and (not orbs[name] or (p.orb==name and orbReady))
+                if name~="slardar_bash" and proven(s,r,c.now) and (not orbs[name] or (p.orb==name and orbReady))
                     and not (name=="viper_predator" and p.missing and p.missing>0)
                     and c:mult(r.kind,eta,true)>0 then
                     learned=learned+r.amount
@@ -2497,7 +2988,7 @@ do
         return finite(v) and max(0, v) or 0
     end
     local function flag(bits, mask)
-        return mask and bits and bits & mask ~= 0
+        return state.behaviorFlag(bits,mask)
     end
     local function live(a)
         return a and (not Entity.IsAbility or Entity.IsAbility(a))
@@ -2728,7 +3219,9 @@ do
             ready=max(ready,s.flight.latest+p-ctx.now)
             launch = max(launch,ready)
         end
-        local speed = NPC.IsRanged(u) and num(read(NPC.GetAttackProjectileSpeed, u)) or 0
+        local ranged=NPC.IsRanged(u)
+        s.melee=ranged==false
+        local speed = ranged and num(read(NPC.GetAttackProjectileSpeed, u)) or 0
         local travel = speed > 0 and min(s.d, reach) / speed or 0
         s.gap=gap
         launch=cadence.next(s,p,launch,travel,ready)
@@ -2739,6 +3232,88 @@ do
         s.p, s.launch, s.travel, s.gap, s.windup = p, launch, travel, gap, windup
         if gap>0 then s.walkBegin,s.walkEnd=max(s.free,s.root),walk end
     end
+    -- IsInAbilityPhase proves the enemy started a cast, not whom it targets.
+    -- Keep its time separate from projectile confirmation and attack rhythm.
+    local clocks={}
+    function combat.resetCasts() clocks={} combat.cancelAt=nil state.castScan=nil end
+    function combat.castHurt(h)
+        if not h.source or not h.ability or not finite(h.damage) or h.damage<=0 then return end
+        local id=index(h.source)
+        local r=id and clocks[id]
+        if r and r.unit==h.source and r.ability==h.ability and r.delay and r.epoch==state.epoch then
+            local now=GameRules.GetGameTime()
+            if finite(now) and math.abs(now-r.at-r.delay)<=2*tickInterval()+.001 then
+                clocks[id]=nil
+                state.dirty,state.contactDirty=true,true
+            end
+        end
+    end
+    function combat.notice(u,a,now,cp)
+        local id=index(u)
+        if not id or not finite(cp) or cp<0 or cp>5 then return end
+        local r=clocks[id]
+        if r and r.unit==u and r.ability==a and r.epoch==state.epoch
+           and r.born<=now and (now<=r.at+.001 or r.last and now-r.last<=.11) then return r end
+        r={unit=u,ability=a,epoch=state.epoch,born=now,at=now+cp}
+        clocks[id]=r
+        return r
+    end
+    local function phaseTime(s,a,cp)
+        local c=s.ctx
+        local r=combat.notice(s.u,a,c.now,cp)
+        if not r then return cp,false end
+        local release=read(Ability.GetCastStartTime,a)
+        -- Local references describe both a finish stamp and an onset stamp.
+        -- Never give ourselves more time on successive scans of one cast.
+        if finite(release) and release>=c.now and release<=c.now+cp+c.tick then
+            r.at=min(r.at,release)
+            r.timed=true
+        elseif finite(release) and release>0 and release<c.now and release+cp>=c.now then
+            r.at=min(r.at,release+cp)
+            r.timed=true
+        end
+        if r.animated and not r.timed then r.at=min(r.at,r.born+cp) end
+        r.last=c.now
+        state.recheckAt=c.now+c.tick
+        return max(0,r.at-c.now),r.timed==true or r.animated==true,r
+    end
+    -- A delayed strike may still be pending after the phase disappears.
+    -- Keep a short veto only on observed use. Cancelling leaves no tail.
+    function combat.afterCasts(c)
+        for id,r in pairs(clocks) do
+            local u,a=r.unit,r.ability
+            if r.epoch~=c.epoch or c.now<r.born or c.now>r.at+(r.delay or 0)+c.tick
+               or not valid(u) or index(u)~=id or not valid(a) or not live(a)
+               or not Entity.IsAlive(u) or Entity.IsDormant(u) or not NPC.IsVisible(u)
+               or Entity.IsSameTeam(c.hero,u) then
+                clocks[id]=nil
+            elseif r.last~=c.now then
+                if read(Ability.IsInAbilityPhase,a) then
+                    if r.at<c.now then r.at=c.now end
+                elseif r.delay and r.name and r.raw and r.last and c.now>=r.at-c.tick-.001 then
+                    local age=read(Ability.SecondsSinceLastUse,a)
+                    if finite(age) and age>=0 and age<=r.delay+c.tick and math.abs(c.now-age-r.at)<=2*c.tick+.001 then
+                        local eta=r.delay-age
+                        local f=c.flights[id]
+                        local duplicate=f and f.spells and f.spells[r.name]
+                        for _,e in ipairs(c.rows) do
+                            if e.sourceID==id and e.src==r.name then duplicate=true break end
+                        end
+                        if not duplicate and eta>=-c.tick then
+                            local n=#c.rows
+                            c:add(r.hero,"hero",id,r.raw*c:mult(r.kind,max(0,eta),false),max(0,eta),r.name,r.kind,false)
+                            if #c.rows>n then
+                                c.rows[n+1].spread=c.tick
+                                c.rows[n+1].lingering=true
+                                c.castTail=true
+                            end
+                            state.recheckAt=c.now+c.tick
+                        end
+                    elseif c.now>r.at+c.tick then clocks[id]=nil end
+                elseif c.now>r.born+c.tick or r.last then clocks[id]=nil end
+            end
+        end
+    end
     local function spellPlan(s, a, item)
         if not live(a) then return end
         if not item and (Ability.GetLevel(a) <= 0 or Ability.IsPassive(a) or Ability.IsHidden(a)) then return end
@@ -2746,6 +3321,7 @@ do
         local name = Ability.GetName(a)
         if settings.NUKE_SKIP[name] or (s.flight and s.flight.spells and s.flight.spells[name]) then return end
         local phase = not item and read(Ability.IsInAbilityPhase, a)
+        if phase then s.casting=true end
         if name=="huskar_inner_fire" and not phase then return end
         if periodic.only(name) or (controls.onhit:Get() and bonus.orb(name)) then return end
         if not phase and (read(Ability.IsActivated, a) == false or not Ability.IsOwnersManaEnough(a)) then return end
@@ -2781,11 +3357,11 @@ do
         if range <= 0 then return end
         local walk = approach(s, range)
         local start = max(free,walk,s.free+(selfCast and 0 or s.face))
+        local timed,cast
         if phase then
-            local release = read(Ability.GetCastStartTime, a)
-            if finite(release) and release>=ctx.now then cp=math.min(cp,release-ctx.now) end
-            start = 0
             if s.d > range + settings.RANGE_PAD then return end
+            cp,timed,cast=phaseTime(s,a,cp)
+            start=0
         end
         local leave = start + cp
         if name == "tusk_walrus_punch" then
@@ -2809,8 +3385,22 @@ do
         s.count = s.count + 1
         s.best=max(s.best,damage)
         s.options=s.options or {}
+        local active=phase==true and not punch and not item and s.d<=range
+            and (selfCast or s.face<=ctx.tick) and not flag(bits,B.DOTA_ABILITY_BEHAVIOR_TOGGLE)
+        -- A unit or ground cast may have another target. Never open an OFF
+        -- window because someone merely turned towards our hero.
+        local resetCast=active and timed and speed==0 and selfCast and not point
+            and not flag(bits,B.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET)
+            and not flag(bits,B.DOTA_ABILITY_BEHAVIOR_DIRECTIONAL)
+            and (range==inf or s.d+settings.RANGE_PAD<range)
+        if active and cast and delay>0 and speed==0 then
+            cast.name,cast.hero,cast.raw,cast.kind,cast.delay=name,NPC.GetUnitName(u),n,k,delay
+        end
         s.options[#s.options+1]={name=name,class=k,eta=eta,damage=damage,raw=n,leave=leave,
-            start=start,occupies=occupies,punch=punch,started=phase}
+            start=start,occupies=occupies,punch=punch,started=phase,item=item,
+            windup=active,resetCast=resetCast,
+            targetRisk=active and timed and speed==0 and not point and not selfCast
+                and flag(bits,B.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET)}
         if damage>0 and ctx.debug and not phase and not punch then
             local pool = item and s.items or s.spells
             local pos = (not pool[1] or damage > pool[1].damage) and 1 or 2
@@ -2888,6 +3478,13 @@ do
                 if s.bonus then
                     value,extra,method,fixed,lost,perMax=bonus.hit(c,s.bonus,s.u,value,eta,slot+(s.flight and s.flight.attack or 0),launch,false)
                 end
+                -- A ready spell can displace an entire physical attack from
+                -- the main forecast. Keep its extra damage as a veto even
+                -- when the winning spell option suppresses that row.
+                if s.uncommitted and (s.sources or (extra or 0)>0 or fixed~=nil) then
+                    s.uncommitted=false
+                    c.armedHit=true
+                end
                 total=total+value
                 if emit then
                     local n=#c.rows
@@ -2895,17 +3492,21 @@ do
                     if #c.rows>n then
                         local row=c.rows[n+1]
                         row.phaseTrace=s.phaseTrace
+                        row.primary=slot==0 and not choice and not s.inferred and (s.melee or s.travel>0)
+                            and (s.attackState or s.interval~=nil)
+                        row.melee=s.melee
+                        row.uncommitted=s.uncommitted
                         if c.future then last,peak=row,max(peak,value) end
                         if slot==0 and not choice then
                             row.edgeLo,row.edgeHi,row.canFollow=s.edgeLo,s.edgeHi,s.canFollow
                         else row.canFollow=false end
                     end
-                    if s.interval and not choice and #c.rows>n then
+                    if s.interval and (not choice or s.keptFirst and slot==0) and #c.rows>n then
                         local r=c.rows[n+1]
-                        r.clock,r.period,r.samples="swing",s.interval,s.samples
+                        r.clock,r.period,r.samples=s.contactClock and "contact" or "swing",s.interval,s.samples
                         r.spread=s.scatter+slot*math.abs(s.p-s.interval)
                         c.etaSpread=max(c.etaSpread,r.spread)
-                        c.syncedAttacks=c.syncedAttacks+1
+                        if not s.contactClock then c.syncedAttacks=c.syncedAttacks+1 end
                     end
                     if s.alt and s.alt+s.travel+slot*s.p>c.horizon then c.chase=c.chase-value end
                 end
@@ -2918,6 +3519,21 @@ do
     local function schedule(s)
         local c=s.ctx
         s.attack=s.launch and raw(s.u)*imageScale(s.u) or 0
+        -- A spent flight can outlive impact to track the attacker's next
+        -- launch. Re-evaluate only its hypothetical follow-up, and only on
+        -- an explicit idle reading. The fired projectile stays in its ledger.
+        if s.kind=="hero" and view.itemOn and state.cycle and state.cycle.hp
+           and state.cycle.hp<=settings.THR_MAX and (s.launch or s.options) and not s.interval and not s.casting
+           and not s.justHit and not s.edgeLo and not s.inferred then
+            local f=s.flight
+            if not f or (f.latest and f.attack==0 and not f.pending and not next(f.spells)
+               and not c.lateShot and not f.unresolved and NPC.IsAttacking and not s.melee and s.launch
+               and not s.options and controls.limits:Get()==0) then
+                local busy=read(NPC.IsAttacking,s.u)
+                s.uncommitted=not NPC.IsAttacking or busy==false
+                s.attackState=type(busy)=="boolean"
+            end
+        end
         if s.attack>0 then
             s.sources=criticals(s.u)
             s.alt=c.debug and s.gap>0 and chase(s)
@@ -2927,8 +3543,17 @@ do
             return
         end
         local best=strikes(s,nil,0,false)
+        local baseHits=best
         local winner,shift,amount=nil,0,0
+        -- A visible cast already in progress wins over an idle spell with
+        -- a higher tooltip value. It still may be cancelled or miss us.
         for _,q in ipairs(s.options) do
+            if q.windup and q.damage>0 and (not winner or q.eta<winner.eta) then
+                winner,amount=q,q.damage
+            end
+        end
+        for _,q in ipairs(s.options) do
+            if winner and winner.windup then break end
             local damage=q.damage+strikes(s,q,0,false)
             if damage>best then
                 best,winner,shift,amount=damage,q,0,q.damage
@@ -2943,7 +3568,33 @@ do
             end
         end
         if winner then
+            local before=#c.rows
             c:add(s.name,s.kind,s.id,amount,winner.eta+shift,winner.name,winner.class,false)
+            if #c.rows>before and winner.started==false and not winner.punch and not winner.item
+               and s.uncommitted then
+                local row=c.rows[before+1]
+                row.idleEnvelope=true
+                row.baseHits,row.baseEta=baseHits,s.launch and s.launch+s.travel
+            end
+            if #c.rows>before and winner.windup then
+                local row=c.rows[before+1]
+                row.windup,row.resetCast,row.targetRisk=true,winner.resetCast,winner.targetRisk
+                row.spread=winner.resetCast and c.tick or 0
+                c.castRisk=true
+                if row.resetCast then c.canResetCast=true end
+            end
+            -- Ready does not imply cast. Mark only an unstarted option
+            -- from a fresh melee source when it displaced NO real swing.
+            -- A true projectile or active cast is never marked here.
+            if #c.rows>before and s.justHit and not s.inferred and not s.casting and not s.flight
+               and winner.started==false and not winner.item and not winner.punch and shift==0
+               and (not s.launch or not winner.occupies or s.launch-s.windup>=winner.leave) then
+                c.rows[before+1].readyCast=true
+                -- The optional cast ends before the swing begins. Keep
+                -- the early edge for both the full and reduced forecast.
+                s.keptFirst=true
+                c.readyCasts=c.readyCasts+1
+            end
         end
         strikes(s,winner,shift,true)
     end
@@ -2974,7 +3625,13 @@ do
                     if s.count<8 then spellPlan(s,a,false) else ctx.incomplete=true end
                 end
             end
-            if ctx.debug then combo(s) end
+            if ctx.debug then
+                combo(s)
+                local b=s.bonus
+                if b and b.bashNeed and (not ctx.bashNeed or (b.bashCount or -1)>(ctx.bashCount or -1)) then
+                    ctx.bashCount,ctx.bashNeed=b.bashCount,b.bashNeed
+                end
+            end
         end
         s.name,s.id=NPC.GetUnitName(u),id
         schedule(s)
@@ -3042,6 +3699,7 @@ do
     function events.reset()
         clocks,clockCount={},0
         shots, casts, splashes, lines = {}, {}, {}, {}
+        combat.resetCasts()
         state.contactDirty, state.contacts = nil, 0
         blockedUntil, serial = nil, 0
         contactUntil=nil
@@ -3071,6 +3729,7 @@ do
         interruptLower()
     end
     function events.hasShots() return #shots>0 end
+    function events.hasCasts() return #casts>0 end
 
     local function aliveSource(entry)
         local u = Entity.Get(entry.sid)
@@ -3110,10 +3769,18 @@ do
         local cp = Ability.GetCastPoint(a, true)
         if not finite(cp) or cp < 0 then return end
         serial = serial + 1
+        local phase=Ability.IsInAbilityPhase(a)
+        if phase then
+            local clock=combat.notice(u,a,now,cp)
+            if clock then clock.animated=true end
+            state.castScan=true
+        else
+            state.recheckAt=now+duration()
+        end
         casts[#casts + 1] = {
             sid = sid, aid = aid, name = NPC.GetUnitName(u), spell = spell, seq = serial,
             born = now, cp = cp, untilTime = now + cp + 3 * duration(), attempts = 0,
-            phase = Ability.IsInAbilityPhase(a)
+            phase = phase
         }
     end
 
@@ -3121,8 +3788,14 @@ do
         if #casts == 0 or not data then return end
         local sid = index(data.unit)
         for i = 1, #casts do
-            local c = casts[i]
-            if c.sid == sid then c.ended = now end
+            local c=casts[i]
+            if c.sid == sid then
+                c.ended=now
+                if data.snap==true and c.phase and now>=c.born and now<c.born+c.cp-duration() then
+                    combat.cancelAt=now
+                    state.castScan=true
+                end
+            end
         end
     end
 
@@ -3135,8 +3808,15 @@ do
                 or index(a) ~= c.aid or Entity.IsSameTeam(u, ctx.hero)
             if not drop then
                 if Ability.IsInAbilityPhase(a) then
+                    if not c.phase then
+                        local clock=combat.notice(u,a,c.born,c.cp)
+                        if clock then clock.animated=true end
+                    end
                     c.phase, c.lost = true, nil
-                    ctx.hint = c.spell
+                    if controls.pill:Get() and controls.pill_cause:Get() or ctx.debug then ctx.hint=c.spell end
+                    if c.spell=="zuus_thundergods_wrath" then ctx.globalCast=u end
+                    ctx.casting=ctx.casting or {}
+                    ctx.casting[c.sid]=u
                     if ctx.debug and c.spell == "zuus_thundergods_wrath" and c.cp > 0
                         and c.born + c.cp >= ctx.now and c.born + c.cp <= ctx.now + ctx.horizon then
                         local raw, kind = combat.rawSpell(a, u)
@@ -3293,6 +3973,11 @@ do
         if attack and direct and controls.onhit:Get() then
             local ok,profile=guard("launch bonus",bonus.launch,source,hero,a,travel)
             if ok then p.bonus=profile end
+            -- A projectile reported on a melee/unknown hero or carrying an
+            -- ability must not be retired by a numerical coincidence alone.
+            p.opaque=not ok or a~=nil or (Entity.IsHero(source) and not profile)
+        elseif attack then
+            p.opaque=true
         end
         if attack and a then
             local attackName = Ability.GetName(a)
@@ -3419,6 +4104,70 @@ do
         p.expires = math.max(hit + settings.PROJ_GRACE, p.nextShot or p.born)
     end
 
+    -- After both predicted impact times, match one missing hurt callback
+    -- against the actual HP loss. This never adjusts the flight clock or
+    -- records a hit. Unpriced effects and overlapping packets remain live.
+    local function spentShot(ctx,p,spread)
+        local at=drive.missingAt
+        if not at or p.landed or p.attackName or p.kind=="removal"
+           or not drive.observedLoss or ctx.incomplete or ctx.contactUncertain or ctx.unpricedUntil
+           or ctx.now<at or ctx.now-at>settings.PROJ_GRACE or p.born>=at or spread>ctx.tick+.001
+           or drive.pending or not view.itemOn or not state.cycle or not controls.onhit:Get()
+           or ctx.dotDirty or #lines>0 or #casts>0 or #splashes>0
+           or (view.ctx and (view.ctx.dotActive or view.ctx.castRisk or view.ctx.castTail))
+           or state.cycle.ramp or state.cycle.profileUnknown or state.cycle.badFrame then return end
+        local auto=controls.limits:Get()==0
+        if p.attack then
+            if p.kind~="phys" or (auto and p.opaque) then return end
+            if p.bonus and (not auto or not bonus.plain(p.bonus,ctx.now)) then return end
+        elseif not auto or not p.aid or periodic.mixed(p.spell) or p.spell=="item_brick" then
+            return
+        end
+        local slack=auto and math.min(settings.PROJ_GRACE,3*ctx.tick) or ctx.tick*.5
+        if math.abs(at-p.hit)>slack+.001 then return end
+        local damage=p.raw*ctx:previewMult(p.kind,0,p.attack)
+        if damage<=0 then return end
+        local diff=drive.observedLoss-damage
+        if math.abs(diff)>1 then
+            local s=state.cycle
+            if s.overlapAt~=at or not finite(s.overlapDelta) or math.abs(diff+s.overlapDelta)>1 then return end
+        end
+        local overlap=auto and math.max(2*ctx.tick,slack)+.001 or settings.PROJ_GRACE+ctx.tick
+        for _,q in ipairs(shots) do
+            -- A second impact in the same window is ambiguous even if HP
+            -- happens to match one cost. Never let a delta pay two flights.
+            if q~=p and math.abs(q.hit-at)<=overlap then return end
+        end
+        if math.abs(diff)>1 then ctx.matchedNet=state.cycle.overlapDelta end
+        return true
+    end
+    -- Only a short grace period remains after both ETA bounds have
+    -- elapsed. A close HP delta or a hit larger than the HP in hand may
+    -- justify reconsidering that wait. This is not a paid hit: do not
+    -- erase a live flight, infer a source, or train either clock.
+    local function releaseGrace(ctx,p,spread)
+        local at,s=drive.missingAt,state.cycle
+        if not at or not p.attack or p.opaque or p.attackName or p.kind~="phys" or p.landed
+           or ctx.now-p.hit<ctx.tick*.5-.00001 or at<=p.born or at>ctx.now
+           or math.abs(at-p.hit)>settings.PROJ_GRACE+.001 or spread>ctx.tick+.001
+           or controls.limits:Get()~=0 or not controls.onhit:Get() or drive.pending
+           or not s or not s.on or not finite(s.hp) or s.hp<=0 or s.ramp or s.profileUnknown or s.badFrame
+           or ctx.contactUncertain or ctx.incomplete or ctx.unpricedUntil or ctx.dotDirty
+           or #lines>0 or #casts>0 or #splashes>0
+           or view.ctx and (view.ctx.dotActive or view.ctx.castRisk or view.ctx.castTail)
+           or p.bonus and not bonus.plain(p.bonus,ctx.now) then return end
+        local damage=p.raw*ctx:previewMult(p.kind,0,true)
+        local loss=drive.observedLoss or 0
+        -- A stricter bound than melee inference (half the relative band),
+        -- capped at one small net pulse. Use only after the predicted hit.
+        local nearAmount=damage>0 and math.abs(loss-damage)<=math.min(8,damage*.08)
+        local urgent=loss>=s.hp and damage>=s.hp+state.margin()*.5
+        if not (nearAmount or urgent) then return end
+        for _,q in ipairs(shots) do
+            if q~=p and not q.landed and math.abs(q.hit-p.hit)<=ctx.tick+.001 then return end
+        end
+        return true
+    end
     local function collectShots(ctx, pos)
         local me = index(ctx.hero)
         for i = #shots, 1, -1 do
@@ -3455,13 +4204,32 @@ do
                 local eta=raw-shift
                 -- An early prediction must not retire an unconfirmed missile.
                 if math.max(eta,raw)<-1e-6 then p.closed=true end
-                if p.closed then
-                    -- Keep a bounded, unresolved attack separate from health
+                if not p.closed and math.max(eta,raw)<=1e-6 and spentShot(ctx,p,spread) then
+                    ctx.recentImpact,ctx.spent=true,p.sid
+                    if not p.attack then ctx.payment=true end
+                elseif p.closed then
+                    -- Keep a bounded, unresolved impact separate from health
                     -- demand. An ETA expiring is not an impact notification.
                     local endAt=p.hit+settings.PROJ_GRACE
-                    if p.attack and not p.landed and ctx.now<endAt-.00001
+                    -- Without a hurt callback one isolated spell can be
+                    -- consistent with the observed HP delta. Do not learn a
+                    -- landing, damage amount or attacker from that inference.
+                    local likely=spentShot(ctx,p,spread)
+                    if likely then ctx.spent=p.sid end
+                    if not p.attack and not p.landed and #shots==1 and not p.bonus
+                       and not periodic.mixed(p.spell) and drive.lastHitAt and drive.observedLoss
+                       and math.abs(drive.lastHitAt-p.hit)<=ctx.tick+.001
+                       and ctx.now>=drive.lastHitAt and ctx.now-drive.lastHitAt<=settings.PROJ_GRACE
+                       and not ctx.contactUncertain and not ctx.incomplete then
+                        local damage=p.raw*ctx:previewMult(p.kind,0,false)
+                        likely=damage>0 and math.abs(drive.observedLoss-damage)<=1
+                    end
+                    if not p.landed and not likely and ctx.now<endAt-.00001
                        and (not ctx.lateUntil or endAt>ctx.lateUntil) then
-                        ctx.lateShot,ctx.lateUntil=p.sid,endAt
+                        -- Reopening the decision does not prove a landing or
+                        -- make the next attack from this same actor optional.
+                        if releaseGrace(ctx,p,spread) then ctx.graceReview,f.unresolved=true,true
+                        else ctx.lateShot,ctx.lateUntil=p.sid,endAt end
                     end
                     if ctx.debug and p.attack then
                         local tag=p.landed and "matched" or "elapsed"
@@ -3469,6 +4237,7 @@ do
                     end
                     if (p.landed or p.hit)+settings.PROJ_GRACE>=ctx.now then ctx.recentImpact = true end
                 elseif eta > ctx.horizon + 1e-6 then
+                    if p.attack then f.pending=true end
                     local due = ctx.now+eta-ctx.horizon
                     if ctx.future then
                         drive.outlook.shot(ctx,p,eta,spread)
@@ -3608,7 +4377,10 @@ do
         ctx.contactUncertain=contactUntil~=nil and ctx.now<=contactUntil
         ctx.brickDamage,ctx.barrierDamage,ctx.barrierNow,ctx.barrierUncertain=0,0,nil,false
         ctx.barrierPhysical,ctx.barrierAll,ctx.barrierMagic=nil,nil,nil
-        if blockedUntil and ctx.now <= blockedUntil then ctx.incomplete = true end
+        ctx.unpricedUntil=nil
+        if blockedUntil and ctx.now <= blockedUntil then
+            ctx.incomplete,ctx.unpricedUntil=true,blockedUntil
+        end
         local pos
         if #shots > 0 or #lines > 0 then pos = origin(ctx.hero) end
         if #shots > 0 then
@@ -3625,9 +4397,7 @@ do
             lastTime, vx, vy = nil, nil, nil
         end
         if #casts > 0 then
-            if ctx.debug or (controls.pill:Get() and controls.pill_cause:Get()) then
-                collectCasts(ctx, duration())
-            else casts = {} end
+            collectCasts(ctx, duration())
         end
         if ctx.debug then
             if #splashes > 0 then collectSplash(ctx) end
@@ -3698,8 +4468,11 @@ function Snapshot:add(name,kind,id,dmg,eta,source,class,flight,extra,method,fixe
     r.extra,r.method=extra or 0,method
     r.scale,r.initial=nil,dmg
     r.clock,r.period,r.samples,r.owner=nil,nil,nil,nil
-    r.phaseTrace=nil
+    r.phaseTrace,r.readyCast,r.primary,r.melee=nil,nil,nil,nil
+    r.windup,r.resetCast,r.lingering=nil,nil,nil
+    r.idleEnvelope,r.baseEta,r.baseHits,r.uncommitted=nil,nil,nil,nil
     r.edgeLo,r.edgeHi,r.canFollow=nil,nil,nil
+    r.targetRisk=nil
     if finite(fixed) and finite(eta) then
         local q=r.scaleSlot or {}
         q.fixed,q.lost,q.perMax,q.perHP=fixed,lost or 0,perMax or 0,perHP or 0
@@ -3771,10 +4544,15 @@ local function startSnapshot(hero,now,dt,quick,tick)
     c.etaSpread,c.clockSource=0,"base"
     c.poolP,c.poolM,c.poolA,c.barrierTotal=nil,nil,nil,nil
     c.bonusDamage,c.spearRaw,c.spearMods,c.nativeCalls=0,0,0,0
+    c.armedHit=false
     c.dotDirty=state.dotDirty
     state.dotDirty=nil
-    c.recentImpact=false
-    c.lateShot,c.lateUntil=nil,nil
+    c.recentImpact,c.spent,c.matchedNet,c.payment=false,nil,nil,nil
+    c.lateShot,c.lateUntil,c.readyCasts,c.graceReview=nil,nil,0,nil
+    c.openSwings,c.openHit,c.openSum,c.openEdge,c.openWatch=0,0,0,math.huge,0
+    c.bashCount,c.bashNeed=nil,nil
+    c.casting,c.globalCast,c.castTail,c.castRisk=nil,nil,nil,nil
+    c.cancelAt,c.canResetCast,c.hasIdleSpell=combat.cancelAt,nil,nil
     c.rate,c.drain,c.shield,c.smooth=0,0,0,nil
     c.invul=immunity(hero,"INVULNERABLE")
     c.banish=immunity(hero,"OUT_OF_GAME")
@@ -3833,7 +4611,7 @@ local function refreshSources(c)
         if valid(u) and Entity.IsNPC(u) and not Entity.IsDormant(u) and NPC.IsVisible(u)
             and NPC.GetUnitName(u)==r.name and Entity.IsAlive(u) then
             local hero=r.kind=="hero" or r.kind=="illusion"
-            local radius=hero and controls.radius:Get() or settings.UNIT_RADIUS
+            local radius=hero and state.radius() or settings.UNIT_RADIUS
             local d=distance(u,c.hero)
             if not finite(d) then c.incomplete=true
             elseif d<=radius then consider(c,u,r.kind) end
@@ -3914,6 +4692,48 @@ do
         c.planWindow=c.window+late
         c.jitter=max(c.tick,min(.25,jitter),max(0,(timing.inferred.p90 or 0)-late))
         c.calibrated,c.clockSource=source~="base",source
+        if controls.limits:Get()~=0 or s.badFrame or not s.profile then return end
+        -- A single bad frame does not permanently widen the scan or inflate
+        -- the HP reserve. Re-use the clocks of this hero and this item only.
+        local base,radius,hold=controls.margin:Get(),controls.radius:Get(),controls.hold:Get()
+        if c.incomplete or not finite(frame) or frame<0 or ping<0 or ping>1 then
+            -- Do not propagate a previous enemy's low-risk release timer.
+            state.autoHold=nil
+            return
+        end
+        if state.autoAt and c.now<state.autoAt then state.clearAuto() end
+        state.autoAt=c.now
+        local pulse=settings.ABUSE_RECOVER/6
+        local link=max(ping,timing.ping.p90 or 0)*.5
+        local frame90=timing.frames.p90 or frame
+        local extra=max(0,link+max(c.tick,frame90)+late-pulse*.75)
+        local bucket=min(3,math.floor(extra/(pulse*.25)+.5))
+        if bucket>=(state.autoLink or 0) then
+            state.autoLink,state.autoKeep=bucket,c.now+settings.ABUSE_RECOVER
+        elseif c.now>=(state.autoKeep or 0) then
+            state.autoLink,state.autoKeep=bucket,c.now+settings.ABUSE_RECOVER
+        end
+        local band=state.autoLink
+        local contact=c.impact or c.castRisk or c.castTail or c.dotActive or c.recentImpact
+            or c.openSwings>0 or c.syncedAttacks>0 or drive.recent and c.now<drive.recent
+        if contact then state.autoBusy=c.now end
+        local busy=state.autoBusy and c.now>=state.autoBusy and c.now-state.autoBusy<=settings.ABUSE_RECOVER
+        -- Damage is already priced by the forecast. Only pay for the extra
+        -- uncertainty, never add the full incoming hit a second time.
+        local pad=0
+        if base>0 and band>0 and contact and not c.uncertainTime and not s.profileUnknown then
+            local budget=min(s.profile[1]*.5,s.cap*.02)
+            pad=math.floor(budget*band/(3*settings.STEP)+.5)*settings.STEP
+        end
+        local reach=math.min(2000,radius+band*100)
+        if reach~=state.radius() then state.due=nil end
+        state.autoRadius=reach
+        state.autoMargin=math.min(300,base+pad)
+        local span=hold
+        if state.autoBusy and not busy and not c.castRisk and not c.dotActive and c.need<=0 then
+            span=min(hold,2*settings.ABUSE_RECOVER+band*.1)
+        end
+        state.autoHold=math.max(.5,span)
     end
 
 end
@@ -3977,8 +4797,30 @@ do
         end
         return true
     end
+    -- Track the sign and phase of clean net ticks separately from the HP
+    -- budget. A hit can mask one tick between two observations. This clock
+    -- never grants HP, seeds regeneration, or confirms a projectile.
+    local function trackOverlap(s,hp,cap,t,dt)
+        local d=hp-s.hp
+        local gap=s.cleanAt and t-s.cleanAt
+        local edge=min(dt*.5,.018)+.001
+        if not s.on or s.ramp or s.profileUnknown or cap~=s.cap or hp>=cap or hp<=0
+           or t<s.time or t-s.time>dt+.001 or (gap and gap>2*step+edge) then
+            s.cleanAt,s.cleanAmount,s.coherent=nil,nil,nil
+        elseif not s.hurt and d~=0 and abs(d)<=8 then
+            s.coherent=gap and (abs(gap-step)<=edge or abs(gap-2*step)<=edge)
+                and abs(d-s.cleanAmount)<=1 and d*s.cleanAmount>0
+            s.cleanAt,s.cleanAmount=t,d
+        end
+        if not s.hurt and d < -12 and s.coherent and gap and abs(gap-step)<=edge then
+            s.overlapAt,s.overlapDelta=t,s.cleanAmount
+        elseif s.overlapAt and (d < -12 or t<s.overlapAt or t-s.overlapAt>settings.PROJ_GRACE) then
+            s.overlapAt,s.overlapDelta=nil,nil
+        end
+    end
     local function observeNet(s,hp,cap,t,dt)
         if not s.time then return end
+        trackOverlap(s,hp,cap,t,dt)
         local age=s.pulse and t-s.pulse
         if s.hurt then
             -- Skip contaminated deltas, including overheal and absorbed damage.
@@ -4068,6 +4910,10 @@ do
             end
         end
         local changed=s.on~=on
+        if changed or cap~=s.cap or s.profileUnknown or s.ramp then
+            s.cleanAt,s.cleanAmount,s.coherent=nil,nil,nil
+            s.overlapAt,s.overlapDelta=nil,nil
+        end
         if changed then
             state.samples=nil
             s.pulse,s.regen=nil,nil
@@ -4236,7 +5082,7 @@ do
             or s.hp<=0 or s.cap<s.hp then return end
         local hp,cap=s.hp,s.cap
         local phys,magic,all=0,0,0
-        local reserve=controls.margin:Get()
+        local reserve=state.margin()
         local creditable=not c.risk and hp>c.need and reserve>0
         if creditable and NPC.GetBarriers then
             local ok,p,m,a=pcall(pools,c.hero)
@@ -4389,7 +5235,7 @@ do
         if c.byHit<=damage then
             c.risk="hit"
             c.legacyProtect=observed and first<=horizon
-        elseif c.resetHP and c.resetHP<=damage and s.hp<=settings.THR_MAX+controls.margin:Get() then
+        elseif c.resetHP and c.resetHP<=damage and s.hp<=settings.THR_MAX+state.margin() then
             c.risk="reset"
         end
         protect(c,s,last)
@@ -4492,7 +5338,7 @@ local function trend(c)
 end
 local function smoothLower(c,target)
     if c.quick or c.incomplete or c.emergency then return end
-    local window=controls.hold:Get()
+    local window=state.hold()
     if not state.bandEnd then
         state.bandEnd={}
         state.bandStart=c.now
@@ -4724,11 +5570,14 @@ do
             r.need,r.eta,r.partial,r.origin,r.count,r.loss,r.dot,r.bonus,r.net,r.stack=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil
             r.hold,r.now,r.best,r.action,r.reason,r.wait=nil,nil,nil,nil,nil,nil
             r.pulseAmount,r.pulseAt,r.firstGain,r.slowGain,r.clockN,r.adaptive=nil,nil,nil,nil,nil,nil
+            r.dispatch,r.cast,r.watch,r.sent=nil,nil,nil,nil
         end
         current,last=r,t
         r.t,r.seq,r.tick,r.hp,r.cap=t,state.seq,tick,hp,cap
         r.on,r.form,r.state,r.thr=view.itemOn,view.itemName,view.status,view.thr
         r.manual=controls.limits:Get()==1
+        r.pad,r.radius,r.lower=state.margin(),state.radius(),state.hold()
+        r.relaxed,r.elapsedHit,r.matchedNet,r.idleAttacks,r.exchange=nil,nil,nil,nil,nil
         r.pending=drive.pending and drive.pending.id
         r.phase=drive.pending and drive.pending.phase
         r.ping,r.frame=state.lastPing,number(GlobalVars.GetAbsFrameTime(),0)
@@ -4749,6 +5598,13 @@ do
         r.hpExtra=c.hpExtra
         local d=c.choice
         r.action,r.reason,r.wait=d and d.action,d and d.reason,d and d.delay
+        r.pad,r.radius,r.lower=state.margin(),state.radius(),state.hold()
+        r.relaxed,r.elapsedHit=d and d.idleReview or false,c.spent~=nil
+        r.matchedNet,r.idleAttacks,r.exchange=c.matchedNet,d and d.idleAttacks,d and d.exchange
+        r.dispatch,r.cast,r.watch,r.sent=d and d.dispatch,d and d.castSource,d and d.watch,d and d.order
+        if not r.cast and (c.castRisk or c.castTail) then
+            for _,e in ipairs(c.rows) do if e.windup or e.lingering then r.cast=e.src break end end
+        end
         r.hold,r.now,r.best=d and d.hold,d and d.now,d and d.floor
         r.pulseAmount,r.pulseAt=d and d.pulseAmount,d and d.pulseAt
         r.firstGain,r.slowGain,r.clockN,r.adaptive=d and d.first,d and d.slowFirst,d and d.clockN,d and d.calibrated
@@ -4778,7 +5634,7 @@ do
         r.damage,r.actor=h.damage,h.source and index(h.source)
         r.unit=state.debug and unitName(h.source) or nil
         r.spell=nil
-        if state.debug and h.ability and valid(h.ability) and Entity.IsAbility(h.ability) then
+        if h.ability and valid(h.ability) and Entity.IsAbility(h.ability) then
             local name=Ability.GetName(h.ability)
             if type(name)=="string" and name:match("^[%w_]+$") then r.spell=name:sub(1,44) end
         end
@@ -4821,7 +5677,7 @@ do
     function history.death(hero,t)
         if not controls.history:Get() or n==0 then return false end
         local frames,hits,damage,gap=0,0,0,0
-        local earliest,lastFrame,latest
+        local earliest,lastFrame,latest,latestHit,latestCast,latestCommand
         for j=1,n do
             local r=buffer[(head-n+j-1)%maxRows+1]
             if r.t>=t-2 and r.t<=t+.001 then
@@ -4832,9 +5688,12 @@ do
                     if r.epoch==state.epoch then
                         lastFrame=r
                         if r.action then latest=r end
+                        if r.cast then latestCast=r end
+                        if r.dispatch then latestCommand=r end
                     end
                 else
                     hits,damage=hits+1,damage+r.damage
+                    if r.epoch==state.epoch then latestHit=r end
                 end
             end
         end
@@ -4847,12 +5706,31 @@ do
         local ack=p and p.proof~="ramp" and (p.seenOn or p.seenOff)
         local stage=p and (p.proof=="ramp" and "growth" or p.seenOn and "on" or p.seenOff and "off" or "waiting") or "-"
         out("BA_DEATH",state.life,
-            "t=%.4f epoch=%d span_ms=%d frames=%d hits=%d damage_seen=%.1f gap_ms=%d last_age_ms=%d last_hp=%s last_phase=%s action=%s reason=%s plan_age_ms=%d id=%s verdict=%s truncated=%s cmd_age_ms=%d observed=%s ack_age_ms=%d last_full_id=%d last_full=%s full_age_ms=%d first_ms=%d full_ms=%d",
+            "t=%.4f epoch=%d span_ms=%d frames=%d hits=%d damage_seen=%.1f gap_ms=%d last_age_ms=%d last_hp=%s last_phase=%s action=%s reason=%s plan_age_ms=%d id=%s verdict=%s truncated=%s cmd_age_ms=%d observed=%s ack_age_ms=%d last_full_id=%d last_full=%s full_age_ms=%d first_ms=%d full_ms=%d item=%s panel=%s link=%s return_block=%s",
             t,state.epoch,ms(t-earliest),frames,hits,damage,ms(gap),ms(lastFrame and t-lastFrame.t),
             tostring(lastFrame and lastFrame.hp),p and p.phase or "-",latest and latest.action or "-",
             latest and latest.reason or "-",ms(latest and t-latest.t),tostring(p and p.id),p and "pending" or drive.verdict or "-",
             tostring(overwritten~=nil and overwritten>=t-2),ms(p and t-p.issued),stage,ms(ack and t-ack),
-            done and done.id or 0,done and done.action or "-",ms(done and t-done.t),ms(done and done.first),ms(done and done.span))
+            done and done.id or 0,done and done.action or "-",ms(done and t-done.t),ms(done and done.first),ms(done and done.span),
+            lastFrame and lastFrame.form or view.itemName or "-",lastFrame and lastFrame.state or "-",
+            view.block or "-",p and p.controlKind or "-")
+        -- Facts only. Neither a button request nor a missing callback proves
+        -- what happened on the server. Keep this line useful without debug.
+        out("BA_CHECK",state.life,
+            "rev=auto1 epoch=%d unit=%s item=%s on=%s hp=%s threshold=%s range=%s ping_ms=%d frame_ms=%d panel=%s link=%s decision=%s reason=%s watch=%s cast=%s cast_age_ms=%d request=%s order=%s request_age_ms=%d ack=%s hits_seen=%d last_spell=%s last_damage=%.1f estimate_age_ms=%d auto_rev=1 pad_hp=%d radius=%d lower_ms=%d idle_review=%s hp_match=%s net_tick=%.1f idle_swings=%d pool_guard=2 exchange_rev=3 exchange=%s mix_rev=2",
+            state.epoch,unitName(hero),lastFrame and lastFrame.form or view.itemName or "-",
+            tostring(lastFrame and lastFrame.on),tostring(lastFrame and lastFrame.hp),
+            tostring(lastFrame and lastFrame.thr),lastFrame and (lastFrame.manual and "custom" or "auto") or "-",
+            ms(lastFrame and lastFrame.ping),ms(lastFrame and lastFrame.frame),
+            lastFrame and lastFrame.state or "-",view.block or "-",
+            latest and latest.action or "-",latest and latest.reason or "-",latest and latest.watch or "-",
+            latestCast and latestCast.cast or "-",ms(latestCast and t-latestCast.t),
+            latestCommand and latestCommand.dispatch or "-",tostring(latestCommand and latestCommand.sent),
+            ms(latestCommand and t-latestCommand.t),stage,hits,latestHit and latestHit.spell or "-",
+            latestHit and latestHit.damage or 0,ms(cadence.inferredAt and t-cadence.inferredAt),
+            latest and latest.pad or -1,latest and latest.radius or -1,ms(latest and latest.lower),
+            tostring(latest and latest.relaxed==true),tostring(latest and latest.elapsedHit==true),
+            latest and latest.matchedNet or 0,latest and latest.idleAttacks or 0,latest and latest.exchange or "-")
         local saved,row=guard("death summary",persist,hero,t,lastFrame,latest,hits,damage,gap,p,done)
         if state.debug and db then
             local actual={}
@@ -5201,12 +6079,12 @@ local function installHud()
         teleport={"Телепортация","Teleporting"}, ice_blast={"Под Ice Blast","Ice Blast"},
         unavailable={"Нельзя использовать","Item unavailable"},
 		stale = {"Устарело", "Stale estimate"},
-        conflict = {"Выключи штатный Abuse","Turn off native Abuse"},
+        conflict = {"Выключи штатный Abuse в Umbrella","Turn off native Abuse in Umbrella"},
 		muted = {"Предметы недоступны", "Items muted"},
 		swap = {"Смена предмета", "Swapping items"},
 		ambiguous = {"Два предмета", "Two items"},
 
-        unknown = {"Проверь штатный Abuse","Check native Abuse"},
+        unknown = {"Проверь \"Абуз Армлета\" в Umbrella","Check Armlet Abuse in Umbrella"},
 		invalid = {"Проверь границы HP", "Check HP limits"},
 
 	}
@@ -5575,7 +6453,7 @@ local function installHud()
 		local text=d==0 and "0" or (d<0 and "-" or "+")..hp(math.abs(d))
 		segment(d<0 and (ru and "Не хватает" or "Shortfall") or translate("at_txt_chance"),col.dim,false,true)
 		if d<0 then text=hp(-d) end
-		local color=d<=0 and col.red or d<controls.margin:Get() and col.gold or col.green
+		local color=d<=0 and col.red or d<state.margin() and col.gold or col.green
 		segment(text..(short and "" or " HP"),color,true)
 	end
 
@@ -5763,7 +6641,19 @@ local function installHud()
                     addDetail(ru and "Ждём после удара" or "Wait until after hit",col.gold,limit)
                 elseif p.reason=="no_window" or p.reason=="wait_hit" then
                     addDetail(ru and "Опасно снимать силу" or "Unsafe to drop strength",col.gold,limit)
-                elseif p.reason=="await_contact" then
+                elseif p.reason=="past_peak" then
+                    addDetail(ru and "Порог после прошлого удара" or "Previous hit holds threshold",col.hint,limit)
+                elseif p.reason=="keep_pool" then
+                    addDetail(ru and "Сохраняем текущие HP" or "Keeping current HP",col.hint,limit)
+                elseif p.reason=="keep_reserve" then
+                    addDetail(ru and "Выгоднее сохранить HP" or "Safer to keep HP",col.hint,limit)
+                elseif p.reason=="contact_gap" then
+                    addDetail(ru and "Удары идут подряд" or "Hits in quick succession",col.hint,limit)
+                elseif p.reason=="uncommitted" then
+                    addDetail(ru and "Жду начала атаки" or "Waiting for attack",col.hint,limit)
+                elseif p.reason=="cast_cancelled" then
+                    addDetail(ru and "Враг отменил каст" or "Enemy cast cancelled",col.hint,limit)
+                elseif p.reason=="await_contact" or p.reason=="await_impact" then
                     addDetail(ru and "Проверяю второй удар" or "Checking next hit",col.hint,limit)
                 end
             end
@@ -5819,12 +6709,12 @@ local function installHud()
 		local n,w=count,width
 		local low,high=state.range()
 		local c=forecast(v)
-        if v.itemOn==false and controls.limits:Get()==0 and not (drive.pending and drive.pending.action=="reset") then
+        if v.itemOn==false and (controls.limits:Get()==0 or state.splitStart()) and not (drive.pending and drive.pending.action=="reset") then
             if expanded and finite(v.resetT) then
                 segment((ru and "Порог сброса " or "Reset threshold ")..hp(v.resetT).." HP",col.dim,false,true)
             end
 		elseif v.drive==true and high and v.thr==high and (v.why=="CLAMPED"
-            or (v.target==high and c and finite(c.need) and (c.pressure or c.need)+controls.margin:Get()>high)) then
+            or (v.target==high and c and finite(c.need) and (c.pressure or c.need)+state.margin()>high)) then
 			segment(ru and "Достигнут максимум" or "Maximum reached",col.gold,true,true)
 		elseif low and low==high then
             segment((ru and "Один порог " or "Fixed HP ")..hp(low),col.gold,true,true)
@@ -6299,7 +7189,7 @@ local function installHud()
 	function hud.drawPreview()
 		if not controls.example:Get() or not Engine or type(Engine.IsInGame)~="function" or Engine.IsInGame()
 			or not Menu.Opened() or not allowed(example)
-			or state.view.visible or state.drag or state.swallow then return end
+			or state.view.visible or state.drag or state.swallow or (state.upd and state.upd.card_open) then return end
 		local dt=clamp(number(GlobalVars.GetAbsFrameTime(),0),0,0.1)
 		hud.draw(dt,true)
 	end
@@ -6980,11 +7870,22 @@ local function run(m, rows, clock, onlyKnown, action, delay, heal, noShield)
     return min(low,hp),hp,infinity,spent
 end
 
-local function inspect(m, action, delay, heal, noShield)
+local function inspect(m, action, delay, heal, noShield, screen)
+    -- Only screen candidates for which offer() already has a strict veto.
+    -- If holding survives both confirmed paths, a reset dying on the
+    -- possible path cannot win. Return nil for a known zero floor only.
+    local c,finish,possible
+    if screen and screen.normal>0 and screen.wide>0 and m.possible then
+        c,finish,possible=run(m,m.early,m.wide,false,action,delay,heal,noShield)
+        if c<=0 then return end
+    end
     local a,final,dead=run(m,m.known,m.normal,false,action,delay,heal,noShield)
+    -- An earlier confirmed death is a veto even in a last-chance search.
+    if screen and dead<screen.death-eps then return end
     local b,last,late,spent=run(m,m.early,m.wide,true,action,delay,heal,noShield)
-    local c,finish,possible=b,last,late
-    if m.possible then c,finish,possible=run(m,m.early,m.wide,false,action,delay,heal,noShield) end
+    if screen and (late<screen.lateDeath-eps or a<=0 and b<=0) then return end
+    if not m.possible then c,finish,possible=b,last,late
+    elseif not c then c,finish,possible=run(m,m.early,m.wide,false,action,delay,heal,noShield) end
     -- Same events as the potential slow path at their nominal times. A
     -- pair may make it past hit one yet die before the next HP increment.
     local d,tail,follow=a,final,dead
@@ -7181,12 +8082,13 @@ local function choose(x)
     if canSwitch then
         for i=0,count do
             if i<=2 or not dominated or i*stride+first>=early[1].at-eps then
-                local p=inspect(m,action,i*stride,false)
-                if i==0 then out.now=p.floor end
+                local screen=x.active and (not x.audit or i>1) and hold
+                local p=inspect(m,action,i*stride,false,false,screen)
+                if i==0 then out.now=p and p.floor or 0 end
                 if x.audit then
                     if i==0 then out.instant=p elseif i==1 then out.nextTick=p end
                 end
-                offer(p)
+                if p then offer(p) end
             end
         end
     end
@@ -7484,10 +8386,11 @@ do
         cadence.clearIntent()
         clearBurst()
         D.close(reason or "changed")
-        D.lastOrder,D.lastDecision,D.result,D.lastCap=nil,nil,nil,nil
+        D.lastOrder,D.lastDecision,D.result,D.lastCap,D.revisitFull=nil,nil,nil,nil,nil
         D.lastHP,D.lastAt,D.pauseUntil,D.lock=nil,nil,nil,nil
         D.holdOff,D.lastTrace,D.block,D.blockAt,D.skipUntil=nil,nil,nil,nil,nil
         D.recent,D.wasActive,D.prevHitAt,D.lastHitAt,D.hitAt=nil,nil,nil,nil,nil
+        D.observedLoss,D.missingAt=nil,nil
         D.ref,D.hero,D.epoch,D.life=nil,nil,nil,nil
         D.manual=nil
         D.pendingHeal=nil
@@ -7531,12 +8434,32 @@ do
         local owner=Ability.GetOwner and Ability.GetOwner(p.item)
         return (not owner or owner==p.actor) and D.pending==p and D.sending==p.item
     end
+    local controlBlocks={stunned=true,hexed=true,muted=true,taunted=true,feared=true,
+        command_restricted=true,frozen=true,nightmared=true}
+    -- Only a blocked, unissued ON may borrow time after its normal deadline.
+    -- Renew on each actual denial. Losing proof, a frame gap or an external
+    -- order must not leave a delayed toggle behind when control returns.
+    local function heldOffByControl(p,now,cap,dt)
+        if not p.controlAt or not p.seenOff or p.uncertain or not p.seenDrop
+           or now<p.controlAt or now-p.controlAt>max(.055,1.55*dt)
+           or now-p.seenOff>settings.CONTROL_RETURN_MAX
+           or abs(dt-p.tick)>.00001 or not state.freshLock or state.invalidWindow
+           or abs(state.toggle-p.cd)>.00001 or abs(cap-p.base)>1
+           or p.level and NPC.GetCurrentLevel and p.level~=NPC.GetCurrentLevel(p.actor) then return false end
+        return Ability.GetToggleState(p.item)==false and D.guard.effect(p.actor,p.item)==false
+    end
     local function send(p,kind,early)
         local hero=p.actor
         if D.sending or not same(p,hero) or (p.phase=="prepare" and D.pending~=nil)
             or (p.phase~="prepare" and p~=D.pending) then return false,"changed" end
         local validNow,why=verify(hero,kind,early)
-        if not validNow then return false,why end
+        if not validNow then
+            if kind=="on" and p.seenOff and p.seenDrop and not p.uncertain
+               and controlBlocks[why] and D.pending==p then
+                p.controlAt,p.controlKind,p.unfit=view.now,why,true
+            end
+            return false,why
+        end
         local tick=tickAt(view.now,tickInterval())
         if D.lastOrder==tick then return false,"same_tick" end
         if type(Ability.Toggle)~="function" then return false,"no_toggle" end
@@ -7556,6 +8479,10 @@ do
         end
         -- The API toggles, it does not set an absolute state.
         if Ability.GetToggleState(p.item)~=(kind=="off") then return false,"state_changed" end
+        if p.controlAt then
+            p.releasedFrom=p.controlKind
+            p.controlAt,p.controlKind=nil,nil
+        end
         p.issued=view.now
         p.deadline=view.now+max(.24,(state.lastPing or 0)+4*tickInterval()+.10)
         if kind=="off" then
@@ -7595,6 +8522,10 @@ do
         end
         D.sending=nil
         if D.pending~=p then return true,"cancelled" end
+        if p.releasedFrom and kind=="on" then
+            event(firstOK and "CONTROL_RETURN" or "CONTROL_UNCERTAIN",p.releasedFrom,p)
+            p.releasedFrom=nil
+        end
         -- A throwing wrapper can already have forwarded the command.
         -- Never toggle a third time on a return value or an unchanged ON.
         p.uncertain=not firstOK or secondOK==false
@@ -7651,6 +8582,8 @@ do
     end
     function D.external(data)
         if not data or not data.ability or D.sending or not controls.enable:Get() or not D.owner() then return end
+        local ping=Enum.UnitOrder and Enum.UnitOrder.DOTA_UNIT_ORDER_PING_ABILITY
+        if ping~=nil and data.order==ping then return end
         local hero=Heroes.GetLocal()
         if not readyHero(hero) or (data.npc and data.npc~=hero) then return end
         local a=readForm(hero)
@@ -7737,7 +8670,7 @@ do
             else p.stillOff=nil end
             if now<p.deadline then return end
             D.noPair=true
-            if now>p.deadline+max(.55,p.ping+5*dt) then
+            if now>p.deadline+max(.55,p.ping+5*dt) and not heldOffByControl(p,now,cap,dt) then
                 D.holdOff=true
                 D.close("pair_stuck_off",.5)
                 return
@@ -7793,6 +8726,7 @@ do
             return D.close("clock_gap",dt*2)
         end
         if now-p.last>max(.055,1.55*dt) or abs(dt-p.tick)>.00001 then
+            p.controlAt,p.controlKind=nil,nil
             p.unfit,p.stillOff,p.reject=true,nil,"frame_gap"
         end
         p.last=now
@@ -7812,7 +8746,10 @@ do
         end
         if p.phase=="restore" then
             if active then return D.close("on_elsewhere",.7) end
-            if now>p.restoreBy then return D.close("restore_blocked",dt) end
+            if now>p.restoreBy and not heldOffByControl(p,now,cap,dt) then
+                if p.controlAt then D.holdOff=true end
+                return D.close("restore_blocked",dt)
+            end
             local fell=abs(cap-p.base)<=1
             if fell then p.seenDrop=true end
             if now+1e-5<p.offOrder+p.cd then
@@ -7831,10 +8768,10 @@ do
                 if now>=p.deadline then
                     if p.early then D.noFast=true end
                     if p.tries<2 and p.seenOff and p.seenDrop and not p.uncertain
-                       and now-p.deadline<max(.15,dt*3) and cap<=p.base+1
+                        and (now-p.deadline<max(.15,dt*3) or heldOffByControl(p,now,cap,dt)) and cap<=p.base+1
                        and Ability.GetToggleState(p.item)==false and D.guard.effect(hero,p.item)==false then
                         local ok=send(p,"on")
-                        if ok then return end
+                        if ok or heldOffByControl(p,now,cap,dt) then return end
                     end
                     D.holdOff=true
                     D.close("on_unconfirmed",.5)
@@ -7867,6 +8804,10 @@ do
                     p.unfit,p.reject=true,"effect_changed"
                 end
                 D.sample(p,s,now)
+                -- The completion callback still owns a short order lock.
+                -- Rescan on the next server tick even if a radius update or
+                -- another full scan has just moved the periodic deadline.
+                D.revisitFull=tickAt(now,dt)
                 event("FULL",p.action=="start" and "activation" or "reset",p)
                 return D.close("complete",dt*.25)
             end
@@ -7877,6 +8818,7 @@ do
         cadence.clearIntent()
         local p=D.pending
         if not p then return end
+        p.controlAt,p.controlKind=nil,nil
         if p.paired then p.stillOff,p.unfit=nil,true end
         if (reason=="waiting" or reason=="unknown" or reason=="bad_health" or reason=="swap")
            and (p.phase=="wait_off" or p.phase=="restore" or p.phase=="pair")
@@ -7890,7 +8832,7 @@ do
     -- A quiet drain pulse, friendly health cost or shield-only hit is insufficient.
     function D.contact(h)
         if not h or not finite(h.damage) or h.damage<=0 or not D.owner() or not view.drive
-            or D.pending or h.target~=D.hero or D.hero~=Heroes.GetLocal() or not valid(h.source)
+            or (D.pending and D.pending.phase~="gain") or h.target~=D.hero or D.hero~=Heroes.GetLocal() or not valid(h.source)
             or h.source==D.hero or not Entity.IsNPC(h.source) or Entity.IsSameTeam(h.source,D.hero)
             or GameRules.IsPaused() or D.ref~=state.itemRef then return end
         local now=GameRules.GetGameTime()
@@ -7963,10 +8905,32 @@ do
         end
         D.wasActive=view.itemOn
         local matched=D.hitAt and now>=D.hitAt-.001 and now-D.hitAt<=min(.10,dt*2+.001)
+        -- Burst history resets during a ramp. Save this callback's amount
+        -- before clearing that independent history.
+        local matchedAmount=matched and D.hitAmount
         confirmBurst(now,hp,cap,dt,matched)
         if not matched or cap~=D.lastCap or D.pending or (D.lastHP and hp~=D.lastHP) then D.hitAt=nil end
-        if D.lastHP and now>=D.lastAt and now-D.lastAt<=max(.19,dt*3) and cap==D.lastCap
-           and (D.lastHP-hp>max(12,(now-D.lastAt)*65) or (matched and hp<D.lastHP)) then
+        -- A hit can arrive on the very tick a confirmed HP step lands.
+        -- Credit only the measured rise of the same item, never a purchase,
+        -- an unrelated max-HP change or a projected future step.
+        local cycle,p=state.cycle,D.pending
+        local growth=D.lastCap and cap-D.lastCap or 0
+        local paid=matched and growth>0 and same(p,hero) and p.phase=="gain" and not p.unfit
+            and cycle and not cycle.profileUnknown and not cycle.badFrame and cycle.level==p.level
+            and cycle.item==p.item and D.lastAt and now>=D.lastAt and now-D.lastAt<=2*dt+.001
+            and (cycle.ramp and cycle.ramp.base==p.base and cycle.ramp.stage>0
+                or cycle.provedAt==now and cycle.provedBase==p.base)
+            and growth>=cycle.profile[1]-1 and growth<=cycle.profile[1]+cycle.profile.extra+1
+        local delta=D.lastHP and D.lastHP-hp+(paid and growth or 0)
+        if paid and delta then delta=min(delta,matchedAmount or 0) end
+        if delta and now>=D.lastAt and now-D.lastAt<=max(.19,dt*3) and (growth==0 or paid)
+           and (delta>max(12,(now-D.lastAt)*65) or (matched and not paid and delta>0)) then
+            if not paid and not matched and view.itemOn and D.wasActive and now-D.lastAt<=2*dt+.001 then
+                guard("swing estimate",cadence.estimate,hero,now,dt,D.lastHP-hp)
+            end
+            D.observedLoss=delta
+            D.missingAt=not matched and not paid and not D.pending and now or nil
+            if paid then trace("event=GAIN_CONTACT step=%d loss=%.1f callback=%s",growth,delta,tostring(not not matched)) end
             D.recent=now+.34
             D.prevHitAt,D.lastHitAt=D.lastHitAt,now
             state.dirty=true
@@ -8029,6 +8993,7 @@ do
         x.size=s.profile[6]
         x.bonus=s.on and (not s.ramp and not s.profileUnknown and x.size or 0) or 0
         x.threshold,x.tick=view.resetT,c.tick
+        if not s.on and state.splitStart() then x.threshold=state.firstThreshold(c) end
         x.audit=state.debug and controls.history:Get()
         if x.audit then c.planRows=rows end
         -- This table is reused. Clear the override even after a manual edit
@@ -8043,7 +9008,7 @@ do
         x.waitForPhase=phaseOnly and not c.dotUnknown
         if not s.on and controls.limits:Get()==0 and not s.profileUnknown
            and not c.dotUnknown and (not c.uncertainTime or x.startWithPhases) then
-            x.startReserve=controls.margin:Get()
+            x.startReserve=state.margin()
         end
         x.frame=clamp(number(GlobalVars.GetAbsFrameTime(),c.tick),.001,.20)
         x.ping,x.cd=state.lastPing or 0,state.toggle or .036
@@ -8093,6 +9058,547 @@ do
         local limit=min(safe,threshold(D.burstLoss,true))
         if s.hp<=limit then x.burst,x.threshold=D.burstLoss,limit end
     end
+    -- A hypothetical nuke may be lethal at exactly the same instant even
+    -- if we never drop strength. In that case also solve the path where it
+    -- stays unused. Preserve the full threat on the HUD and for the threshold.
+    -- Each excluded spell must independently kill the untouched HP pool.
+    -- If the real path survives, any subset of these spells cannot bring
+    -- death forward: the first cast in it was already lethal when holding.
+    local function meleeAlternative(c,x,plan)
+        if (c.readyCasts or 0)==0 or plan.reason~="wait_hit" or not x.active or x.bonus<=0
+           or not x.pressured or x.hp>x.threshold or x.hp>x.bonus or x.partial or x.burst
+           or c.lateShot or c.uncertainTime or c.scaled or c.dotUnknown or c.barrierUncertain
+           or x.shieldP+x.shieldM+x.shieldA>0 or (c.brickDamage or 0)>0 then return end
+        local bestHold=x.hp+x.regen*x.horizon+3*(x.pulseAmount or 0)
+        if x.frame>2*x.tick or x.jitter>max(x.tick*2,.075) then return end
+        local keep,n={},0
+        for i=1,#x.events do
+            local e=x.events[i]
+            local o=e.origin
+            if o and o.readyCast and not e.confirmed and not e.scale and e.damage>=bestHold then
+                n=n+1
+            else
+                -- A different speculative cast might have replaced a swing
+                -- in schedule(). Refuse to infer a gap in that case.
+                if not o or (not e.confirmed and o.src~="attack" and o.kind~="dot") then return end
+                keep[#keep+1]=e
+            end
+        end
+        if n==0 then return end
+        local a={}
+        for k,v in pairs(x) do a[k]=v end
+        a.events,a.heal=keep,0
+        local tail=c.future
+        -- An unpriced projectile, changing barrier, or incomplete periodic
+        -- series must not turn a speculative alternative into an order.
+        if tail and tail.cut and tail.cut<=tail.span then return end
+        if tail and tail.n>0 then
+            if #keep+tail.n>64 then return end
+            a.horizon,a.outlook=tail.span,true
+            for i=1,tail.n do
+                local e=tail[i]
+                if e.scale then return end
+                keep[#keep+1]=e
+            end
+        end
+        local alt=D.solver.choose(a)
+        if alt.action~="reset" or alt.delay~=0 or alt.useHeal or alt.floor<=0
+           or alt.reason~="pressure" or alt.partial then return end
+        alt.readyOnly=n
+        return alt
+    end
+    -- On an untrained pair of melee sources a follow-up may arrive before
+    -- either normal attack clock. Spend only slack that remains after the
+    -- conservative return and the HP stages needed for the next burst.
+    -- This is a one-tick recheck, never a queued or forced item order.
+    local function settleMelee(c,s,x,plan)
+        if (c.openSwings or 0)<2 or not finite(c.openHit) or not finite(c.openEdge)
+           or not finite(c.openSum) or not finite(c.openWatch) or x.hp<=c.openHit or c.openWatch<=c.now
+           or x.partial or x.burst or plan.useHeal or c.impact or c.lateShot
+           or c.uncertainTime or ((c.readyCasts or 0)>0 and not plan.readyOnly)
+           or plan.reason~="pressure" or plan.action~="reset" then return end
+        local stride=max(x.frame,x.tick)
+        local first=plan.slowFirst
+        if not finite(first) or first<=0 or stride>2*x.tick then return end
+        local slack=c.openWatch-c.now
+        local need=c.openSum
+        for i=1,#x.events do
+            local e=x.events[i]
+            local r=e.origin
+            if not r or not finite(e.eta) or not finite(e.spread) then return end
+            if r.kind=="dot" and e.confirmed and e.damage<s.profile[1] then
+                slack=min(slack,e.eta-e.spread-first-stride)
+                need=need+e.damage
+            elseif r.src=="attack" and r.clock=="contact" then
+                need=need+(r.extra or 0)
+            elseif not (r.readyCast and plan.readyOnly) then return end
+        end
+        local bound=max(x.hp,need)
+        local stage=1
+        while stage<=6 and s.profile[stage]<=bound do stage=stage+1 end
+        if stage>6 then return end
+        slack=min(slack,c.openEdge-first-(stage-1)*settings.ABUSE_RECOVER/6-stride)
+        if slack+1e-5<stride then return end
+        state.due=nil
+        plan.action,plan.reason,plan.delay="hold","await_contact",stride
+        plan.floor,plan.ending,plan.selected,plan.planned=plan.hold,plan.holdFinal,nil,nil
+    end
+    -- Test the consequence of a real wind-up hitting us. This never
+    -- reclassifies a ready ability as a launch or changes the displayed HP.
+    -- A potential victim may change before impact. For an elective reset
+    -- retain all actual damage and also check the path without this cast.
+    local function windupDecision(c,s,x,base)
+        if not c.castRisk or base.action~="hold" or base.useHeal or x.burst or x.partial
+           or c.dotUnknown or c.uncertainTime or c.lateShot or c.castTail
+           or x.frame>x.tick*2 or x.jitter>max(.075,x.tick*2)
+           or (controls.limits:Get()~=0 and x.hp>x.threshold) then return end
+        if x.active and (not c.canResetCast or x.bonus~=x.size or x.hp>x.bonus or c.scaled or c.dotActive
+           or c.contactUncertain or c.barrierUncertain or not state.freshLock or state.invalidWindow
+           or (c.future and (c.future.n>0 or c.future.cut)) or base.delay>0) then return end
+        local y={events={}}
+        for k,v in pairs(x) do if k~="events" then y[k]=v end end
+        local named,casts=nil,0
+        local cover=0
+        for _,e in ipairs(x.events) do
+            local r=e.origin
+            if r and r.windup and not e.confirmed and (not x.active or r.resetCast) then
+                local test={}
+                for k,v in pairs(e) do test[k]=v end
+                test.confirmed=true
+                y.events[#y.events+1]=test
+                named,casts=r.src,casts+1
+                cover=cover+e.damage
+            elseif e.confirmed or x.active then
+                y.events[#y.events+1]=e
+                if e.confirmed then cover=cover+e.damage end
+            end
+        end
+        if casts==0 or cover<x.hp or (x.active and casts>1) then return end
+        y.heal,y.audit,y.pressured=0,true,true
+        local alt=D.solver.choose(y)
+        local best,hold=alt.selected,alt.waitPath
+        if not best or not hold or alt.useHeal or alt.delay>0 or not best.normal
+           or hold.normal>0 or best.normal<=0 then return end
+        if x.active then
+            if alt.action~="reset" or best.likely<=0 then return end
+            -- A physical threat may survive cancellation of this cast.
+            -- Require a positive minimum and test the cancellation too.
+            if best.floor<=0 then return end
+            if #x.events>1 then
+                local residual={}
+                for _,e in ipairs(x.events) do
+                    if not (e.origin and e.origin.resetCast) then residual[#residual+1]=e end
+                end
+                y.events,y.threshold=residual,x.hp
+                local cancel=D.solver.choose(y)
+                if not cancel.instant or cancel.instant.floor<=0 then return end
+            end
+        elseif alt.action~="start" then return end
+        alt.castSource,alt.baseReason=named,base.reason
+        alt.reason=x.active and "cast_reset" or "cast_start"
+        alt.trigger=x.threshold
+        return alt
+    end
+    -- The reserve and the cost of waiting must use the same snapshot.
+    -- Count at most two separate ordinary attackers. Spell alternatives,
+    -- repeated attacks by one actor and missing activity flags do not
+    -- establish a pair. This never inserts damage into the solver.
+    local function attackReserve(c,s,x)
+        x.pairCost,x.idleField,x.meleeOnly=nil,nil,nil
+        if not x.active or not x.pressured or controls.limits:Get()~=0 or not NPC.IsAttacking
+           or x.partial or x.burst or not state.freshLock or state.invalidWindow
+           or c.impact or c.lateShot or c.dotActive or c.dotUnknown or c.armedHit or c.scaled
+           or c.castRisk or c.castTail or c.uncertainTime or c.unpricedUntil
+           or x.shieldP+x.shieldM+x.shieldA>0 or not D.lastHitAt or c.now<D.lastHitAt then return end
+        local first,second,high,low=nil,nil,0,0
+        local timelySource,timelyPair=nil,false
+        local idle,busy,far,marked=false,false,false,false
+        for _,e in ipairs(x.events) do
+            local r=e.origin
+            if r and r.sourceID and r.kind=="hero" and r.src=="attack" and not e.confirmed and not r.windup
+               and not r.lingering and not e.scale and (r.extra or 0)==0 and finite(e.eta) then
+                if r.clock or not r.uncommitted then busy=true else idle=true end
+                if r.primary then
+                    if r.clock or not r.uncommitted then marked=true end
+                    if not r.melee then far=true end
+                    local id=r.sourceID
+                    if e.eta<=settings.ABUSE_RECOVER then
+                        if timelySource and timelySource~=id then timelyPair=true end
+                        timelySource=timelySource or id
+                    end
+                    if id==first then
+                        high=max(high,e.damage)
+                    elseif e.damage>high then
+                        first,second,high,low=id,first,e.damage,high
+                    elseif e.damage>low then
+                        second,low=id,e.damage
+                    end
+                end
+            end
+        end
+        x.idleField=idle and not busy
+        x.meleeOnly=x.idleField and first~=nil and not far
+        if not second or not (marked or c.recentImpact) or not D.recent or c.now>=D.recent then return end
+        local cap=s.profile[3]
+        if c.now-D.lastHitAt<c.tick*.5 and x.hp<=(D.observedLoss or 0)+s.profile[2] then
+            cap=max(cap,settings.THR_MIN+state.margin())
+        end
+        -- A missing callback and two idle rows cannot justify the full
+        -- extra reserve of a measured burst. Only change the review limit,
+        -- never the actual attack values, the HUD or a saved setting.
+        local uncertain=not marked and D.missingAt and (not timelyPair or x.meleeOnly)
+        local padding=uncertain and 0 or state.margin()
+        local allowance=min(cap,high+low+padding)
+        if x.hp<=allowance then x.pairCost=allowance end
+    end
+
+    -- Size the optional reset from evidence which can spend HP before a
+    -- full cycle. Use the sum of incoming projectiles, not whichever
+    -- notification arrived first. A possible follow-up swing also needs
+    -- an observed loss. This cap never vetoes the solver's lethal case.
+    local function poolBudget(c,s,x)
+        if not x.active or controls.limits:Get()~=0 or x.partial or x.burst or not x.pressured
+           or x.hp<=settings.THR_MIN or x.hp>s.profile[3] or not state.freshLock
+           or c.armedHit or c.dotActive or c.dotUnknown or c.scaled or c.lateShot then return settings.THR_MIN end
+        local value=settings.THR_MIN
+        if c.impact then
+            -- Count each future flight once. Swapping the order of two
+            -- simultaneous callbacks must not change the reserve.
+            local flight,count=0,0
+            for _,e in ipairs(x.events) do
+                if e.confirmed and e.origin and e.origin.flight and finite(e.eta) and e.eta>.001 then
+                    flight,count=flight+e.damage,count+1
+                end
+            end
+            -- Compare the projected remainder with two item steps.
+            -- One flight alone needs the usual margin check as well.
+            -- The full solver applies all impacts in order, exactly once.
+            if flight>0 then
+                local limit=flight+s.profile[2]
+                if count==1 then limit=min(limit,max(flight,settings.THR_MIN)+state.margin()) end
+                -- A paid contact can coincide with a different projectile
+                -- entering the horizon. Price it here only on this sample,
+                -- only with lead time. The solver still sees one live flight.
+                if count==1 and D.lastHitAt and c.now>=D.lastHitAt and c.now-D.lastHitAt<c.tick*.5
+                   and not c.uncertainTime and not c.barrierUncertain and c.impact>c.window
+                   and c.impact>=settings.ABUSE_RECOVER/2 then
+                    local demand=flight+(D.observedLoss or 0)+state.margin()
+                    if limit<x.hp and x.hp<=demand then x.reviewCause="paid_flight" end
+                    limit=max(limit,demand)
+                end
+                value=max(value,limit)
+            end
+        end
+        local age=D.lastHitAt and c.now-D.lastHitAt
+        if age and age>=0 and age<=c.window+c.tick then
+            -- Only a fresh health change and an explicit idle reading may
+            -- raise the review limit for a nearby, unstarted basic attack.
+            -- One strongest alternative, never a sum of hypothetical swings.
+            local idle=NPC.IsAttacking and age<c.tick*.5 and not c.impact
+            local peak=0
+            for _,e in ipairs(x.events) do
+                local r=e.origin
+                if r and not e.confirmed and r.kind=="hero" and r.src=="attack" and finite(e.eta)
+                   and not r.clock and not r.windup and (r.extra or 0)==0 and e.eta<=settings.ABUSE_RECOVER then
+                    if not r.uncommitted then
+                        value=max(value,(D.observedLoss or 0)+e.damage+state.margin())
+                    elseif idle and e.eta<=settings.ABUSE_RECOVER/2 then
+                        peak=max(peak,e.damage)
+                    end
+                end
+            end
+            if peak>0 then
+                local pad=state.margin()
+                local demand=min(settings.THR_MIN+pad,(D.observedLoss or 0)+peak+pad)
+                if value<x.hp and x.hp<=demand then x.reviewCause="idle_close" end
+                value=max(value,demand)
+            end
+        end
+        -- A projectile may just have left the forecast. Recheck the HP
+        -- actually lost, without billing its damage a second time.
+        if age and age>=0 and D.recent and c.now<D.recent and not c.impact
+           and c.recentImpact and D.prevHitAt and (not D.completed or
+               (c.now>=D.completed.t and c.now-D.completed.t<=settings.ABUSE_RECOVER)) then
+            local gap=D.lastHitAt-D.prevHitAt
+            if gap>c.window and gap<=c.horizon then
+                local loss=D.observedLoss or 0
+                local demand=min(settings.THR_MIN,loss)+state.margin()
+                -- Permit the full measured loss only when the observed spacing
+                -- could fit the reaction window and half the HP ramp. It is
+                -- never inserted in the timeline as an incoming hit.
+                if gap<=settings.ABUSE_RECOVER+.001 and gap-age>=c.window+settings.ABUSE_RECOVER/2 then
+                    demand=loss+state.margin()
+                end
+                if value<x.hp and x.hp<=demand then x.reviewCause="paid_gap" end
+                value=max(value,demand)
+            end
+        end
+        return min(s.profile[3],value)
+    end
+    -- Available spells influence the warning threshold, but their cooldown
+    -- icons alone are not a reason to discard a healthy active HP pool.
+    -- Recheck an idle spell envelope only under actual pressure. Leave the
+    -- ordinary HUD forecast intact, retain committed damage, and do not infer
+    -- a gap through DoT, on-hit damage or uncertain timing. Only an immediate
+    -- surviving alternative may replace a wait.
+    local function idleReview(c,x,plan)
+        -- An ETA based only on "could start now" can move forward forever.
+        -- Defer may be revisited only on explicit idle rows, never for a
+        -- launched missile, real swing, manual range or unknown attack state.
+        local rolling=plan.reason=="defer" and x.active and controls.limits:Get()==0
+            and NPC.IsAttacking and not c.impact and not c.castRisk and not c.castTail
+            and x.hp<=x.poolBudget and c.openSwings==0 and c.syncedAttacks==0
+            and D.lastHitAt and c.now>=D.lastHitAt and c.now-D.lastHitAt<=c.window
+        if (plan.reason~="wait_hit" and not rolling) or not x.active or x.bonus~=x.size or not state.freshLock
+           or x.hp>x.threshold or x.hp>=x.bonus or not x.pressured or x.partial or x.burst or state.invalidWindow then return end
+        local done=D.completed
+        local fresh=done and c.now>=done.t and c.now-done.t<=max(2*c.tick,x.frame)+.001
+            and D.lastHitAt and D.lastHitAt<=done.t+.001
+        local recent=D.lastHitAt and c.now>=D.lastHitAt and c.now-D.lastHitAt<=c.horizon
+        local auto=controls.limits:Get()==0
+        local critical=x.hp<=max(settings.THR_MIN,recent and D.observedLoss or 0)
+        if auto and x.hp<=x.poolBudget then critical=true end
+        local pressuredCast=c.castRisk and not c.canResetCast and recent and D.recent and c.now<D.recent
+            and x.hp<=state.cycle.profile[3]+(auto and state.margin() or 0)
+            and x.frame<=2*x.tick and x.jitter<=max(.075,x.tick*2)
+        if c.cancelAt and c.now>=c.cancelAt and c.now-c.cancelAt<=settings.ABUSE_RECOVER
+           and not c.impact and (not recent or D.lastHitAt<=c.cancelAt) then return end
+        if not (fresh or critical or pressuredCast)
+           or (c.castRisk and not pressuredCast) or c.castTail or c.dotActive
+           or c.lateShot or c.unpricedUntil or c.scaled or c.contactUncertain or c.barrierUncertain
+           or x.shieldP+x.shieldM+x.shieldA>0 or c.uncertainTime
+           or not c.impact and not recent
+           or c.armedHit or (c.brickDamage or 0)>0
+           or ((c.openSwings>0 or c.syncedAttacks>0) and (not auto or not critical or pressuredCast))
+           or c.future and (c.future.count>0 or c.future.block=="projectile") then return end
+        local excluded,other={},{}
+        -- Outside a critical exchange, also price the ordinary physical
+        -- attacks that an unstarted spell displaced. At critical HP only
+        -- remove hypothetical swings with no launch, clock or wind-up.
+        local skipped,target,passive=0,nil,0
+        for _,e in ipairs(x.events) do
+            local r=e.origin
+            if not r or r.lingering or e.scale or not finite(e.eta) or (r.extra or 0)>0 then return end
+            -- A clocked attack is never an idle option. Keep the row and
+            -- its spread, even when a spell from this source is removed.
+            if r.clock and (not auto or not critical or pressuredCast or r.src~="attack"
+               or not finite(e.spread) or e.eta-e.spread<=plan.slowFirst) then return end
+            if rolling and (e.confirmed or r.clock or not (r.uncommitted or r.idleEnvelope)) then return end
+            if not e.confirmed and r.uncommitted and r.src=="attack" and not r.clock then passive=passive+1 end
+            if r.windup then
+                -- Only after an independently observed loss. The target is
+                -- unknown, so the timeline must survive BOTH cast and cancel.
+                if not pressuredCast or not r.targetRisk or target then return end
+                target=e
+            elseif r.idleEnvelope then
+                local id=r.sourceID
+                if not id or excluded[id] then return end
+                excluded[id]=true
+                skipped=skipped+1
+                if r.baseHits>0 and not (critical or pressuredCast) then
+                    if not finite(r.baseEta) or r.baseEta<=plan.slowFirst+c.tick then return end
+                    other[#other+1]={damage=r.baseHits,eta=r.baseEta,spread=c.tick,confirmed=false,kind="phys"}
+                end
+            elseif not e.confirmed and r.src~="attack" then return end
+        end
+        if c.castRisk and not target then return end
+        if skipped==0 then
+            local idle=auto and critical and recent and passive>0 and NPC.IsAttacking and not c.castRisk
+            local cast=auto and target and x.hp<=target.damage and c.impact
+            if not idle and not cast then return end
+        end
+        local omitted=0
+        for _,e in ipairs(x.events) do
+            local r=e.origin
+            if critical and not c.impact and not target and recent and r.uncommitted and r.src=="attack"
+               and e.eta<=plan.slowFirst and x.hp>e.damage and x.hp<=e.damage+state.margin()
+               and x.regen>0 and x.hp>(D.observedLoss or 0)
+               and c.now-D.lastHitAt<e.eta-.001 then
+                state.recheckAt=c.now+c.tick
+                return
+            end
+            if e==target then
+                other[#other+1]={damage=e.damage,eta=e.eta,spread=c.tick,confirmed=false,kind=e.kind,origin=r}
+            elseif e.confirmed or r.clock or not excluded[r.sourceID] and not ((critical or pressuredCast) and r.uncommitted and r.src=="attack") then
+                other[#other+1]=e
+            elseif r.src=="attack" then omitted=omitted+1 end
+        end
+        local test={}
+        for k,v in pairs(x) do test[k]=v end
+        test.events,test.heal=other,0
+        local alt=D.solver.choose(test)
+        if alt.action~="reset" or alt.delay~=0 or alt.useHeal or alt.floor<=0
+           or alt.reason~="pressure" or alt.partial then return end
+        -- Leave a large current pool alone once the last contact is stale.
+        if x.hp>state.cycle.profile[4] and not c.impact and not target
+           and c.now-D.lastHitAt>c.window+c.tick then return end
+        alt.readyOnly,alt.idleReview,alt.castSource=skipped,true,target and target.origin.src
+        alt.idleAttacks=omitted
+        if rolling then alt.exchange="idle_defer" end
+        return alt
+    end
+    -- A single unconfirmed peak is not sustained pressure.
+    local function filterIdle(c,x,plan)
+        if plan.action~="reset" or plan.reason~="pressure" or plan.readyOnly or plan.useHeal
+           or x.burst or controls.limits:Get()~=0 or c.dotActive or c.impact or c.castRisk
+           or c.recentImpact or c.openSwings>0 or c.syncedAttacks>0 or not D.lastHitAt
+           or not D.recent or c.now>=D.recent or not D.observedLoss then return end
+        local cancelled=c.cancelAt and D.lastHitAt<=c.cancelAt and c.now-c.cancelAt<=settings.ABUSE_RECOVER
+        local repeatHit=D.prevHitAt and D.prevHitAt<D.lastHitAt and D.lastHitAt-D.prevHitAt<=c.horizon
+        local rollover=D.completed and c.now>=D.completed.t and c.now-D.completed.t<=max(c.window,2*c.tick)
+        if not cancelled and (repeatHit or rollover) and c.now-D.lastHitAt<=max(2*c.tick,x.frame)+.001 then
+            for _,e in ipairs(x.events) do
+                local r=e.origin
+                if r and r.idleEnvelope then c.hasIdleSpell=true break end
+            end
+            return
+        end
+        if not cancelled and plan.hold<=0 and plan.floor>0 and c.now-D.lastHitAt>=c.tick-.001 then return end
+        local speculative=false
+        for _,e in ipairs(x.events) do
+            local r=e.origin
+            if e.confirmed or not r or r.clock or r.windup or r.kind=="dot" or r.flight then return end
+            if r.kind=="hero" and r.src~="attack" then speculative=true end
+        end
+        -- After half the recovery the item should have replaced the HP
+        -- we voluntarily dropped. Below that, delaying can cost a full step.
+        if not cancelled and (not speculative or x.hp<=threshold(D.observedLoss,true)
+           or x.hp<=state.cycle.profile[3]
+           or plan.floor-plan.hold>=state.cycle.profile[1]) then return end
+        plan.action,plan.reason,plan.delay="hold",cancelled and "cast_cancelled" or "uncommitted",c.tick
+        plan.floor,plan.ending,plan.selected,plan.planned=plan.hold,plan.holdFinal,nil,nil
+        state.recheckAt=c.now+c.tick
+    end
+    -- The peak on the panel is a warning. A voluntary OFF additionally
+    -- spends real, immediately usable health. Recheck that cost against
+    -- a live projectile, a confirmed burst or a hit crossing the last gain.
+    -- This filter cannot suppress a lethal response, a heal, or a manual range.
+    -- Re-evaluate the ordinary plan on the next sample. Do not retain
+    -- any OFF, follow-up, or healing intent from the rejected option.
+    local function keepHealth(p,c,reason,label)
+        p.action,p.reason,p.delay="hold",reason,c.tick
+        p.floor,p.ending,p.selected,p.planned=p.hold,p.holdFinal,nil,nil
+        p.exchange=label
+    end
+    local function oneSafeFlight(c,x,p)
+        if not c.impact or c.impact<=p.slowFirst or p.hold<=0 or c.uncertainTime
+           or c.lateShot or x.shieldP+x.shieldM+x.shieldA>0
+           or D.lastHitAt and c.now-D.lastHitAt<p.slowFirst then return false end
+        local seen=false
+        for _,e in ipairs(x.events) do
+            local r=e.origin
+            if e.confirmed then
+                if seen or not r or not r.flight or not finite(e.eta)
+                   or e.eta-(e.spread or 0)<=p.slowFirst then return false end
+                seen=true
+            elseif not r or r.clock or r.windup or not (r.uncommitted or r.idleEnvelope) then
+                return false
+            end
+        end
+        return seen
+    end
+    -- Repeated elective OFF after an entire recovery has elapsed. Require
+    -- two new losses, no improvement in the simulated minimum, and no
+    -- current shot. Never carry the previous trade into the next fight.
+    local function staleExchange(c,s,x,p)
+        if not p.idleReview or not D.completed or not D.prevHitAt or not D.lastHitAt
+           or x.pairCost or p.hold<=0 or p.floor>p.hold or c.impact or c.lateShot
+           or c.uncertainTime or x.shieldP+x.shieldM+x.shieldA>0 then return false end
+        local ramp=settings.ABUSE_RECOVER
+        local done=D.completed.t
+        local gap,age=D.lastHitAt-D.prevHitAt,c.now-D.lastHitAt
+        return D.prevHitAt>=done and c.now-done>ramp+.001 and c.now-done<=3*ramp+.001
+            and gap>=p.slowFirst and gap<=c.horizon and age>=0 and age<c.horizon-.001
+            and x.hp>=s.profile[1]+state.margin()*.5
+            and (x.hp>=s.profile[2] or age>=c.tick-.001 or gap>=ramp-.001)
+    end
+    local function preservePool(c,s,x,p)
+        if p.action~="reset" or p.reason~="pressure" or p.useHeal or x.burst or x.partial
+           or controls.limits:Get()~=0 or c.armedHit or c.dotActive
+           or c.dotUnknown or c.castRisk or c.castTail or c.syncedAttacks>0
+           or c.unpricedUntil or c.scaled or c.contactUncertain or c.barrierUncertain
+           or (c.future and c.future.count>0) then return end
+        -- A same-tick spell receipt based only on HP may be followed by
+        -- a separate projectile. Recheck once, but never block an urgent
+        -- order, another launched hit, a real swing or manual control.
+        if c.payment and not c.impact and c.openSwings==0 then
+            return keepHealth(p,c,"await_contact","spell_receipt")
+        end
+        if c.openSwings>0 then
+            -- One recent melee hit already came out of current HP. Do not
+            -- spend over half the ramp on a distant unstarted follow-up.
+            if c.openSwings==1 and not c.impact and not c.lateShot and not c.uncertainTime
+               and x.hp>s.profile[3] and x.hp>c.openSum+state.margin() then
+                keepHealth(p,c,"keep_pool","melee_reserve")
+            end
+            return
+        end
+        if x.hp>=s.profile[2] and oneSafeFlight(c,x,p) then
+            return keepHealth(p,c,"keep_pool","single_flight")
+        end
+        if x.idleField and D.prevHitAt and x.hp>(D.observedLoss or 0) then
+            -- Within one tick of the interval boundary, the contact may
+            -- have arrived on either side of the sample. Only use that
+            -- allowance when all primary attacks are idle and melee.
+            local gap=D.lastHitAt-D.prevHitAt
+            local cost=x.meleeOnly and min(s.profile[2],s.profile[1]+state.margin()) or s.profile[2]
+            local eps=x.meleeOnly and c.tick or 0
+            if x.hp>=cost and gap+eps>=p.slowFirst and gap<=c.horizon+eps
+               and c.now-D.lastHitAt<c.horizon-.001 then
+                return keepHealth(p,c,"contact_gap","protect_pool")
+            end
+        end
+        if staleExchange(c,s,x,p) then return keepHealth(p,c,"keep_pool","settled") end
+        if x.hp<=settings.THR_MIN then
+            local age=D.lastHitAt and c.now-D.lastHitAt
+            local interval=D.prevHitAt and D.lastHitAt and D.lastHitAt-D.prevHitAt
+            local gap=D.completed and c.now-D.completed.t
+            local loss=D.observedLoss or 0
+            if not c.impact and age and age>=0 and interval and interval>0 and interval<=c.horizon then
+                -- No extra hit is invented here. A second loss inside one
+                -- recovery window is a reason to compare the cost of OFF
+                -- against HP in hand. A new flight gets its normal solver.
+                local fresh=gap and gap>=0 and gap<=max(2*c.tick,x.frame)+.001
+                if not x.pairCost and interval<p.slowFirst and age<c.horizon-.001 and not fresh
+                   and x.shieldP+x.shieldM+x.shieldA==0 and (D.burstLoss or 0)<x.hp
+                   and loss>state.margin()*.5 and x.hp>=s.profile[1]+loss then
+                    p.action,p.reason,p.delay="hold","contact_gap",c.tick
+                    p.floor,p.ending,p.selected,p.planned=p.hold,p.holdFinal,nil,nil
+                    p.exchange="keep_step"
+                    return
+                end
+                -- A hold for a previous reset can itself become unsafe.
+                -- Without a recent missile require a narrow measured margin.
+                local near=interval<=p.slowFirst+.001
+                local pad=state.margin()
+                -- Do not join last cycle and current hit across an entire
+                -- recovery. A hit before the previous order is also stale.
+                local returning=gap and gap>=0 and interval<=settings.ABUSE_RECOVER+.001
+                    and D.completed.span and D.prevHitAt>=D.completed.t-D.completed.span-.001
+                    and D.prevHitAt<=D.completed.t+.001
+                if (returning or (near and age<=c.window))
+                   and ((c.recentImpact and (age>=c.tick-.001 or near) and x.hp<=loss+pad)
+                     or (near and x.hp<=loss+min(pad,s.profile[1]*.5))) then
+                    p.exchange="thin_pool"
+                    return
+                end
+            end
+            if (x.hp<s.profile[2] and p.first<settings.ABUSE_RECOVER/3)
+               or c.impact or not gap or gap<=c.window or gap>3*settings.ABUSE_RECOVER
+               or not D.prevHitAt or x.hp<=max(s.profile[1]+state.margin(),loss,D.burstLoss or 0) then return end
+        elseif x.hp<=max(D.burstLoss or 0,x.poolBudget) then return end
+        local edge=max(2*c.tick,x.frame)+.001
+        local age=D.lastHitAt and c.now-D.lastHitAt
+        if age and age>=0 and age<=edge then
+            local fresh=D.completed and c.now>=D.completed.t and c.now-D.completed.t<=edge
+            local repeatHit=D.prevHitAt and D.prevHitAt<D.lastHitAt and D.lastHitAt-D.prevHitAt<=c.horizon
+            if p.floor>p.hold and (fresh or (D.observedLoss or 0)>=x.hp) then return end
+            if fresh and repeatHit and age<=c.tick+.001 and x.hp+state.margin()<=s.profile[5] then return end
+            if not repeatHit and p.hold<=0 and p.floor>0 and age>=c.tick-.001 then return end
+        end
+        p.action,p.reason,p.delay="hold","keep_pool",c.tick
+        p.floor,p.ending,p.selected,p.planned=p.hold,p.holdFinal,nil,nil
+    end
     function D.plan(c,status)
         local s=state.cycle
         if status~="ok" or D.pending or state.stopAfter or view.drive~=true or not s or s.badFrame
@@ -8119,6 +9625,13 @@ do
         local x=pack(c,s)
         D.correctClock(x,s)
         rapidLimit(c,s,x)
+        x.reviewCause=nil
+        attackReserve(c,s,x)
+        x.poolBudget=poolBudget(c,s,x)
+        if x.pairCost and x.pairCost>x.poolBudget then
+            x.poolBudget=x.pairCost
+            x.reviewCause="separate_attackers"
+        end
         local candidate
         if controls.rescue:Get() and c.now>=(D.skipUntil or -1e9)
             and c.need>=s.hp and not c.dotUnknown then
@@ -8126,6 +9639,7 @@ do
             if candidate then x.heal=candidate.amount end
         end
         local plan=D.solver.choose(x)
+        plan=windupDecision(c,s,x,plan) or meleeAlternative(c,x,plan) or idleReview(c,x,plan) or plan
         if x.burst and plan.action=="reset" then plan.reason="recent_burst" end
         if c.future and c.future.count>0 then
             local ok,early=guard("long forecast",D.outlook.review,c,s,x,plan)
@@ -8134,6 +9648,77 @@ do
         end
         plan.seedN,plan.seedAge=x.seedN,x.seedAge
         cadence.review(c,x,plan)
+        settleMelee(c,s,x,plan)
+        filterIdle(c,x,plan)
+        if plan.action=="reset" and plan.reason=="pressure" and not plan.readyOnly and not plan.useHeal
+           and controls.limits:Get()==0 and not x.burst and not c.dotActive and not c.castRisk
+           and (c.impact or not c.hasIdleSpell) and x.hp>s.profile[4] and plan.hold>0 and plan.floor<plan.hold
+           and c.openSwings==0 and c.syncedAttacks==0 then
+            plan.action,plan.reason,plan.delay="hold","keep_reserve",c.tick
+            plan.floor,plan.ending,plan.selected,plan.planned=plan.hold,plan.holdFinal,nil,nil
+        end
+        -- Two closely spaced hits may leave enough HP
+        -- to withstand the next one. Don't discard this headroom for an
+        -- uncommitted follow-up while the next possible hit fits in OFF.
+        if plan.action=="reset" and plan.reason=="pressure" and not plan.useHeal
+           and controls.limits:Get()==0 and D.prevHitAt and D.lastHitAt
+           and not c.impact and not c.dotActive and not c.castRisk and not c.castTail
+           -- Do not wait below the last confirmed two-hit loss.
+           -- Two independently timed melee attackers have already exposed
+           -- their next swings. Their interval is not a third attack.
+           and c.openSwings==0 and c.syncedAttacks<=1 and not c.armedHit then
+            local gap=D.lastHitAt-D.prevHitAt
+            local close=gap>c.tick+.001 and gap<=settings.ABUSE_RECOVER/6+c.tick+.001
+            if gap>0 and gap<=plan.first and x.hp<=s.profile[3] and not plan.idleReview then close=true end
+            if gap>0 and gap<=plan.slowFirst and x.hp<=s.profile[3] and c.syncedAttacks>0 then close=true end
+            if close and c.syncedAttacks>0 then
+                -- Delay only if the early edge of every timed swing leaves
+                -- room to take a fresh decision after the last interval.
+                for _,e in ipairs(x.events) do
+                    local r=e.origin
+                    if not r or (not r.idleEnvelope and (not r.clock or not finite(e.eta)
+                       or e.eta-(e.spread or 0)<=plan.slowFirst+gap+c.tick)) then close=false break end
+                end
+            end
+            -- A pair of health changes alone is not a third attack. Keep
+            -- the lower band available unless a recent flight also ended.
+            local reserve=settings.THR_MIN
+            if c.recentImpact and c.syncedAttacks==0 then
+                reserve=min(reserve,s.profile[1]+state.margin())
+            end
+            -- Two losses inside the just-finished ramp may repeat before the
+            -- next first HP step. If another hit fits, preserve those HP
+            -- until this short window passes. A new launch bypasses it.
+            local full=D.completed
+            if full and c.syncedAttacks==0 and D.lastHitAt<=full.t+.001
+               and full.span and D.prevHitAt>=full.t-full.span-.001 then
+                reserve=0
+            end
+            if close and not x.pairCost and c.now-D.lastHitAt<=plan.slowFirst
+               and x.hp>max(reserve,D.observedLoss or 0,D.burstLoss or 0) then
+                plan.action,plan.reason,plan.delay="hold","contact_gap",c.tick
+                plan.floor,plan.ending,plan.selected,plan.planned=plan.hold,plan.holdFinal,nil,nil
+            end
+        end
+        -- A threshold remembered from an older burst can outlive every
+        -- incoming attack. It is not a fresh reason to drop a healthy pool.
+        if plan.action=="reset" and plan.reason=="pressure" and not plan.useHeal and not plan.readyOnly
+           and controls.limits:Get()==0 and (#x.events==0 or (not c.hasIdleSpell and plan.hold>0 and c.openSwings==0
+                and c.syncedAttacks==0 and not c.armedHit and not c.castRisk and c.readyCasts==0))
+           and not x.burst and not x.partial
+           and not c.castTail and not c.dotActive and not c.impact and not c.lateShot
+           and not (c.future and c.future.count>0) and D.observedLoss
+           and x.hp>threshold(max(D.observedLoss,D.burstLoss or 0),true) then
+            local active=false
+            for _,e in ipairs(x.events) do
+                local r=e.origin
+                if e.confirmed or not r or not (r.uncommitted or r.idleEnvelope) then active=true break end
+            end
+            if not active then
+                plan.action,plan.reason,plan.delay="hold","past_peak",c.tick
+                plan.floor,plan.ending,plan.selected,plan.planned=plan.hold,plan.holdFinal,nil,nil
+            end
+        end
         -- A fresh non-lethal hit can precede another projectile notification.
         -- Never delay an urgent start or a known threat. If we would give up
         -- more than two entire pulses, let the next two samples arrive first.
@@ -8141,23 +9726,30 @@ do
            and D.lastHitAt and c.now>=D.lastHitAt
            and (not D.prevHitAt or D.lastHitAt-D.prevHitAt>settings.ABUSE_RECOVER) then
             local pair=s.profile[2]
-            local ticks=(x.hp>pair+controls.margin:Get()) and 2 or 0
+            local ticks=(x.hp>pair+state.margin()) and 2 or 0
             local settle=D.lastHitAt+min(.067,c.tick*ticks)
             if c.now<settle-.001 then
                 plan.action,plan.reason,plan.delay="hold","await_contact",settle-c.now
             end
         end
+        preservePool(c,s,x,plan)
+        if plan.action=="reset" and not plan.exchange then
+            plan.exchange=x.reviewCause or (c.graceReview and "elapsed_contact" or nil)
+        end
         D.result=plan
         c.choice=plan
         local trigger=plan.trigger or x.threshold
         local band=s.on and "reset" or "start"
-        local key=state.debug and (plan.action.."/"..plan.reason.."/"..tostring(plan.useHeal).."/"..band.."/"..trigger)
+        local key=state.debug and (plan.action.."/"..plan.reason.."/"..tostring(plan.useHeal).."/"..band.."/"..trigger.."/"..(plan.exchange or "-"))
         if state.debug and (key~=D.lastTrace or c.now>=(D.nextTrace or 0)) then
             D.lastTrace,D.nextTrace=key,c.now+.40
-            trace("event=BA_PLAN seq=%d epoch=%d t=%.4f item=%s on=%s hp=%d T=%d band=%s reset_T=%d start_loss=%.1f hits=%d loss=%.1f regen=%.1f partial=%s hold=%.1f now=%.1f floor=%.1f delay_ms=%d first_ms=%d slow_ms=%d action=%s reason=%s use_heal=%s pulse_hp=%.1f pulse_ms=%d clock_n=%d adaptive=%s",
+            trace("event=BA_PLAN seq=%d epoch=%d t=%.4f item=%s on=%s hp=%d T=%d band=%s reset_T=%d start_loss=%.1f hits=%d loss=%.1f regen=%.1f partial=%s hold=%.1f now=%.1f floor=%.1f delay_ms=%d first_ms=%d slow_ms=%d action=%s reason=%s use_heal=%s pulse_hp=%.1f pulse_ms=%d clock_n=%d adaptive=%s ready_only=%d fresh_melee=%d edge_ms=%d bash=%s/%s cast=%s idle_review=%s hp_match=%s pad_hp=%d radius=%d lower_ms=%d net_tick=%.1f idle_swings=%d pool_guard=2 review_hp=%d exchange_rev=3 exchange=%s mix_rev=2 pair_hp=%d",
                 c.seq,c.epoch,c.now,state.form,tostring(s.on),s.hp,trigger,band,s.on and trigger or view.resetT,plan.startLoss or 0,#x.events,x.loss,x.regen,
                 tostring(x.partial),plan.hold or -1,plan.now or -1,plan.floor or -1,ms(plan.delay),ms(plan.first),ms(plan.slowFirst),plan.action,plan.reason,tostring(plan.useHeal),
-                plan.pulseAmount or 0,ms(plan.pulseAt),plan.clockN or 0,tostring(plan.calibrated==true))
+                plan.pulseAmount or 0,ms(plan.pulseAt),plan.clockN or 0,tostring(plan.calibrated==true),plan.readyOnly or 0,
+                c.openSwings or 0,ms(c.openEdge),tostring(c.bashCount or "-"),tostring(c.bashNeed or "-"),tostring(plan.castSource or "-"),
+                tostring(plan.idleReview==true),tostring(c.spent~=nil),state.margin(),state.radius(),ms(state.hold()),
+                c.matchedNet or 0,plan.idleAttacks or 0,s.on and controls.limits:Get()==0 and math.floor(x.poolBudget) or -1,plan.exchange or "-",math.floor(x.pairCost or 0))
         end
         if plan.delay>0 or ((plan.reason=="wait_hit" or plan.reason=="no_window") and c.need>0) then
             state.recheckAt=c.now+c.tick
@@ -8202,6 +9794,2081 @@ do
         end
     end
 end
+local updater = (function()
+	local K = {
+		SCRIPT_TITLE = "Better Armlet",
+		DB_KEY = "better_armlet",
+		FINGERPRINT_KEY = "ba_group",
+		ICON_PATH = "panorama/images/items/armlet_png.vtex_c",
+		VERSION = "v" .. BUILD,
+		DUP_GUARD_MIN_VER = { 2, 0, 1 },
+		UPD_FILE = "better_armlet.lua",
+		UPD_VER_FILE = "version_v2.txt",
+		UPD_CHG_FILE = "changelog_v2.txt",
+		UPD_MIN_BYTES = 100000,
+		UPD_CHECK_SEC = 1800,
+		UPD_MIRRORS = {
+			{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/Paradox-IQ/better_armlet/", bust = true },
+			{ name = "jsDelivr GCore", base = "https://gcore.jsdelivr.net/gh/Paradox-IQ/better_armlet@", bust = false },
+			{ name = "jsDelivr Fastly", base = "https://fastly.jsdelivr.net/gh/Paradox-IQ/better_armlet@", bust = false },
+			{ name = "jsDelivr CDN", base = "https://cdn.jsdelivr.net/gh/Paradox-IQ/better_armlet@", bust = false },
+		},
+		CHANGELOG = {
+			ru = {
+				"Улучшены адаптивный автопорог и повторный сброс для Armlet и Berserker's Sabatons на всех героях; в ручном режиме добавлен отдельный диапазон первого включения",
+				"Улучшена обработка одновременных атак нескольких противников, ближних и дальних замахов, летящих снарядов и резкого изменения скорости атак",
+				"Снижено число преждевременных и лишних переключений, улучшена работа при неполных данных о входящем уроне и возврат предмета после контроля",
+				"Добавлено встроенное автообновление через 4 зеркала (режимы Спрашивать, Авто, Выкл) с карточкой Что нового и общим стеком карточек",
+				"Ручные проверка, скачивание и перезагрузка работают прямо в демо-режиме и в матче; перезагрузка ждёт завершения активного сброса",
+				"Безопасная замена файла с проверенной резервной копией и защитой от дубликатов; ветка 2.x использует version_v2.txt и changelog_v2.txt без влияния на 1.x",
+			},
+			en = {
+				"Improved adaptive auto threshold and repeated resets for Armlet and Berserker's Sabatons across all heroes; added optional separate first-activation limits in Custom mode",
+				"Improved handling of simultaneous multi-attacker hits, melee and ranged swings, incoming projectiles, and sudden enemy attack-speed changes",
+				"Reduced premature and unnecessary toggles, improved handling of incomplete damage events, and added recovery after crowd control",
+				"Added a built-in 4-mirror auto-updater (Ask, Auto, Off modes) with a What's New card and shared update card stacking",
+				"Manual check, download, and reload controls work in demo mode and in matches; in-match reload waits for any active toggle reset to finish",
+				"Safe file replacement with verified backup and duplicate guard; 2.x updates use version_v2.txt and changelog_v2.txt without affecting legacy 1.x",
+			},
+		},
+		CHANGELOG_HISTORY = {
+			{
+				ver = "v2.0.1",
+				ru = {
+					"Улучшены адаптивный автопорог и повторный сброс для Armlet и Berserker's Sabatons на всех героях; в ручном режиме добавлен отдельный диапазон первого включения",
+					"Улучшена обработка одновременных атак нескольких противников, ближних и дальних замахов, летящих снарядов и резкого изменения скорости атак",
+					"Снижено число преждевременных и лишних переключений, улучшена работа при неполных данных о входящем уроне и возврат предмета после контроля",
+					"Добавлено встроенное автообновление через 4 зеркала (режимы Спрашивать, Авто, Выкл) с карточкой Что нового и общим стеком карточек",
+					"Ручные проверка, скачивание и перезагрузка работают прямо в демо-режиме и в матче; перезагрузка ждёт завершения активного сброса",
+					"Безопасная замена файла с проверенной резервной копией и защитой от дубликатов; ветка 2.x использует version_v2.txt и changelog_v2.txt без влияния на 1.x",
+				},
+				en = {
+					"Improved adaptive auto threshold and repeated resets for Armlet and Berserker's Sabatons across all heroes; added optional separate first-activation limits in Custom mode",
+					"Improved handling of simultaneous multi-attacker hits, melee and ranged swings, incoming projectiles, and sudden enemy attack-speed changes",
+					"Reduced premature and unnecessary toggles, improved handling of incomplete damage events, and added recovery after crowd control",
+					"Added a built-in 4-mirror auto-updater (Ask, Auto, Off modes) with a What's New card and shared update card stacking",
+					"Manual check, download, and reload controls work in demo mode and in matches; in-match reload waits for any active toggle reset to finish",
+					"Safe file replacement with verified backup and duplicate guard; 2.x updates use version_v2.txt and changelog_v2.txt without affecting legacy 1.x",
+				},
+			},
+			{
+				ver = "v2.0.0",
+				ru = {
+					"Собственный контроллер объединяет автопорог и переключение Armlet и Sabatons",
+					"Разделены первое включение и повторный сброс; добавлен дальний прогноз и парный сброс",
+					"Добавлены кнопка Abuse On / Off на иконке предмета и отдельная горячая клавиша",
+				},
+				en = {
+					"Standalone controller combines auto threshold and toggling for Armlet and Sabatons",
+					"Separated first activation from resets; added look-ahead evaluation and paired toggles",
+					"Added an Abuse On / Off button on the item icon and an optional toggle hotkey",
+				},
+			},
+		},
+	}
+
+	local HINT_KEY = {
+		staged = "ba_upd_hint_staged",
+		deferred = "ba_upd_hint_deferred",
+		failed = "ba_upd_hint_failed",
+		reload = "ba_upd_hint_reload",
+	}
+
+	local function clk_now()
+		if os and type(os.clock) == "function" then
+			local ok, v = pcall(os.clock)
+			if ok and finite(v) then return v end
+		end
+		return state.clock or 0
+	end
+
+	local function epoch_now(clk)
+		if os and type(os.time) == "function" then
+			local ok, v = pcall(os.time)
+			if ok and finite(v) then return math.floor(v) end
+		end
+		return math.floor(clk or clk_now())
+	end
+
+	local u = {
+		st = "idle",
+		latest = nil,
+		err = nil,
+		start_clock = clk_now(),
+		busy_since = 0,
+		next_tick = 0,
+		last_tick = 0,
+		first = true,
+		reload_at = nil,
+		reload_reason = nil,
+		reload_wait = false,
+		reload_wait_since = nil,
+		ready_id = nil,
+		pending_reload = false,
+		notified = nil,
+		auto_shown = nil,
+		last_lang = nil,
+		last_mode = nil,
+		checked_latest = false,
+		dup_warn = nil,
+		conflict = false,
+		layout_cache = nil,
+		card_open = false,
+		card_manual = false,
+		card_mode = "whatsnew",
+		card_opened_at = 0,
+		card_generation = 0,
+		card_rect = nil,
+		btns = {},
+		mouse_down = false,
+		pressed = nil,
+		request_manual = false,
+		request_mode = nil,
+		remote_notes = nil,
+		post_checked = false,
+		scroll = 0,
+		max_scroll = 0,
+		sb_rect = nil,
+		sb_drag = nil,
+		req_id = 0,
+		_dl_hb_at = 0,
+		_stack_db_at = 0,
+		_stack_db_h = 0,
+		_stack_op_ep = 0,
+	}
+	state.upd = u
+
+	local inventory = nil
+	local R = {
+		font_b = nil,
+		font_n = nil,
+		imgs = {},
+		tsz_cache = {},
+		tsz_count = 0,
+		accent = nil,
+		accent_at = -1,
+	}
+
+	local function escape_pat(s)
+		return (tostring(s or ""):gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1"))
+	end
+
+	local function parse_ver(s)
+		local t = tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")
+		local a, b, c = t:match("^v?(%d+)%.(%d+)%.(%d+)$")
+		if not a or #a > 9 or #b > 9 or #c > 9 then
+			return nil
+		end
+		return { tonumber(a), tonumber(b), tonumber(c) }
+	end
+
+	local function ver_cmp(va, vb)
+		if not va or not vb then return nil end
+		for i = 1, 3 do
+			if va[i] < vb[i] then return -1 end
+			if va[i] > vb[i] then return 1 end
+		end
+		return 0
+	end
+
+	local function path_safe(path)
+		if type(path) ~= "string" or path == "" then
+			return false
+		end
+		if path:find("..", 1, true) then
+			return false
+		end
+		for i = 1, #path do
+			local b = path:byte(i)
+			if b < 32 or b == 127 then
+				return false
+			end
+		end
+		return true
+	end
+
+	local function strip_bom(s)
+		if type(s) == "string" and s:sub(1, 3) == "\239\187\191" then
+			return s:sub(4)
+		end
+		return s
+	end
+
+	local function read_file(path)
+		if not path_safe(path) or not io or type(io.open) ~= "function" then
+			return nil
+		end
+		local ok, f = pcall(io.open, path, "rb")
+		if not ok or not f then
+			return nil
+		end
+		local ok_r, data = pcall(function() return f:read("*a") end)
+		pcall(function() f:close() end)
+		if not ok_r then return nil end
+		return data
+	end
+
+	local function write_file(path, content, permitted)
+		if not path_safe(path) or type(content) ~= "string" or #content == 0
+			or not io or type(io.open) ~= "function" then
+			return false, "path"
+		end
+		local function allowed()
+			return not permitted or permitted()
+		end
+		if not allowed() then return false, "cancelled" end
+		local orig = read_file(path)
+		local has_orig = orig ~= nil and #orig > 0
+		local bak, tmp = path .. ".backup", path .. ".tmp"
+		local bak_ok = false
+		if has_orig then
+			local ok_ob, fb = pcall(io.open, bak, "wb")
+			if ok_ob and fb then
+				local ok_bw, res_bw = pcall(function() return fb:write(orig) end)
+				local ok_bf, res_bf = pcall(function() return fb:flush() end)
+				local ok_bc, res_bc = pcall(function() return fb:close() end)
+				if ok_bw and res_bw and ok_bf and res_bf ~= false and ok_bc and res_bc ~= false
+					and read_file(bak) == orig then
+					bak_ok = true
+				end
+			end
+		end
+		local has_rm = os and type(os.remove) == "function"
+		local has_rn = os and type(os.rename) == "function"
+		local tmp_ok = false
+		if not allowed() then return false, "cancelled" end
+		local ok_ot, ft = pcall(io.open, tmp, "wb")
+		if ok_ot and ft then
+			local ok_tw, res_tw = pcall(function() return ft:write(content) end)
+			local ok_tf, res_tf = pcall(function() return ft:flush() end)
+			local ok_tc, res_tc = pcall(function() return ft:close() end)
+			if ok_tw and res_tw and ok_tf and res_tf ~= false and ok_tc and res_tc ~= false
+				and read_file(tmp) == content then
+				tmp_ok = true
+			end
+		end
+		if not tmp_ok then
+			if has_rm then pcall(os.remove, tmp) end
+			return false, "write"
+		end
+		if has_rn and allowed() then
+			local ok_ren, res_ren = pcall(os.rename, tmp, path)
+			if ok_ren and res_ren and read_file(path) == content then
+				return true
+			end
+		end
+		if has_orig and (not bak_ok or read_file(bak) ~= orig) then
+			if read_file(path) == orig and read_file(tmp) == content then
+				return false, "staged"
+			end
+			return false, "replace"
+		end
+		if not allowed() then return false, "cancelled" end
+		if has_rm and has_rn then
+			pcall(os.remove, path)
+			local ok_ren, res_ren = pcall(os.rename, tmp, path)
+			if ok_ren and res_ren and read_file(path) == content then
+				return true
+			end
+		end
+		if allowed() then
+			local ok_ow, fw = pcall(io.open, path, "wb")
+			if ok_ow and fw then
+				local ok_fw, res_fw = pcall(function() return fw:write(content) end)
+				local ok_ff, res_ff = pcall(function() return fw:flush() end)
+				local ok_fc, res_fc = pcall(function() return fw:close() end)
+				if ok_fw and res_fw and ok_ff and res_ff ~= false and ok_fc and res_fc ~= false
+					and read_file(path) == content then
+					if has_rm then pcall(os.remove, tmp) end
+					return true
+				end
+			end
+		end
+		if has_orig and read_file(path) ~= orig then
+			local restored = false
+			if bak_ok and has_rn then
+				local ok_r, res_r = pcall(os.rename, bak, path)
+				restored = ok_r and res_r == true and read_file(path) == orig
+			end
+			if not restored then
+				local ok_or, fr = pcall(io.open, path, "wb")
+				if ok_or and fr then
+					pcall(function() fr:write(orig) end)
+					pcall(function() fr:flush() end)
+					pcall(function() fr:close() end)
+				end
+			end
+		end
+		if has_orig and read_file(path) == orig and read_file(tmp) == content then
+			return false, "staged"
+		end
+		return false, "replace"
+	end
+
+	local function extract_build(text)
+		return text:match('^%s*local%s+BUILD%s*=%s*"([^"]+)"') or text:match('\r?\n%s*local%s+BUILD%s*=%s*"([^"]+)"')
+	end
+
+	local function validate_script(body, target_ver)
+		if type(body) ~= "string" or #body < K.UPD_MIN_BYTES then
+			return false, "size"
+		end
+		body = strip_bom(body)
+		if body:find("^%s*<") then
+			return false, "html"
+		end
+		local rv = extract_build(body)
+		local rv_t = parse_ver(rv)
+		local tv_t = parse_ver(target_ver)
+		if not rv_t or not tv_t or ver_cmp(rv_t, tv_t) ~= 0 then
+			return false, "version_mismatch"
+		end
+		if body:match('\n%s*DB_KEY%s*=%s*"([^"]+)"') ~= K.DB_KEY
+			or body:match('\n%s*UPD_FILE%s*=%s*"([^"]+)"') ~= K.UPD_FILE
+			or not body:find(K.FINGERPRINT_KEY, 1, true)
+			or not body:find("function%s+script%.OnUpdate%s*%(")
+			or not body:find("return%s+script%s*$") then
+			return false, "package_mismatch"
+		end
+		if type(load) == "function" then
+			local ok, chunk = pcall(load, body, K.DB_KEY .. "_upd", "t")
+			if not ok or type(chunk) ~= "function" then
+				return false, "compile_failed"
+			end
+		end
+		return true
+	end
+
+	local function kv_get(key, def)
+		if type(db) == "userdata" or type(db) == "table" then
+			local ok, v = pcall(function() return db[K.DB_KEY .. "_" .. key] end)
+			if ok and v == "" then return def end
+			if ok and v ~= nil then return v end
+		end
+		local ok, cv = pcall(legacy_value, "ReadString", K.DB_KEY, key, "")
+		if ok and cv ~= nil and cv ~= "" then return cv end
+		return def
+	end
+
+	local function kv_set(key, val)
+		val = val == nil and "" or val
+		if type(db) == "userdata" or type(db) == "table" then
+			local ok, saved = pcall(function()
+				db[K.DB_KEY .. "_" .. key] = val
+				return db[K.DB_KEY .. "_" .. key]
+			end)
+			if ok and saved == val then return end
+		end
+		pcall(legacy_value, "WriteString", K.DB_KEY, key, tostring(val))
+	end
+
+	local function can_open(path)
+		if not path_safe(path) or not io or type(io.open) ~= "function" then
+			return false
+		end
+		local ok, f = pcall(io.open, path, "rb")
+		if not ok or not f then
+			return false
+		end
+		pcall(function() f:close() end)
+		return true
+	end
+
+	local function scripts_dir()
+		if can_open("scripts/" .. K.UPD_FILE) or can_open("debug.log") or can_open("gui.json") then
+			return "scripts", "."
+		end
+		local dir = ""
+		if Engine and type(Engine.GetCheatDirectory) == "function" then
+			local ok, v = pcall(Engine.GetCheatDirectory)
+			if ok then dir = tostring(v or ""):gsub("\\", "/"):gsub("/+$", "") end
+		end
+		if path_safe(dir) then
+			return dir .. "/scripts", dir
+		end
+		return nil, nil
+	end
+
+	local function is_browser_dup_name(fname)
+		local low = tostring(fname or ""):lower()
+		local canon_low = K.UPD_FILE:lower()
+		if low == "" or low == canon_low then
+			return false
+		end
+		local stem = canon_low:gsub("%.lua$", "")
+		local esc = escape_pat(stem)
+		if low:match("^" .. esc .. "%s*%(%d+%)") then
+			return true
+		end
+		if low:match("^" .. esc .. "[_%-]%d+%.lua$") then
+			return true
+		end
+		if low:match("^" .. esc .. "%s*%-") then
+			return true
+		end
+		return false
+	end
+
+	local function read_log_scripts(cheat_dir)
+		local out = {}
+		if not cheat_dir or not io or type(io.open) ~= "function" then
+			return out
+		end
+		local log_path = (cheat_dir == "." or cheat_dir == "") and "debug.log" or (cheat_dir .. "/debug.log")
+		if not path_safe(log_path) then
+			return out
+		end
+		local ok, f = pcall(io.open, log_path, "rb")
+		if not ok or not f then
+			return out
+		end
+		local txt = nil
+		if type(f.seek) == "function" then
+			local ok_s, sz = pcall(function() return f:seek("end") end)
+			if ok_s and type(sz) == "number" then
+				pcall(function() f:seek("set", math.max(0, sz - 65536)) end)
+				local ok_r, part = pcall(function() return f:read(65536) end)
+				if ok_r then txt = part end
+			end
+		end
+		if not txt then
+			local ok_r, full = pcall(function() return f:read("*a") end)
+			if ok_r then txt = full end
+		end
+		pcall(function() f:close() end)
+		if type(txt) ~= "string" or #txt == 0 then
+			return out
+		end
+		local last_pos = nil
+		local from = 1
+		while true do
+			local p = txt:find("loaded userscripts:", from, true)
+			if not p then break end
+			last_pos = p + 19
+			from = last_pos
+		end
+		if not last_pos then
+			return out
+		end
+		local chunk = txt:sub(last_pos)
+		local started = false
+		for raw in chunk:gmatch("([^\r\n]*)[\r\n]?") do
+			local line = raw:gsub("^%s+", ""):gsub("%s+$", "")
+			if line == "" then
+				if started then break end
+			else
+				local ok_name = line:find("%.lua$") and (not line:find('[/\\:%*%?"<>|]')) and (not line:find("..", 1, true)) and path_safe(line)
+				if not ok_name then
+					if started then break end
+				else
+					started = true
+					out[#out + 1] = line
+				end
+			end
+		end
+		return out
+	end
+
+	local function inspect_file(path, fname)
+		if not path_safe(path) or not io or type(io.open) ~= "function" then
+			return nil
+		end
+		local ok, f = pcall(io.open, path, "rb")
+		if not ok or not f then
+			return nil
+		end
+		local sz, head_txt, tail_txt = nil, nil, nil
+		if type(f.seek) == "function" then
+			local ok_s, len = pcall(function() return f:seek("end") end)
+			if ok_s and type(len) == "number" then
+				sz = len
+				if sz < K.UPD_MIN_BYTES then
+					pcall(function() f:close() end)
+					return nil
+				end
+				pcall(function() f:seek("set", 0) end)
+				local ok_h, h = pcall(function() return f:read(math.min(sz, 1048576)) end)
+				pcall(function() f:seek("set", math.max(0, sz - 128)) end)
+				local ok_t, t = pcall(function() return f:read(128) end)
+				if ok_h and ok_t then head_txt, tail_txt = h, t end
+			end
+		end
+		if not head_txt then
+			local ok_r, full = pcall(function() return f:read("*a") end)
+			if ok_r and type(full) == "string" then
+				head_txt = full
+				tail_txt = full:sub(-128)
+				sz = #full
+			end
+		end
+		pcall(function() f:close() end)
+		if type(head_txt) ~= "string" or #head_txt < K.UPD_MIN_BYTES or type(tail_txt) ~= "string" then
+			return nil
+		end
+		if not head_txt:find(K.FINGERPRINT_KEY, 1, true) then
+			return nil
+		end
+		local ver = extract_build(head_txt)
+		local is_v201 = head_txt:find('DB_KEY%s*=%s*"' .. escape_pat(K.DB_KEY) .. '"') ~= nil
+		local is_v200 = ver == "2.0.0"
+			and head_txt:find(K.SCRIPT_TITLE, 1, true) ~= nil
+			and head_txt:find("ba_rescue", 1, true) ~= nil
+		if not is_v201 and not is_v200 then
+			return nil
+		end
+		if not tail_txt:find("return%s+script%s*$") then
+			return nil
+		end
+		local ver_t = parse_ver(ver) or { 0, 0, 0 }
+		return {
+			name = fname,
+			path = path,
+			size = sz,
+			ver = ver and ("v" .. ver) or "v0.0.0",
+			legacy = is_v200 and not is_v201,
+			ver_t = ver_t,
+			is_canon = (fname:lower() == K.UPD_FILE:lower()),
+		}
+	end
+
+	local function scan_files(include_log)
+		local sdir, cdir = scripts_dir()
+		if not sdir then
+			return {}
+		end
+		local cands, seen = {}, {}
+		local function add_cand(nm)
+			if type(nm) ~= "string" or nm == "" then return end
+			local low = nm:lower()
+			if not seen[low] then
+				seen[low] = true
+				cands[#cands + 1] = nm
+			end
+		end
+		if include_log and cdir then
+			local logged = read_log_scripts(cdir)
+			for i = 1, #logged do
+				add_cand(logged[i])
+			end
+		end
+		local stem = K.UPD_FILE:gsub("%.lua$", "")
+		add_cand(K.UPD_FILE)
+		add_cand("Better Armlet.lua")
+		for i = 1, 25 do
+			add_cand(stem .. " (" .. tostring(i) .. ").lua")
+		end
+		for i = 1, 15 do
+			add_cand(stem .. "(" .. tostring(i) .. ").lua")
+			add_cand(stem .. "_" .. tostring(i) .. ".lua")
+			add_cand(stem .. "-" .. tostring(i) .. ".lua")
+		end
+		add_cand(stem .. " (1) (1).lua")
+		add_cand(stem .. " (2) (1).lua")
+		add_cand(stem .. " - Copy.lua")
+		local found = {}
+		for i = 1, #cands do
+			local nm = cands[i]
+			local rec = inspect_file(sdir .. "/" .. nm, nm)
+			if rec then
+				found[#found + 1] = rec
+			end
+		end
+		return found
+	end
+
+	local function script_path()
+		local sdir = scripts_dir()
+		if debug and type(debug.getinfo) == "function" then
+			local ok, info = pcall(debug.getinfo, 1, "S")
+			local src = ok and info and info.source
+			if type(src) == "string" and src:sub(1, 1) == "@" then
+				local cand = src:sub(2):gsub("\\", "/")
+				local base = cand:match("([^/]+)$")
+				if cand ~= "" and cand:find("%.lua$") and base and not is_browser_dup_name(base) then
+					if sdir and read_file(sdir .. "/" .. base) ~= nil then
+						return sdir .. "/" .. base
+					end
+					if read_file(cand) ~= nil then
+						return cand
+					end
+				end
+			end
+		end
+		local files = scan_files(true)
+		if #files == 1 and not is_browser_dup_name(files[1].name) then
+			return files[1].path
+		end
+		if sdir then
+			return sdir .. "/" .. K.UPD_FILE
+		end
+		return nil
+	end
+
+	local function upd_mode()
+		if ui_upd.mode and type(ui_upd.mode.Get) == "function" then
+			local ok, v = pcall(function() return ui_upd.mode:Get() end)
+			if ok and finite(v) then return v end
+		end
+		return 0
+	end
+
+	local function in_lobby()
+		if drive.pending ~= nil then return false end
+		if not Engine or type(Engine.IsInGame) ~= "function" then return false end
+		local ok, playing = pcall(Engine.IsInGame)
+		return ok and playing == false
+	end
+
+	local function upd_hint(key)
+		local lkey = HINT_KEY[key]
+		if lkey and Render and type(Render.CenteredNotification) == "function" then
+			pcall(Render.CenteredNotification, translate(lkey), 7.0)
+		end
+	end
+
+	local function consolidate_files(force)
+		if not force and inventory and inventory.checked then
+			return inventory.removed or 0, inventory.locked or 0, false
+		end
+		local sdir = scripts_dir()
+		if not sdir then
+			return 0, 0, false
+		end
+		local files = scan_files(true)
+		if #files <= 1 then
+			inventory = { files = files, extras = 0, conflict = false, removed = 0, locked = 0, checked = true }
+			return 0, 0, false
+		end
+		local canon = nil
+		local had_prefix_old = false
+		for i = 1, #files do
+			local f = files[i]
+			if f.is_canon then canon = f end
+			if K.DUP_GUARD_MIN_VER and ver_cmp(f.ver_t, K.DUP_GUARD_MIN_VER) < 0 then
+				had_prefix_old = true
+			end
+		end
+		local cb = canon and strip_bom(read_file(canon.path)) or nil
+		local canon_ok = cb ~= nil and validate_script(cb, canon.ver) == true
+		if not canon_ok then
+			for i = 1, #files do
+				local f = files[i]
+				if Log and type(Log.Write) == "function" then
+					pcall(Log.Write, "[" .. K.SCRIPT_TITLE .. "] Conflicting script copy kept: " .. f.name .. " (" .. f.ver .. ")")
+				end
+			end
+			inventory = { files = files, extras = #files, conflict = true, removed = 0, locked = #files, checked = true }
+			return 0, #files, false
+		end
+		local canon_low = canon.path:lower()
+		local canon_name_low = K.UPD_FILE:lower()
+		if not force and upd_mode() == 2 then
+			local diff_n, ident_n = 0, 0
+			for i = 1, #files do
+				local f = files[i]
+				if f.path:lower() ~= canon_low and (f.name or ""):lower() ~= canon_name_low and not f.is_canon then
+					local fb = strip_bom(read_file(f.path))
+					if fb ~= nil and fb == cb then
+						ident_n = ident_n + 1
+					else
+						diff_n = diff_n + 1
+						if Log and type(Log.Write) == "function" then
+							pcall(Log.Write, "[" .. K.SCRIPT_TITLE .. "] Kept differing script copy: " .. f.name .. " (" .. f.ver .. ")")
+						end
+					end
+				end
+			end
+			inventory = { files = files, extras = diff_n + ident_n, conflict = (diff_n > 0), removed = 0, locked = diff_n, checked = true }
+			return 0, diff_n, false
+		end
+		local removed, locked = 0, 0
+		for i = 1, #files do
+			local f = files[i]
+			if f.path:lower() ~= canon_low and (f.name or ""):lower() ~= canon_name_low and not f.is_canon then
+				local fb = strip_bom(read_file(f.path))
+				if fb ~= nil and fb == cb and strip_bom(read_file(canon.path)) == cb then
+					if path_safe(f.path) and os and type(os.remove) == "function" then
+						pcall(os.remove, f.path)
+					end
+					if read_file(f.path) == nil then
+						removed = removed + 1
+						if Log and type(Log.Write) == "function" then
+							pcall(Log.Write, "[" .. K.SCRIPT_TITLE .. "] Removed duplicate script: " .. f.name .. " (" .. f.ver .. ")")
+						end
+					else
+						locked = locked + 1
+						if Log and type(Log.Write) == "function" then
+							pcall(Log.Write, "[" .. K.SCRIPT_TITLE .. "] Failed to remove duplicate script: " .. f.name)
+						end
+					end
+				else
+					locked = locked + 1
+					if Log and type(Log.Write) == "function" then
+						pcall(Log.Write, "[" .. K.SCRIPT_TITLE .. "] Kept differing script copy: " .. f.name .. " (" .. f.ver .. ")")
+					end
+				end
+			end
+		end
+		local need_reload = (removed > 0 and had_prefix_old)
+		inventory = { files = files, extras = locked, conflict = (locked > 0), removed = removed, locked = locked, checked = true }
+		return removed, locked, need_reload
+	end
+
+	local function refresh_ui()
+		if not ui_upd.status then
+			return
+		end
+		local st = u.st
+		local cur = K.VERSION
+		local lat = u.latest or cur
+		local mode = upd_mode()
+		local text = cur
+		if u.conflict then
+			text = string.format(translate("ba_upd_st_conflict"), cur)
+		elseif (u.dup_warn or 0) > 0 then
+			text = string.format(translate("ba_upd_st_dup"), cur, u.dup_warn)
+		elseif u.checked_latest then
+			text = string.format(translate("ba_upd_st_idle"), cur)
+		elseif mode == 2 then
+			text = string.format(translate("ba_upd_st_off"), cur)
+		end
+		if st == "checking" then
+			text = string.format(translate("ba_upd_st_checking"), cur)
+		elseif st == "downloading" then
+			text = string.format(translate("ba_upd_st_downloading"), lat)
+		elseif st == "avail" then
+			text = string.format(translate("ba_upd_st_avail"), lat)
+		elseif st == "ready" then
+			text = string.format(translate("ba_upd_st_ready"), lat)
+		elseif st == "err" then
+			text = string.format(translate("ba_upd_st_err"), cur)
+		elseif st == "staged" then
+			text = translate("ba_upd_st_staged")
+		elseif st == "deferred" then
+			text = translate("ba_upd_st_deferred")
+		elseif st == "nowrite" then
+			text = translate("ba_upd_st_failed")
+		end
+		u.last_lang = localization.GetLanguage()
+		u.last_mode = mode
+		ui_upd.status:ForceLocalization(text)
+		ui_upd.status:Name(text)
+		if ui_upd.reload then
+			ui_upd.reload:Visible(u.pending_reload == true)
+		end
+	end
+
+	local function mirror_url(mirror, ref, file)
+		local url = mirror.base .. ref .. "/" .. file
+		if mirror.bust and ref == "main" then
+			url = url .. "?t=" .. tostring(epoch_now())
+		end
+		return url
+	end
+
+	local function fetch_urls(urls, idx, timeout_sec, validate_fn, on_done, is_stale_fn)
+		if is_stale_fn and is_stale_fn() then return end
+		if not HTTP or type(HTTP.Request) ~= "function" then
+			on_done(false, "no_http")
+			return
+		end
+		local url = urls[idx]
+		if not url then
+			on_done(false, "no_url")
+			return
+		end
+		local completed = false
+		local ran, sent = pcall(HTTP.Request, "GET", url, { timeout = timeout_sec or 8, headers = { ["User-Agent"] = "Umbrella-" .. K.DB_KEY } }, function(res)
+			if completed then return end
+			completed = true
+			if is_stale_fn and is_stale_fn() then return end
+			local body = res and res.response or nil
+			local ok = res and tonumber(res.code) == 200 and type(body) == "string" and #body > 0
+			local rejection
+			if ok and validate_fn then
+				local checked, valid_ok, why = pcall(validate_fn, body)
+				ok = checked and valid_ok == true
+				if not ok then rejection = checked and why or "validation_failed" end
+			end
+			if ok then
+				on_done(true, body)
+				return
+			end
+			if idx < #urls then
+				fetch_urls(urls, idx + 1, timeout_sec, validate_fn, on_done, is_stale_fn)
+			else
+				local err = res and (res.error_message or tostring(res.code or "err")) or "err"
+				on_done(false, rejection or err)
+			end
+		end, K.DB_KEY .. "_upd_" .. tostring(idx))
+		if not completed and (not ran or sent == false) then
+			completed = true
+			if idx < #urls then
+				fetch_urls(urls, idx + 1, timeout_sec, validate_fn, on_done, is_stale_fn)
+			else
+				on_done(false, "send_fail")
+			end
+		end
+	end
+
+	local function parse_changelog(body, target_ver)
+		if type(body) ~= "string" or #body == 0 then
+			return nil
+		end
+		local ru_list, en_list = {}, {}
+		local tgt_v = parse_ver(target_ver)
+		local in_target = false
+		local matched_any = false
+		local seen_header = false
+		local cur_lang = nil
+		for raw in body:gmatch("[^\r\n]+") do
+			local line = raw:gsub("^%s+", ""):gsub("%s+$", "")
+			local hdr = line:match("^%[(.-)%]$")
+			if hdr then
+				seen_header = true
+				local hv = parse_ver(hdr)
+				if tgt_v and hv and ver_cmp(hv, tgt_v) == 0 then
+					in_target = true
+					matched_any = true
+					cur_lang = nil
+				elseif not tgt_v and not matched_any then
+					in_target = true
+					matched_any = true
+					cur_lang = nil
+				elseif in_target then
+					break
+				end
+			elseif in_target or not seen_header then
+				local low = line:lower()
+				if low == "ru:" then
+					cur_lang = "ru"
+				elseif low == "en:" then
+					cur_lang = "en"
+				elseif cur_lang and (line:sub(1, 1) == "-" or line:sub(1, 1) == "*") then
+					local item = line:sub(2):gsub("^%s+", ""):gsub("%s+$", "")
+					if item ~= "" then
+						local dst = (cur_lang == "ru") and ru_list or en_list
+						if #dst < 6 then
+							dst[#dst + 1] = item
+						end
+					end
+				end
+			end
+		end
+		if #ru_list == 0 and #en_list == 0 then
+			return nil
+		end
+		if #ru_list == 0 then ru_list = en_list end
+		if #en_list == 0 then en_list = ru_list end
+		return { ru = ru_list, en = en_list }
+	end
+
+	local function fetch_changelog(target_ver, on_done, is_stale_fn)
+		local urls = {}
+		for _, m in ipairs(K.UPD_MIRRORS) do
+			urls[#urls + 1] = mirror_url(m, target_ver, K.UPD_CHG_FILE)
+		end
+		for _, m in ipairs(K.UPD_MIRRORS) do
+			urls[#urls + 1] = mirror_url(m, "main", K.UPD_CHG_FILE)
+		end
+		fetch_urls(urls, 1, 6, function(body)
+			return type(body) == "string" and #body > 0 and not body:find("^%s*<")
+		end, function(ok, body)
+			if ok then
+				on_done(parse_changelog(body, target_ver))
+			else
+				on_done(nil)
+			end
+		end, is_stale_fn)
+	end
+
+	local function dl_mark(active)
+		local has_db = (type(db) == "userdata" or type(db) == "table")
+		if not has_db then return end
+		local k = "__better_dl_" .. K.DB_KEY
+		if active then
+			local now_ep = epoch_now()
+			pcall(function()
+				db[k] = tostring(now_ep)
+				local idx_s = db["__better_uc_ids"]
+				if type(idx_s) ~= "string" or idx_s == "" then
+					db["__better_uc_ids"] = K.DB_KEY
+				elseif not (("," .. idx_s .. ","):find("," .. K.DB_KEY .. ",", 1, true)) then
+					db["__better_uc_ids"] = idx_s .. "," .. K.DB_KEY
+				end
+			end)
+		else
+			pcall(function()
+				if db[k] ~= nil then db[k] = nil end
+			end)
+		end
+	end
+
+	local function any_other_downloading()
+		local has_db = (type(db) == "userdata" or type(db) == "table")
+		if not has_db then return false end
+		local now_ep = epoch_now()
+		local ids = { "invoker_pro", "tinker_pro", "arc_pro", "chen_pro", "meepo_pro", "techies_pro", "rubick_pro", "armlet_pro" }
+		local ok_idx, idx_s = pcall(function() return db["__better_uc_ids"] end)
+		if ok_idx and type(idx_s) == "string" and idx_s ~= "" then
+			for tok in idx_s:gmatch("[^,]+") do
+				if tok ~= "" then
+					ids[#ids + 1] = tok
+				end
+			end
+		end
+		local seen = {}
+		for i = 1, #ids do
+			local id = ids[i]
+			if id ~= K.DB_KEY and not seen[id] then
+				seen[id] = true
+				local ok_r, raw = pcall(function() return db["__better_dl_" .. id] end)
+				local ts = ok_r and tonumber(raw) or nil
+				if ts and math.abs(now_ep - ts) <= 15 then
+					return true
+				elseif ts and math.abs(now_ep - ts) > 30 then
+					pcall(function() db["__better_dl_" .. id] = nil end)
+				end
+			end
+		end
+		return false
+	end
+
+	local function stack_clear()
+		if type(_G) == "table" then
+			local reg = _G.__better_upd_cards
+			if type(reg) == "table" and reg[K.DB_KEY] ~= nil then
+				reg[K.DB_KEY] = nil
+			end
+		end
+		local has_db = (type(db) == "userdata" or type(db) == "table")
+		if has_db and (u._stack_db_at ~= 0) then
+			pcall(function()
+				if db["__better_uc_" .. K.DB_KEY] ~= nil then
+					db["__better_uc_" .. K.DB_KEY] = nil
+				end
+			end)
+		end
+		u._stack_db_at = 0
+		u._stack_db_h = 0
+		u._stack_op_ep = 0
+	end
+
+	local function stack_collect(clk)
+		local out, seen = {}, {}
+		local now_ep = epoch_now(clk)
+		local has_db = (type(db) == "userdata" or type(db) == "table")
+		if has_db then
+			local ids = { "invoker_pro", "tinker_pro", "arc_pro", "chen_pro", "meepo_pro", "techies_pro", "rubick_pro", "armlet_pro", K.DB_KEY }
+			local ok_idx, idx_s = pcall(function() return db["__better_uc_ids"] end)
+			if ok_idx and type(idx_s) == "string" and idx_s ~= "" then
+				for tok in idx_s:gmatch("[^,]+") do
+					if tok ~= "" then
+						ids[#ids + 1] = tok
+					end
+				end
+			end
+			for i = 1, #ids do
+				local id = ids[i]
+				if not seen[id] then
+					local ok_r, raw = pcall(function() return db["__better_uc_" .. id] end)
+					if ok_r and type(raw) == "string" and raw ~= "" then
+						local hs, os_s, ts_s = raw:match("^(%d+)|([%d%.]+)|(%d+)$")
+						local h_v, op_v, ts_v = tonumber(hs), tonumber(os_s), tonumber(ts_s)
+						if h_v and op_v and ts_v and math.abs(now_ep - ts_v) <= 3 then
+							seen[id] = true
+							out[#out + 1] = { id = id, h = h_v, opened_at = op_v }
+						elseif ts_v and math.abs(now_ep - ts_v) > 8 then
+							pcall(function() db["__better_uc_" .. id] = nil end)
+						end
+					end
+				end
+			end
+		end
+		local reg = type(_G) == "table" and _G.__better_upd_cards or nil
+		if type(reg) == "table" then
+			for k, v in pairs(reg) do
+				if type(v) == "table" and (clk - (v.ts or 0)) <= 0.45 then
+					if not seen[v.id] then
+						seen[v.id] = true
+						out[#out + 1] = { id = v.id, h = v.h or 260, opened_at = v.opened_at or 0 }
+					end
+				else
+					reg[k] = nil
+				end
+			end
+		end
+		table.sort(out, function(a, b)
+			if a.opened_at ~= b.opened_at then
+				return (a.opened_at or 0) < (b.opened_at or 0)
+			end
+			return tostring(a.id) < tostring(b.id)
+		end)
+		return out
+	end
+
+	local function stack_pos(w, h, scr, clk)
+		local now_ep = epoch_now(clk)
+		local op_ep = u._stack_op_ep
+		if not op_ep or op_ep <= 0 then
+			op_ep = now_ep
+			u._stack_op_ep = op_ep
+		end
+		if type(_G) == "table" then
+			if type(_G.__better_upd_cards) ~= "table" then
+				_G.__better_upd_cards = {}
+			end
+			_G.__better_upd_cards[K.DB_KEY] = { id = K.DB_KEY, w = w, h = h, opened_at = op_ep, ts = clk }
+		end
+		local has_db = (type(db) == "userdata" or type(db) == "table")
+		if has_db then
+			local h_i = math.floor(h)
+			if (clk - (u._stack_db_at or 0)) >= 0.45 or u._stack_db_h ~= h_i then
+				pcall(function()
+					if (u._stack_db_at or 0) == 0 then
+						local idx_s = db["__better_uc_ids"]
+						local cur_i = (type(idx_s) == "string") and idx_s or ""
+						if not ("," .. cur_i .. ","):find("," .. K.DB_KEY .. ",", 1, true) then
+							db["__better_uc_ids"] = (cur_i == "") and K.DB_KEY or (cur_i .. "," .. K.DB_KEY)
+						end
+					end
+					u._stack_db_at = clk
+					u._stack_db_h = h_i
+					db["__better_uc_" .. K.DB_KEY] = string.format("%d|%.2f|%d", h_i, op_ep, now_ep)
+				end)
+			end
+		end
+		local list = stack_collect(clk)
+		if #list == 0 then
+			return math.max(12, math.floor(scr.x - w - 20)), 64
+		end
+		local col = 0
+		local y_cur = 64
+		for i = 1, #list do
+			local it = list[i]
+			if it.id == K.DB_KEY then
+				if y_cur > 64 and (y_cur + h) > (scr.y - 24) then
+					col = col + 1
+					y_cur = 64
+				end
+				break
+			end
+			local ih = it.h or 260
+			if y_cur > 64 and (y_cur + ih) > (scr.y - 24) then
+				col = col + 1
+				y_cur = 64
+			end
+			y_cur = y_cur + ih + 12
+		end
+		local px = math.max(12, math.floor(scr.x - w - 20 - col * (w + 14)))
+		return px, y_cur
+	end
+
+	local function is_top_card(clk)
+		local list = stack_collect(clk)
+		if #list == 0 then return true end
+		return list[#list].id == K.DB_KEY
+	end
+
+	local function open_card(mode, manual)
+		if not manual and not in_lobby() then return end
+		u.card_generation = (u.card_generation or 0) + 1
+		u.card_open, u.card_manual = true, manual == true
+		u.card_mode = mode or "whatsnew"
+		u.card_opened_at = clk_now()
+		u.pressed, u.card_rect, u.btns = nil, nil, {}
+		u.scroll = 0
+		u.max_scroll = 0
+		u.sb_rect = nil
+		u.sb_drag = nil
+	end
+
+	local function stop_upd(st, reason, hint)
+		u.req_id = u.req_id + 1
+		if u.st == "downloading" then dl_mark(false) end
+		u.st, u.err, u.request_mode, u.reload_at = st, reason, nil, nil
+		u.pressed = nil
+		if reason and Log and type(Log.Write) == "function" then
+			pcall(Log.Write, "[" .. K.SCRIPT_TITLE .. "] update " .. st .. " " .. tostring(reason))
+		end
+		refresh_ui()
+		if hint then upd_hint(hint) end
+	end
+
+	local function schedule_reload(reason, delay)
+		u.pending_reload = true
+		u.ready_id = u.req_id
+		u.reload_reason = reason
+		u.reload_at = delay and (clk_now() + delay) or nil
+		u.reload_wait = false
+		refresh_ui()
+	end
+
+	local function mode_changed()
+		if not updGuard.owner() then return end
+		local mode = upd_mode()
+		if u.pending_reload and ((u.reload_reason ~= "dedup" and mode ~= 1) or (u.reload_reason == "dedup" and mode == 2)) then
+			u.reload_at, u.pressed = nil, nil
+			refresh_ui()
+		elseif u.request_mode ~= nil and not u.request_manual and mode ~= u.request_mode then
+			if not u.card_manual then
+				u.card_open = false
+				stack_clear()
+			end
+			stop_upd(u.pending_reload and "ready" or "idle", "mode_changed")
+		else
+			if mode ~= 1 and u.reload_reason ~= "dedup" then u.reload_at = nil end
+			refresh_ui()
+		end
+	end
+
+	local function req_valid(id)
+		if id ~= u.req_id or not updGuard.owner() then return false end
+		if not u.request_manual and (upd_mode() ~= u.request_mode or u.request_mode == 2) then
+			mode_changed()
+			return false
+		end
+		if not u.request_manual and not in_lobby() then
+			stop_upd("deferred", "not_lobby", nil)
+			return false
+		end
+		return true
+	end
+
+	local function install(target_ver, manual)
+		local mode = upd_mode()
+		if not updGuard.owner() or u.pending_reload or u.st == "downloading" then return end
+		if not manual and mode ~= 1 then return end
+		local target = parse_ver(target_ver)
+		if not target or target_ver ~= u.latest or ver_cmp(target, parse_ver(K.VERSION)) <= 0 then return end
+		if not manual and not in_lobby() then
+			stop_upd("deferred", "not_lobby", nil)
+			return
+		end
+		local path = script_path()
+		if not path then
+			stop_upd("nowrite", "no_scripts_dir", "failed")
+			return
+		end
+		u.req_id = u.req_id + 1
+		local my_id = u.req_id
+		u.request_manual, u.request_mode = manual == true, mode
+		u.st, u.err, u.busy_since = "downloading", nil, clk_now()
+		u._dl_hb_at = u.busy_since
+		dl_mark(true)
+		refresh_ui()
+		local urls = {}
+		for _, m in ipairs(K.UPD_MIRRORS) do
+			urls[#urls + 1] = mirror_url(m, target_ver, K.UPD_FILE)
+		end
+		local function permitted()
+			return req_valid(my_id) and u.st == "downloading" and u.latest == target_ver
+		end
+		fetch_urls(urls, 1, 15, function(body)
+			return validate_script(body, target_ver)
+		end, function(ok, body)
+			if not permitted() then return end
+			if not ok then
+				stop_upd("err", body or "download", "failed")
+				return
+			end
+			body = strip_bom(body)
+			local target_path = path
+			local orig_bytes = strip_bom(read_file(target_path))
+			local ran, wrote, why = pcall(write_file, target_path, body, permitted)
+			local verified = ran and wrote == true and read_file(target_path) == body
+			if not verified and permitted() and not (ran and why == "staged") then
+				local fname = (target_path and target_path:match("([^/]+)$")) or K.UPD_FILE
+				local rel_path = "scripts/" .. fname
+				if rel_path ~= target_path and path_safe(rel_path) then
+					local rel_before = read_file(rel_path)
+					local ran2, wrote2, why2 = pcall(write_file, rel_path, body, permitted)
+					if ran2 and wrote2 == true and read_file(rel_path) == body then
+						local after_target = read_file(target_path)
+						if after_target == body or (after_target == nil and orig_bytes == nil) then
+							path = rel_path
+							verified = true
+						else
+							local restored = false
+							if rel_before == nil then
+								if path_safe(rel_path) and os and type(os.remove) == "function" then
+									pcall(os.remove, rel_path)
+									restored = read_file(rel_path) == nil
+								end
+							elseif path_safe(rel_path) and os and type(os.rename) == "function"
+								and read_file(rel_path .. ".backup") == rel_before then
+								if os and type(os.remove) == "function" then
+									local ok_r, res_r = pcall(os.rename, rel_path .. ".backup", rel_path)
+									if not (ok_r and res_r) then
+										pcall(os.remove, rel_path)
+										ok_r, res_r = pcall(os.rename, rel_path .. ".backup", rel_path)
+									end
+									restored = ok_r and res_r == true and read_file(rel_path) == rel_before
+								end
+							end
+							if not restored and rel_before ~= nil and path_safe(rel_path) and io and type(io.open) == "function" then
+								local ok_or, fr = pcall(io.open, rel_path, "wb")
+								if ok_or and fr then
+									local ok_w, res_w = pcall(function() return fr:write(rel_before) end)
+									local ok_f, res_f = pcall(function() return fr:flush() end)
+									local ok_c, res_c = pcall(function() return fr:close() end)
+									restored = ok_w and res_w ~= nil and ok_f and res_f ~= false and ok_c and res_c ~= false
+										and read_file(rel_path) == rel_before
+								end
+							end
+							if not restored and Log and type(Log.Write) == "function" then
+								pcall(Log.Write, "[" .. K.SCRIPT_TITLE .. "] Failed to roll back fallback copy: " .. rel_path)
+							end
+							if path_safe(rel_path .. ".tmp") and os and type(os.remove) == "function" then
+								pcall(os.remove, rel_path .. ".tmp")
+							end
+							ran, wrote, why = true, false, "path_mismatch"
+						end
+					elseif ran2 and why2 == "staged" then
+						ran, wrote, why = ran2, wrote2, why2
+					end
+				end
+			end
+			if my_id ~= u.req_id or not updGuard.owner() then return end
+			if not verified then
+				local staged = ran and why == "staged"
+				stop_upd(staged and "staged" or "nowrite", tostring(ran and why or wrote),
+					staged and "staged" or "failed")
+				return
+			end
+			local path_low = path:lower()
+			local kept_name_low = (path:match("([^/]+)$") or K.UPD_FILE):lower()
+			local all_files = scan_files(true)
+			for i = 1, #all_files do
+				local f = all_files[i]
+				if f.path:lower() ~= path_low and (f.name or ""):lower() ~= kept_name_low and not f.is_canon then
+					local fb = strip_bom(read_file(f.path))
+					if fb ~= nil and (fb == body or (orig_bytes ~= nil and fb == orig_bytes)) then
+						if path_safe(f.path) and os and type(os.remove) == "function" then
+							pcall(os.remove, f.path)
+						end
+						if read_file(f.path) == nil and Log and type(Log.Write) == "function" then
+							pcall(Log.Write, "[" .. K.SCRIPT_TITLE .. "] Cleaned duplicate after update: " .. f.name)
+						end
+					elseif Log and type(Log.Write) == "function" then
+						pcall(Log.Write, "[" .. K.SCRIPT_TITLE .. "] Kept differing script copy after update: " .. f.name .. " (" .. f.ver .. ")")
+					end
+				end
+			end
+			dl_mark(false)
+			inventory = nil
+			kv_set("upd_post_ver", target_ver)
+			u.st = "ready"
+			local auto = not manual and upd_mode() == 1 and in_lobby()
+			if u.card_open then u.card_mode = "ready" end
+			schedule_reload("update", auto and 1.5 or nil)
+			if Render and type(Render.CenteredNotification) == "function" then
+				local key = auto and "ba_upd_toast_ready" or "ba_upd_toast_ready_manual"
+				pcall(Render.CenteredNotification, string.format(translate(key), target_ver), 5.0)
+			end
+		end, function() return not permitted() end)
+	end
+
+	local function reload(manual)
+		if not updGuard.owner() or not u.pending_reload or u.ready_id ~= u.req_id then return end
+		if not manual then
+			if u.reload_reason == "dedup" then
+				if upd_mode() == 2 then
+					u.reload_at = nil
+					return
+				end
+			elseif u.request_manual or u.request_mode ~= 1 or upd_mode() ~= 1 then
+				u.reload_at = nil
+				return
+			end
+		end
+		if not manual then
+			if not in_lobby() or any_other_downloading() then
+				u.reload_at = clk_now() + 1.0
+				return
+			end
+		elseif any_other_downloading() then
+			u.reload_at = nil
+			upd_hint("deferred")
+			return
+		end
+		if manual and drive.pending ~= nil then
+			u.reload_wait = true
+			u.reload_wait_since = clk_now()
+			upd_hint("deferred")
+			refresh_ui()
+			return
+		end
+		if u.reload_reason == "dedup" and os and type(os.time) == "function" then
+			local now_ts = epoch_now()
+			if now_ts > 0 then kv_set("dup_reload_at", now_ts) end
+		end
+		local prev_reason = u.reload_reason
+		u.reload_at, u.pending_reload, u.card_open = nil, false, false
+		u.ready_id, u.reload_reason, u.reload_wait = nil, nil, false
+		stack_clear()
+		refresh_ui()
+		local ok, result = false, false
+		if Engine and type(Engine.ReloadScriptSystem) == "function" then
+			ok, result = pcall(Engine.ReloadScriptSystem)
+		end
+		if (not ok or result == false) and updGuard.owner() then
+			u.pending_reload, u.ready_id, u.reload_reason = true, u.req_id, prev_reason
+			u.reload_at, u.reload_wait = nil, false
+			upd_hint("reload")
+			refresh_ui()
+		end
+	end
+
+	local function dedup_on_load(force)
+		if not updGuard.owner() then return end
+		updGuard.loaded()
+		local removed, locked, need_reload = consolidate_files(force)
+		local warn_n = (inventory and inventory.extras or locked) or 0
+		u.dup_warn = (warn_n > 0) and warn_n or nil
+		u.conflict = (locked > 0)
+		if locked > 0 and Render and type(Render.CenteredNotification) == "function" then
+			pcall(Render.CenteredNotification, string.format(translate("ba_upd_toast_dedup_lock"), locked), 9.0)
+		end
+		if removed > 0 then
+			if need_reload then
+				kv_set("dup_cleaned", tostring(removed))
+				local now_ts = epoch_now()
+				local last_ts = tonumber(kv_get("dup_reload_at", 0)) or 0
+				if now_ts == 0 or (now_ts - last_ts) >= 60 then
+					schedule_reload("dedup", upd_mode() ~= 2 and 1.0 or nil)
+				elseif Render and type(Render.CenteredNotification) == "function" then
+					pcall(Render.CenteredNotification, string.format(translate("ba_upd_toast_dedup"), removed), 7.0)
+				end
+			elseif Render and type(Render.CenteredNotification) == "function" then
+				pcall(Render.CenteredNotification, string.format(translate("ba_upd_toast_dedup"), removed), 7.0)
+			end
+		end
+		local prev_cleaned = tonumber(kv_get("dup_cleaned", "")) or 0
+		if prev_cleaned > 0 and not (u.pending_reload and u.reload_reason == "dedup") then
+			kv_set("dup_cleaned", nil)
+			if Render and type(Render.CenteredNotification) == "function" then
+				pcall(Render.CenteredNotification, string.format(translate("ba_upd_toast_dedup"), prev_cleaned), 7.0)
+			end
+		end
+	end
+
+	local function check(manual)
+		local mode = upd_mode()
+		if not updGuard.owner() or u.st == "downloading" or u.st == "checking" or u.pending_reload then return end
+		if not manual and not in_lobby() then return end
+		if not manual and (mode == 2 or u.st == "staged") then return end
+		if type(K.UPD_MIRRORS) ~= "table" or #K.UPD_MIRRORS == 0 then return end
+		if manual and (u.dup_warn or u.st == "nowrite") then dedup_on_load(true) end
+		if u.pending_reload then return end
+		u.req_id = u.req_id + 1
+		local my_id = u.req_id
+		u.request_manual, u.request_mode = manual == true, mode
+		u.st, u.err, u.busy_since, u.checked_latest = "checking", nil, clk_now(), false
+		if u.card_mode == "avail" then
+			u.card_open, u.pressed = false, nil
+			stack_clear()
+		end
+		refresh_ui()
+		local urls = {}
+		for _, m in ipairs(K.UPD_MIRRORS) do
+			urls[#urls + 1] = mirror_url(m, "main", K.UPD_VER_FILE)
+		end
+		local function stale() return not req_valid(my_id) end
+		fetch_urls(urls, 1, 6, function(body)
+			return parse_ver(body) ~= nil and not body:find("<")
+		end, function(ok, body)
+			if stale() or u.st ~= "checking" then return end
+			local rv_t = ok and parse_ver(body)
+			local cv_t = parse_ver(K.VERSION)
+			if not rv_t or not cv_t then
+				stop_upd("err", body or "version", manual and "failed" or nil)
+				return
+			end
+			local rv = string.format("v%d.%d.%d", rv_t[1], rv_t[2], rv_t[3])
+			if ver_cmp(rv_t, cv_t) <= 0 then
+				u.checked_latest, u.st, u.latest = true, "idle", nil
+				refresh_ui()
+				if manual and Render and type(Render.CenteredNotification) == "function" then
+					pcall(Render.CenteredNotification, string.format(translate("ba_upd_toast_latest"), K.VERSION), 4.0)
+				end
+				return
+			end
+			local function skipped()
+				return not manual and mode == 0 and rv == tostring(kv_get("upd_skip_ver", ""))
+			end
+			if skipped() then
+				u.st, u.latest = "idle", nil
+				refresh_ui()
+				return
+			end
+			u.latest, u.remote_notes = rv, nil
+			if not manual and mode == 1 then
+				install(rv, false)
+				return
+			end
+			u.st = "avail"
+			refresh_ui()
+			fetch_changelog(rv, function(notes)
+				if stale() or skipped() or u.st ~= "avail" then return end
+				u.remote_notes = notes
+				if manual or u.auto_shown ~= rv then
+					u.auto_shown = rv
+					open_card("avail", manual)
+				elseif u.notified ~= rv then
+					u.notified = rv
+					if Render and type(Render.CenteredNotification) == "function" then
+						pcall(Render.CenteredNotification, string.format(translate("ba_upd_toast_avail"), rv), 6.0)
+					end
+				end
+			end, stale)
+		end, stale)
+	end
+
+	local function ensure_render()
+		if not R.font_b or R.font_b == 0 then
+			local flag = Enum.FontCreate and Enum.FontCreate.FONTFLAG_ANTIALIAS or 0
+			local bold_w = Enum.FontWeight and Enum.FontWeight.BOLD or 700
+			local norm_w = Enum.FontWeight and Enum.FontWeight.NORMAL or 400
+			local fb = Render.LoadFont("Inter", flag, bold_w)
+			if not fb or fb == 0 then fb = Render.LoadFont("Segoe UI", flag, bold_w) end
+			local fn = Render.LoadFont("Inter", flag, norm_w)
+			if not fn or fn == 0 then fn = Render.LoadFont("Segoe UI", flag, norm_w) end
+			R.font_b, R.font_n = fb, fn
+		end
+	end
+
+	local function img(path)
+		if not path or not Render.LoadImage then return nil end
+		local h = R.imgs[path]
+		if h == nil then
+			h = Render.LoadImage(path)
+			R.imgs[path] = h
+		end
+		return h
+	end
+
+	local function text_size(font, sz, txt)
+		local k = (font == R.font_b and "b:" or "n:") .. tostring(sz) .. ":" .. tostring(txt)
+		local v = R.tsz_cache[k]
+		if v then return v end
+		if R.tsz_count > 512 then
+			R.tsz_cache = {}
+			R.tsz_count = 0
+		end
+		v = Render.TextSize(font, sz, txt)
+		R.tsz_cache[k] = v
+		R.tsz_count = R.tsz_count + 1
+		return v
+	end
+
+	local function primary_color(clk)
+		if R.accent and clk - R.accent_at < 0.5 then
+			return R.accent
+		end
+		R.accent_at = clk
+		if Menu and Menu.Style then
+			local ok, c = pcall(Menu.Style, "primary")
+			if ok and c then
+				R.accent = c
+				return c
+			end
+		end
+		R.accent = Color(255, 78, 165, 255)
+		return R.accent
+	end
+
+	local function wrap_lines(font, fsz, text, max_w)
+		local lines = {}
+		local cur = ""
+		for word in tostring(text or ""):gmatch("%S+") do
+			local cand = (cur == "") and word or (cur .. " " .. word)
+			if cur ~= "" and Render.TextSize(font, fsz, cand).x > max_w then
+				lines[#lines + 1] = cur
+				cur = word
+			else
+				cur = cand
+			end
+		end
+		if cur ~= "" then lines[#lines + 1] = cur end
+		if #lines == 0 then lines[1] = "" end
+		return lines
+	end
+
+	local function notes_for_card()
+		local is_ru = (localization.GetLanguage() == "ru")
+		if u.card_mode == "avail" or u.card_mode == "downloading" or u.card_mode == "ready" then
+			if u.remote_notes then
+				local list = is_ru and u.remote_notes.ru or u.remote_notes.en
+				if list and #list > 0 then return list end
+			end
+			return { translate("ba_upd_card_fallback") }
+		end
+		local local_list = is_ru and K.CHANGELOG.ru or K.CHANGELOG.en
+		if local_list and #local_list > 0 then return local_list end
+		return K.CHANGELOG.en or { translate("ba_upd_card_fallback") }
+	end
+
+	local function sections_for_card()
+		if u.card_mode == "avail" or u.card_mode == "downloading" or u.card_mode == "ready" then
+			return { { ver = tostring(u.latest or K.VERSION), items = notes_for_card() } }
+		end
+		local is_ru = (localization.GetLanguage() == "ru")
+		local hist = K.CHANGELOG_HISTORY
+		if type(hist) == "table" and #hist > 0 then
+			local out = {}
+			for i = 1, #hist do
+				local e = hist[i]
+				local list = (is_ru and e.ru or e.en) or e.en
+				if list and #list > 0 then
+					out[#out + 1] = { ver = e.ver, items = list }
+				end
+			end
+			if #out > 0 then return out end
+		end
+		return { { ver = K.VERSION, items = notes_for_card() } }
+	end
+
+	local function get_layout(text_w)
+		local lang = localization.GetLanguage()
+		local c = u.layout_cache
+		if c
+			and c.mode == u.card_mode
+			and c.latest == u.latest
+			and c.notes == u.remote_notes
+			and c.lang == lang
+			and c.text_w == text_w
+			and c.font_n == R.font_n
+			and c.font_b == R.font_b
+		then
+			return c
+		end
+		local sections = sections_for_card()
+		local multi_ver = (#sections > 1)
+		local wrapped_secs = {}
+		local y = 0
+		for s_i = 1, #sections do
+			local sec = sections[s_i]
+			local s_items = sec.items or {}
+			local sy0 = y
+			local v_lbl = tostring(sec.ver or "")
+			local vpw = 0
+			if multi_ver then
+				vpw = Render.TextSize(R.font_b, 11, v_lbl).x + 12
+				y = y + 24
+			end
+			local w_bullets = {}
+			for b_i = 1, #s_items do
+				local lines = wrap_lines(R.font_n, 13, s_items[b_i], text_w)
+				local bh = #lines * 17
+				local by0 = y
+				w_bullets[#w_bullets + 1] = { lines = lines, bh = bh, y0 = by0, y1 = by0 + bh }
+				y = y + bh + 6
+			end
+			if multi_ver and s_i < #sections then
+				y = y + 8
+			end
+			wrapped_secs[#wrapped_secs + 1] = { ver = v_lbl, vpw = vpw, y0 = sy0, y1 = y, bullets = w_bullets }
+		end
+		c = {
+			mode = u.card_mode,
+			latest = u.latest,
+			notes = u.remote_notes,
+			lang = lang,
+			text_w = text_w,
+			font_n = R.font_n,
+			font_b = R.font_b,
+			multi_ver = multi_ver,
+			content_h = y,
+			sections = wrapped_secs,
+		}
+		u.layout_cache = c
+		return c
+	end
+
+	local function draw_btn(id, bx, by, bw, bh, label, accent_fill, e, ac)
+		local hov = Input.IsCursorInRect(bx, by, bw, bh)
+		u.btns[#u.btns + 1] = { id = id, x = bx, y = by, w = bw, h = bh }
+		local bg, bdr, txt
+		if accent_fill == "primary" then
+			local boost = hov and 18 or 0
+			bg = Color(math.min(255, ac.r + boost), math.min(255, ac.g + boost), math.min(255, ac.b + boost), math.floor((hov and 245 or 220) * e))
+			bdr = Color(math.min(255, ac.r + 25), math.min(255, ac.g + 25), math.min(255, ac.b + 25), math.floor(235 * e))
+			txt = Color(255, 255, 255, math.floor(255 * e))
+		elseif accent_fill == "soft" then
+			bg = Color(255, 255, 255, math.floor((hov and 26 or 14) * e))
+			bdr = Color(255, 255, 255, math.floor((hov and 48 or 24) * e))
+			txt = Color(230, 234, 242, math.floor(245 * e))
+		else
+			bg = Color(255, 255, 255, math.floor((hov and 16 or 6) * e))
+			bdr = Color(255, 255, 255, math.floor((hov and 30 or 12) * e))
+			txt = Color(175, 182, 196, math.floor((hov and 245 or 200) * e))
+		end
+		Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), bg, 6, Enum.DrawFlags.RoundCornersAll)
+		Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), bdr, 6, Enum.DrawFlags.RoundCornersAll, 1)
+		local tsz = text_size(R.font_b, 12, label)
+		Render.Text(R.font_b, 12, label, Vec2(bx + math.floor((bw - tsz.x) * 0.5), by + math.floor((bh - tsz.y) * 0.5)), txt)
+	end
+
+	local function draw_card()
+		if not u.card_open then
+			stack_clear()
+			if u.card_rect ~= nil then
+				u.card_rect = nil
+				u.btns = {}
+				u.sb_rect = nil
+				u.sb_drag = nil
+			end
+			return
+		end
+		if (not u.card_manual or u.card_mode == "done") and not in_lobby() then
+			u.card_open = false
+			u.pressed = nil
+			stack_clear()
+			u.card_rect = nil
+			u.btns = {}
+			u.sb_rect = nil
+			u.sb_drag = nil
+			return
+		end
+		ensure_render()
+		local scr = Render.ScreenSize()
+		if not scr or scr.x < 1 or scr.y < 1 then return end
+		local clk = clk_now()
+		local ac = primary_color(clk)
+		local t = clamp((clk - (u.card_opened_at or clk)) / 0.18, 0, 1)
+		local inv_t = 1 - t
+		local e = 1 - inv_t * inv_t * inv_t
+
+		local w = 368
+		local pad = 16
+		local text_w = w - pad * 2 - 26
+		local layout = get_layout(text_w)
+		local wrapped_secs = layout.sections
+		local multi_ver = layout.multi_ver
+		local content_h = layout.content_h
+		local max_view_h = math.max(150, math.min(310, math.floor(scr.y * 0.42)))
+		local view_h = math.min(content_h, max_view_h)
+		u.max_scroll = math.max(0, content_h - view_h)
+		u.scroll = clamp(u.scroll or 0, 0, u.max_scroll)
+
+		local is_dl = (u.st == "downloading")
+		local is_ready = u.pending_reload == true
+		local is_avail = u.card_mode == "avail" and not is_ready and u.st ~= "staged"
+		local failure_key = (u.st == "staged" and "ba_upd_st_staged")
+			or (u.st == "deferred" and "ba_upd_st_deferred")
+			or ((u.st == "nowrite" or u.st == "err") and "ba_upd_st_failed")
+		local extra_h = (is_dl or is_ready or failure_key) and 28 or 0
+		local header_h = 46
+		local footer_h = 30
+		local h = pad + header_h + 10 + view_h + extra_h + 10 + footer_h + pad
+
+		local px_s, py_s = stack_pos(w, h, scr, clk)
+		local px = px_s
+		local py = math.floor(py_s + (1 - e) * 8)
+		u.card_rect = { x = px, y = py, w = w, h = h }
+		u.btns = {}
+
+		Render.FilledRect(Vec2(px - 2, py + 3), Vec2(px + w + 2, py + h + 5), Color(0, 0, 0, math.floor(110 * e)), 12, Enum.DrawFlags.RoundCornersAll)
+		Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(15, 16, 20, math.floor(244 * e)), 10, Enum.DrawFlags.RoundCornersAll)
+		Render.Rect(Vec2(px, py), Vec2(px + w, py + h), Color(255, 255, 255, math.floor(26 * e)), 10, Enum.DrawFlags.RoundCornersAll, 1)
+
+		local ih = img(K.ICON_PATH)
+		local ix = px + pad
+		local iy = py + pad + 2
+		if type(ih) == "number" and ih > 0 and Render.Image then
+			Render.Image(ih, Vec2(ix, iy), Vec2(24, 24), Color(255, 255, 255, math.floor(255 * e)), 5, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+		end
+
+		local tx = ix + 34
+		Render.Text(R.font_b, 14, translate("ba_upd_card_title"), Vec2(tx, py + pad - 1), Color(242, 244, 248, math.floor(255 * e)))
+		local sub_key = "ba_upd_card_sub_cur"
+		if u.card_mode == "done" or is_ready then
+			sub_key = "ba_upd_card_sub_done"
+		elseif is_avail then
+			sub_key = "ba_upd_card_sub_avail"
+		end
+		Render.Text(R.font_n, 12, translate(sub_key), Vec2(tx, py + pad + 17), Color(158, 165, 178, math.floor(230 * e)))
+
+		local pill_text = K.VERSION
+		local pill_col = Color(ac.r, ac.g, ac.b, math.floor(225 * e))
+		local pill_bg = Color(ac.r, ac.g, ac.b, math.floor(38 * e))
+		if is_avail or is_dl then
+			pill_text = K.VERSION .. " -> " .. tostring(u.latest or K.VERSION)
+		elseif is_ready or u.card_mode == "done" then
+			pill_text = tostring(u.latest or K.VERSION)
+			pill_col = Color(94, 224, 140, math.floor(245 * e))
+			pill_bg = Color(94, 224, 140, math.floor(36 * e))
+		end
+		local psz = text_size(R.font_b, 11, pill_text)
+		local pw = psz.x + 14
+		local ph = 20
+		local cx = px + w - pad - 20
+		local cy = py + pad + 1
+		local pbx = cx - pw - 8
+		local pby = cy + 1
+		Render.FilledRect(Vec2(pbx, pby), Vec2(pbx + pw, pby + ph), pill_bg, 5, Enum.DrawFlags.RoundCornersAll)
+		Render.Text(R.font_b, 11, pill_text, Vec2(pbx + 7, pby + 3), pill_col)
+
+		local xhov = Input.IsCursorInRect(cx, cy, 20, 20)
+		u.btns[#u.btns + 1] = { id = "close", x = cx, y = cy, w = 20, h = 20 }
+		Render.FilledRect(Vec2(cx, cy), Vec2(cx + 20, cy + 20), Color(255, 255, 255, math.floor((xhov and 30 or 12) * e)), 5, Enum.DrawFlags.RoundCornersAll)
+		Render.Text(R.font_b, 11, "X", Vec2(cx + 6, cy + 3), Color(210, 215, 224, math.floor((xhov and 255 or 200) * e)))
+
+		local div_y = py + pad + header_h
+		Render.FilledRect(Vec2(px + pad, div_y), Vec2(px + w - pad, div_y + 1), Color(255, 255, 255, math.floor(16 * e)))
+
+		local body_top = div_y + 10
+		local body_bot = body_top + view_h
+		if (u.max_scroll or 0) > 0 and content_h > 0 then
+			local trk_x = px + w - 12
+			local trk_y0 = body_top + 2
+			local trk_h = math.max(24, view_h - 4)
+			local th_h = math.max(24, math.floor(trk_h * (view_h / content_h)))
+			local travel = math.max(1, trk_h - th_h)
+			if u.sb_drag then
+				if Input.IsKeyDown(Enum.ButtonCode.KEY_MOUSE1, true) then
+					local _, cur_my = Input.GetCursorPos()
+					local new_ty = clamp(cur_my - (u.sb_drag.grab or 0), trk_y0, trk_y0 + travel)
+					u.scroll = clamp(((new_ty - trk_y0) / travel) * u.max_scroll, 0, u.max_scroll)
+				else
+					u.sb_drag = nil
+				end
+			end
+			local th_y = trk_y0 + math.floor(travel * ((u.scroll or 0) / u.max_scroll))
+			u.sb_rect = {
+				x = trk_x - 8,
+				y = trk_y0 - 4,
+				w = 20,
+				h = trk_h + 8,
+				trk_x = trk_x,
+				trk_y0 = trk_y0,
+				trk_h = trk_h,
+				th_y = th_y,
+				th_h = th_h,
+				travel = travel,
+			}
+		else
+			u.sb_rect = nil
+			u.sb_drag = nil
+		end
+		local scroll_px = math.floor(u.scroll or 0)
+		local base_y = body_top - scroll_px
+		local vis_top = scroll_px - 24
+		local vis_bot = scroll_px + view_h + 24
+		local col_cur_bg = Color(ac.r, ac.g, ac.b, math.floor(38 * e))
+		local col_cur_fg = Color(ac.r, ac.g, ac.b, math.floor(240 * e))
+		local col_old_bg = Color(255, 255, 255, math.floor(16 * e))
+		local col_old_fg = Color(175, 182, 196, math.floor(225 * e))
+		local col_rule = Color(255, 255, 255, math.floor(14 * e))
+		local col_dot = Color(ac.r, ac.g, ac.b, math.floor(235 * e))
+		local col_txt = Color(224, 228, 236, math.floor(245 * e))
+		local clipped = Render.PushClip and Render.PopClip
+		if clipped then Render.PushClip(Vec2(px + pad, body_top), Vec2(px + w - pad, body_bot), false) end
+		for s_i = 1, #wrapped_secs do
+			local sec = wrapped_secs[s_i]
+			if sec.y0 > vis_bot then break end
+			if sec.y1 >= vis_top then
+				if multi_ver then
+					local sy = base_y + sec.y0
+					if sy + 20 >= body_top and sy <= body_bot then
+						local vpw = sec.vpw
+						local is_cur_v = (s_i == 1)
+						Render.FilledRect(Vec2(px + pad, sy), Vec2(px + pad + vpw, sy + 18), is_cur_v and col_cur_bg or col_old_bg, 4, Enum.DrawFlags.RoundCornersAll)
+						Render.Text(R.font_b, 11, sec.ver, Vec2(px + pad + 6, sy + 2), is_cur_v and col_cur_fg or col_old_fg)
+						Render.FilledRect(Vec2(px + pad + vpw + 8, sy + 9), Vec2(px + w - pad - 10, sy + 10), col_rule)
+					end
+				end
+				local w_bullets = sec.bullets
+				for b_i = 1, #w_bullets do
+					local b = w_bullets[b_i]
+					if b.y0 > vis_bot then break end
+					if b.y1 >= vis_top then
+						local by = base_y + b.y0
+						if Render.FilledCircle then
+							Render.FilledCircle(Vec2(px + pad + 4, by + 8), 2.5, col_dot)
+						else
+							Render.FilledRect(Vec2(px + pad + 2, by + 6), Vec2(px + pad + 7, by + 11), col_dot, 2, Enum.DrawFlags.RoundCornersAll)
+						end
+						local lines = b.lines
+						for j = 1, #lines do
+							local ly = by + (j - 1) * 17
+							if ly + 17 >= body_top and ly <= body_bot then
+								Render.Text(R.font_n, 13, lines[j], Vec2(px + pad + 14, ly), col_txt)
+							end
+						end
+					end
+				end
+			end
+		end
+		if clipped then Render.PopClip() end
+
+		if u.sb_rect then
+			local sb = u.sb_rect
+			local sb_hov = (u.sb_drag ~= nil) or Input.IsCursorInRect(sb.x, sb.y, sb.w, sb.h)
+			Render.FilledRect(Vec2(sb.trk_x, sb.trk_y0), Vec2(sb.trk_x + 6, sb.trk_y0 + sb.trk_h), Color(255, 255, 255, math.floor((sb_hov and 28 or 18) * e)), 3, Enum.DrawFlags.RoundCornersAll)
+			Render.FilledRect(Vec2(sb.trk_x, sb.th_y), Vec2(sb.trk_x + 6, sb.th_y + sb.th_h), Color(ac.r, ac.g, ac.b, math.floor((sb_hov and 245 or 185) * e)), 3, Enum.DrawFlags.RoundCornersAll)
+		end
+
+		local fy_base = body_bot
+		if is_dl then
+			Render.Text(R.font_n, 12, translate("ba_upd_card_dl"), Vec2(px + pad, fy_base), Color(180, 186, 198, math.floor(240 * e)))
+			local bar_y = fy_base + 17
+			local bar_w = w - pad * 2
+			Render.FilledRect(Vec2(px + pad, bar_y), Vec2(px + pad + bar_w, bar_y + 4), Color(255, 255, 255, math.floor(20 * e)), 2, Enum.DrawFlags.RoundCornersAll)
+			local seg_w = math.floor(bar_w * 0.35)
+			local travel = bar_w - seg_w
+			local phase = (clk * 1.4) % 1
+			local sx = px + pad + math.floor(travel * phase)
+			Render.FilledRect(Vec2(sx, bar_y), Vec2(sx + seg_w, bar_y + 4), Color(ac.r, ac.g, ac.b, math.floor(235 * e)), 2, Enum.DrawFlags.RoundCornersAll)
+		elseif is_ready then
+			Render.Text(R.font_n, 12, translate("ba_upd_card_ready"), Vec2(px + pad, fy_base + 4), Color(94, 224, 140, math.floor(245 * e)))
+		elseif failure_key then
+			local msg = translate(failure_key)
+			if (u.st == "nowrite" or u.st == "err") and u.err then
+				local code = tostring(u.err):gsub("[%r\n]+", " "):sub(1, 28)
+				if code ~= "" then msg = msg .. " (" .. code .. ")" end
+			end
+			Render.Text(R.font_n, 12, msg, Vec2(px + pad, fy_base + 4), Color(255, 183, 96, math.floor(245 * e)))
+		end
+
+		local fy = py + h - pad - footer_h
+		local inner_w = w - pad * 2
+		if is_ready then
+			local bw1 = math.floor((inner_w - 8) * 0.6)
+			local bw2 = inner_w - 8 - bw1
+			draw_btn("reload", px + pad, fy, bw1, footer_h, translate("ba_upd_btn_reload"), "primary", e, ac)
+			draw_btn("later", px + pad + bw1 + 8, fy, bw2, footer_h, translate("ba_upd_btn_later"), "soft", e, ac)
+		elseif is_dl then
+			draw_btn("later", px + pad, fy, inner_w, footer_h, translate("ba_upd_btn_later"), "soft", e, ac)
+		elseif is_avail then
+			local gap = 6
+			local bw3 = math.floor((inner_w - gap * 2) * 0.30)
+			local bw2 = math.floor((inner_w - gap * 2) * 0.28)
+			local bw1 = inner_w - gap * 2 - bw2 - bw3
+			draw_btn("update", px + pad, fy, bw1, footer_h, translate("ba_upd_btn_update"), "primary", e, ac)
+			draw_btn("later", px + pad + bw1 + gap, fy, bw2, footer_h, translate("ba_upd_btn_later"), "soft", e, ac)
+			draw_btn("skip", px + pad + bw1 + gap + bw2 + gap, fy, bw3, footer_h, translate("ba_upd_btn_skip"), "ghost", e, ac)
+		else
+			draw_btn("ok", px + pad, fy, inner_w, footer_h, translate("ba_upd_btn_ok"), "soft", e, ac)
+		end
+	end
+
+	local function button_at(mx, my)
+		for _, b in ipairs(u.btns) do
+			if mx >= b.x and mx <= b.x + b.w and my >= b.y and my <= b.y + b.h then
+				return b.id
+			end
+		end
+	end
+
+	local function on_key(data)
+		if not data then return true end
+		if u.card_open and (not u.card_manual or u.card_mode == "done") and not in_lobby() then
+			u.card_open, u.pressed, u.sb_drag, u.card_rect = false, nil, nil, nil
+			stack_clear()
+		end
+		if not u.card_open then
+			if u.mouse_down and data.key == Enum.ButtonCode.KEY_MOUSE1 and data.event == Enum.EKeyEvent.EKeyEvent_KEY_UP then
+				u.mouse_down, u.sb_drag, u.pressed = false, nil, nil
+				return false
+			end
+			return true
+		end
+		local esc = Enum.ButtonCode.KEY_ESCAPE
+		if esc and data.key == esc and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN then
+			if not is_top_card(clk_now()) then
+				return true
+			end
+			u.reload_at, u.pressed, u.mouse_down, u.card_open, u.sb_drag = nil, nil, false, false, nil
+			stack_clear()
+			return false
+		end
+		local mx, my = Input.GetCursorPos()
+		local r = u.card_rect
+		local inside = r and mx >= r.x and mx <= r.x + r.w and my >= r.y and my <= r.y + r.h
+		local is_scroll_up = (Enum.EKeyEvent.EKeyEvent_SCROLL_UP and data.event == Enum.EKeyEvent.EKeyEvent_SCROLL_UP)
+			or (Enum.ButtonCode.KEY_MWHEELUP and data.key == Enum.ButtonCode.KEY_MWHEELUP and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN)
+		local is_scroll_down = (Enum.EKeyEvent.EKeyEvent_SCROLL_DOWN and data.event == Enum.EKeyEvent.EKeyEvent_SCROLL_DOWN)
+			or (Enum.ButtonCode.KEY_MWHEELDOWN and data.key == Enum.ButtonCode.KEY_MWHEELDOWN and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN)
+		if (is_scroll_up or is_scroll_down) and inside then
+			if (u.max_scroll or 0) > 0 then
+				u.scroll = clamp((u.scroll or 0) + (is_scroll_up and -42 or 42), 0, u.max_scroll)
+			end
+			return false
+		end
+		local not_in_game = not (Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame())
+		if data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN and (u.max_scroll or 0) > 0 and (inside or (not_in_game and is_top_card(clk_now()))) then
+			local kup = Enum.ButtonCode.KEY_UP
+			local kdown = Enum.ButtonCode.KEY_DOWN
+			local kpgup = Enum.ButtonCode.KEY_PAGEUP
+			local kpgdn = Enum.ButtonCode.KEY_PAGEDOWN
+			if (kup and data.key == kup) or (kdown and data.key == kdown)
+				or (kpgup and data.key == kpgup) or (kpgdn and data.key == kpgdn) then
+				local kstep = (kup and data.key == kup) and -34
+					or (kdown and data.key == kdown) and 34
+					or (kpgup and data.key == kpgup) and -140
+					or 140
+				u.scroll = clamp((u.scroll or 0) + kstep, 0, u.max_scroll)
+				return false
+			end
+		end
+		if data.key ~= Enum.ButtonCode.KEY_MOUSE1 then
+			return true
+		end
+		if data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN then
+			if u.mouse_down then return false end
+			u.pressed = nil
+			local sb = u.sb_rect
+			if sb and (u.max_scroll or 0) > 0 and mx >= sb.x and mx <= sb.x + sb.w and my >= sb.y and my <= sb.y + sb.h then
+				if my >= sb.th_y and my <= sb.th_y + sb.th_h then
+					u.sb_drag = { grab = my - sb.th_y }
+				else
+					local new_ty = clamp(my - sb.th_h * 0.5, sb.trk_y0, sb.trk_y0 + sb.travel)
+					u.scroll = clamp(((new_ty - sb.trk_y0) / sb.travel) * u.max_scroll, 0, u.max_scroll)
+					u.sb_drag = { grab = sb.th_h * 0.5 }
+				end
+				u.mouse_down = true
+				return false
+			end
+			if inside then
+				u.mouse_down = true
+				local id = button_at(mx, my)
+				if id then
+					u.pressed = {
+						id = id,
+						gen = u.card_generation,
+						mode = u.card_mode,
+						st = u.st,
+						req = u.req_id,
+						ver = u.latest,
+						policy = upd_mode(),
+						lobby = in_lobby(),
+					}
+				end
+				return false
+			end
+			return true
+		elseif data.event == Enum.EKeyEvent.EKeyEvent_KEY_UP then
+			if not u.mouse_down then return true end
+			local p = u.pressed
+			u.mouse_down, u.pressed, u.sb_drag = false, nil, nil
+			if not p or not inside or p.id ~= button_at(mx, my)
+				or p.gen ~= u.card_generation or p.mode ~= u.card_mode or p.st ~= u.st
+				or p.req ~= u.req_id or p.ver ~= u.latest or p.policy ~= upd_mode() then
+				return false
+			end
+			if p.id == "close" or p.id == "later" or p.id == "ok" or p.id == "skip" then
+				if p.id == "skip" and u.latest then kv_set("upd_skip_ver", u.latest) end
+				u.reload_at, u.card_open = nil, false
+				stack_clear()
+			elseif p.id == "update" and u.latest then
+				install(u.latest, true)
+			elseif p.id == "reload" then
+				reload(true)
+			end
+			return false
+		end
+		return true
+	end
+
+	local function tick()
+		if not updGuard.owner() then return end
+		local clk = clk_now()
+		if u.reload_wait then
+			if not u.pending_reload or u.ready_id ~= u.req_id then
+				u.reload_wait = false
+			elseif drive.pending == nil then
+				u.reload_wait = false
+				reload(true)
+				return
+			elseif clk - (u.reload_wait_since or clk) > 2.0 then
+				u.reload_wait = false
+				upd_hint("reload")
+				refresh_ui()
+			end
+		end
+		if clk - (u.last_tick or 0) < 0.05 then return end
+		u.last_tick = clk
+		local mode = upd_mode()
+		if u.last_mode ~= mode then
+			mode_changed()
+		elseif u.last_lang ~= localization.GetLanguage() then
+			refresh_ui()
+		end
+		local lobby = in_lobby()
+		if u.st == "downloading" or u.st == "checking" then
+			if not req_valid(u.req_id) then return end
+			if clk - u.busy_since > (u.st == "downloading" and 125 or 30) then
+				stop_upd("err", "timeout", u.request_manual and "failed" or nil)
+			elseif u.st == "downloading" and clk - u._dl_hb_at >= 1.5 then
+				u._dl_hb_at = clk
+				dl_mark(true)
+			end
+		end
+		if not lobby then return end
+		if not u.post_checked then
+			u.post_checked = true
+			if tostring(kv_get("upd_post_ver", "")) == K.VERSION then
+				kv_set("upd_post_ver", nil)
+				open_card("done")
+			end
+		end
+		if u.pending_reload and u.reload_at and clk >= u.reload_at then
+			reload(false)
+			return
+		end
+		if mode == 2 or u.pending_reload or u.card_open then return end
+		if (u.first and clk - u.start_clock >= 2.0) or (not u.first and clk >= u.next_tick) then
+			u.first, u.next_tick = false, clk + K.UPD_CHECK_SEC
+			check(false)
+		end
+	end
+
+	local function on_scripts_loaded()
+		dedup_on_load(false)
+		refresh_ui()
+	end
+
+	if ui_upd.mode then ui_upd.mode:SetCallback(mode_changed) end
+	if ui_upd.check then
+		ui_upd.check:SetCallback(function()
+			check(true)
+		end)
+	end
+	if ui_upd.changelog then
+		ui_upd.changelog:SetCallback(function()
+			if u.card_open then
+				u.card_open = false
+				stack_clear()
+				return
+			end
+			local mode = u.pending_reload and "ready" or ((u.st == "avail") and "avail" or "whatsnew")
+			open_card(mode, true)
+		end)
+	end
+	if ui_upd.reload then
+		ui_upd.reload:SetCallback(function() reload(true) end)
+	end
+
+	return {
+		claim = updGuard.claim,
+		owner = updGuard.owner,
+		tick = tick,
+		drawCard = draw_card,
+		onKey = on_key,
+		onScriptsLoaded = on_scripts_loaded,
+		check = check,
+		install = install,
+		reload = reload,
+		openCard = open_card,
+		refreshUI = refresh_ui,
+		writeFile = write_file,
+		validateScript = validate_script,
+		consolidate = consolidate_files,
+		parseChangelog = parse_changelog,
+	}
+end)()
 local function newLife()
     hud.slotChanged()
     drive.reset("life")
@@ -8234,8 +11901,15 @@ end
 -- portion of a reset. Command receipts retain their own original trigger.
 local function displayLimit(status)
     local base=view.resetT
-    if not base or status~="ok" or controls.limits:Get()~=0 then return base end
+    if not base or status~="ok" then return base end
     local pending=drive.pending
+    if controls.limits:Get()~=0 then
+        if view.itemOn==false and state.splitStart() then
+            if pending and pending.action=="reset" then return base end
+            return pending and pending.trigger or state.firstThreshold(view.ctx)
+        end
+        return base
+    end
     if pending and (pending.burst or pending.lead) and pending.phase~="gain" then return math.max(base,pending.trigger) end
     if view.itemOn~=false then return base end
     if pending then
@@ -8250,6 +11924,10 @@ local function displayLimit(status)
     return base
 end
 local function publish(status,why,changed)
+    if status=="ok" and drive.pending and drive.pending.controlAt then
+        local held=drive.pending.controlKind
+        status=held=="muted" and "muted" or held=="stunned" and "stunned" or "unavailable"
+    end
     if status=="ok" and not drive.pending and drive.blockUntil and view.now<=drive.blockUntil then
         local key=drive.block
         if key=="ice_blast" or key=="stunned" or key=="teleport" or key=="channel" then status=key
@@ -8285,6 +11963,7 @@ local function suspend(status,show)
     if status~="paused" and drive.pending then drive.suspend(status) end
     state.lastHP=nil
     if status~="paused" then state.cycle=nil end
+    cadence.clearSwings()
     state.enabledItem=false
     state.due=nil
     view.visible=show and true or false
@@ -8400,19 +12079,19 @@ local function decide(c)
             view.target=want
         end
         state.lowerSince=state.lowerSince or c.now
-        view.holdLeft=math.max(0,controls.hold:Get()-(c.now-state.lowerSince),(state.lowerNext or c.now)-c.now)
+        view.holdLeft=math.max(0,state.hold()-(c.now-state.lowerSince),(state.lowerNext or c.now)-c.now)
         why="HOLD"
         if view.holdLeft<1e-6 and want<t then
             why="LOWER"
             if stable then
-                state.lowerNext=c.now+math.min(0.5,controls.hold:Get())
+                state.lowerNext=c.now+math.min(0.5,state.hold())
             else state.lowerSince=nil end
             commit(c,want,why)
         end
     else
         interruptLower()
         why=c.dotLower and c.dotLower<t and "DOT_RANGE"
-            or c.pressure+controls.margin:Get()>high and c.need>0 and "CLAMPED"
+            or c.pressure+state.margin()>high and c.need>0 and "CLAMPED"
             or want==high and "AT_MAX" or want==low and "FLOOR" or "EQUAL"
     end
     return permissions(c.hero),why
@@ -8421,8 +12100,8 @@ end
 local function healthSignal(hp,cap,now)
     local old=state.lastHP
     local eligible=old and finite(hp) and finite(cap) and cap==state.lastMax
-        and hp<=settings.THR_MAX+controls.margin:Get()
-        and old-hp>=math.max(50,controls.margin:Get())
+        and hp<=settings.THR_MAX+state.margin()
+        and old-hp>=math.max(50,state.margin())
         and view.itemOn==state.lastOn and view.drive==true
         and view.resetT and view.resetT<settings.THR_MAX and now>=(state.emergencyAt or -math.huge)
     state.lastHP,state.lastMax,state.lastOn=hp,cap,view.itemOn
@@ -8486,6 +12165,7 @@ local function update()
     if not guard("recovery",recovery.watch,hero,hp,cap,now,dt) then state.cycle=nil end
     drive.watch(hero,now,hp,cap,dt)
     if not view.drive then
+        if controls.history:Get() then guard("blocked frame",history.frame,now,hp,cap,tick) end
         interruptLower()
         view.ctx,view.target=nil,nil
         state.due=nil
@@ -8502,7 +12182,12 @@ local function update()
         state.due=nil
     end
     if state.wake and now>=state.wake-1e-6 then state.dirty=true end
-    local full=not state.due or now>=state.due-1e-6
+    local full=not state.due or now>=state.due-1e-6 or state.castScan==true
+    if drive.revisitFull and tick~=drive.revisitFull then
+        drive.revisitFull=nil
+        full=true
+    end
+    state.castScan=nil
     local signal=healthSignal(hp,cap,now)
     local emergency=not full and signal and drive.lastOrder~=tick
     local heroes,changed,arrival,cause=cadence.poll(hero,tick,full or emergency)
@@ -8526,7 +12211,7 @@ local function update()
             state.due=nil
         end
         if state.lowerSince then
-            view.holdLeft=math.max(0,controls.hold:Get()-(now-state.lowerSince),(state.lowerNext or now)-now)
+            view.holdLeft=math.max(0,state.hold()-(now-state.lowerSince),(state.lowerNext or now)-now)
         end
         publish(status,changed and "WAIT" or view.why)
         return
@@ -8555,7 +12240,11 @@ local function update()
         rememberSources(c)
         local step=tickValid and math.max(1,math.floor(settings.TICK/dt+.5))*dt or settings.TICK
         local last=state.due or now
-        state.due=last+math.max(1,math.floor((now-last+1e-6)/step)+1)*step
+        -- An animation can request a full scan between scheduled updates.
+        -- Do not move the next ordinary scan and lose a post-recovery check.
+        if last<=now+1e-6 then
+            state.due=last+math.max(1,math.floor((now-last+1e-6)/step)+1)*step
+        end
         state.fullTime=now
         if not c.incomplete then state.lastGood=now end
     elseif emergency then
@@ -8563,9 +12252,20 @@ local function update()
         scan(c,heroes)
         rememberSources(c)
         trace("event=HEALTH_RECHECK seq=%d hp=%s",c.seq,state.lastHP)
-    elseif corrected or c.impact or c.dotDirty or (view.ctx and view.ctx.dotActive) then
+    elseif corrected or c.impact or c.dotDirty or (view.ctx and (view.ctx.dotActive or view.ctx.quick)) then
+        -- A second quick pass is published even without a new projectile.
+        -- Never replace a live prediction with a blank snapshot.
         refreshSources(c)
+        cadence.revisit(c,consider)
     end
+    if c.casting then
+        for id,u in pairs(c.casting) do
+            if not c.scanned[id] and (c.globalCast==u or distance(c.hero,u)<=state.radius()) then
+                consider(c,u,"hero")
+            end
+        end
+    end
+    if not guard("cast follow-up",combat.afterCasts,c) then c.incomplete=true end
     local ok=guard("periodic",periodic.collect,c)
     if not ok then
         c.incomplete,c.dotActive,c.dotPartial,c.dotUnknown=true,true,true,"read"
@@ -8574,14 +12274,15 @@ local function update()
     state.failedAt=nil
     state.lastCalc=state.clock
     trend(c)
-    recovery.predict(c)
     if state.cycle then planner.window(c,state.cycle) end
+    recovery.predict(c)
     if not c.poolP and NPC.GetBarriers then
         local ok,p,m,b=pcall(recovery.pools,hero)
         if ok then c.poolP,c.poolM,c.poolA=p,m,b end
     end
     state.finished=state.finished+1
     if c.quick and not corrected and not c.impact and not c.dotDirty and not c.dotActive
+       and not c.castRisk and not c.castTail
        and not (c.future and c.future.count>0) and not c.incomplete and view.ctx and not view.ctx.quick then
         publish(permissions(hero),view.why)
         c.hero=nil
@@ -8596,6 +12297,18 @@ local function update()
     if state.debug then guard("trace",diagnostics,c) end
 
 end
+function state.showProfile()
+    local ru=isRU()
+    local msg=translate("ba_live")
+    if state.autoMargin and view.drive and state.form then
+        msg=string.format(ru and "+%d HP · Радиус %d · %.1f с" or "+%d HP · Radius %d · %.1f s",
+            state.margin(),state.radius(),state.hold())
+    end
+    if msg~=menuInfo.lastProfile then
+        menuInfo.live:ForceLocalization(msg)
+        menuInfo.lastProfile=msg
+    end
+end
 local function availability()
     local on=controls.enable:Get()
     local pill=on and controls.pill:Get()
@@ -8605,6 +12318,28 @@ local function availability()
     local manual=on and controls.limits:Get()==1
     widgets.min_hp:Disabled(not manual)
     widgets.max_hp:Disabled(not manual)
+    widgets.split_on:Disabled(not manual)
+    local split=manual and controls.split_on:Get()
+    widgets.on_min:Disabled(not split)
+    widgets.on_max:Disabled(not split)
+    local custom=controls.limits:Get()==1
+    local advanced=custom or controls.show_base:Get()
+    widgets.show_base:Disabled(not on or custom)
+    -- Visibility is cosmetic. Unsupported widget methods must not stop
+    -- profile restoration, status updates or item control.
+    pcall(function()
+        if menuInfo.live then menuInfo.live:Visible(on and not custom) end
+        widgets.show_base:Visible(not custom)
+        widgets.min_hp:Visible(custom)
+        widgets.max_hp:Visible(custom)
+        widgets.split_on:Visible(custom)
+        widgets.on_min:Visible(custom and controls.split_on:Get())
+        widgets.on_max:Visible(custom and controls.split_on:Get())
+        widgets.margin:Visible(advanced)
+        widgets.radius:Visible(advanced)
+        widgets.hold:Visible(advanced)
+    end)
+    menuInfo.nextUpdate=nil
     for _,key in ipairs({"pill_blur","pill_cause","pill_compact","pill_scale","timeline","chance","notify","score","damage",
         "layout","theme","space","dividers","lock","expand","show_item_state","timer","alpha","corners","fx","meter","example"}) do
         widgets[key]:Disabled(not pill)
@@ -8630,8 +12365,10 @@ local function option(name)
     end
     if value==cached.value then return end
     cached.value=value
+    if name=="show_base" then availability() return end
     state.debug=controls.debug:Get()
     if name=="enable" or name=="history" or name=="debug" or name=="badge" or name=="pill" or name=="pair"
+       or name=="split_on" or name=="on_min" or name=="on_max"
        or name=="limits" or name=="min_hp" or name=="max_hp" then
         guard("local status",history.loaded)
     end
@@ -8645,10 +12382,12 @@ local function option(name)
         state.stopAfter=nil
         if value then newLife() else stop("disabled") end
 
-    elseif name=="hold" or name=="margin" or name=="rescue" or name=="stable" or name=="radius" or name=="boots" or name=="pair"
+    elseif name=="split_on" or name=="on_min" or name=="on_max"
+       or name=="hold" or name=="margin" or name=="rescue" or name=="stable" or name=="radius" or name=="boots" or name=="pair"
         or name=="limits" or name=="min_hp" or name=="max_hp" or name=="dot" or name=="onhit" then
         cadence.clearIntent()
-        if name=="limits" then availability() end
+        if name=="limits" or name=="split_on" then availability() end
+        if name=="limits" or name=="hold" or name=="radius" or name=="margin" then state.clearAuto() end
         if name=="pair" or name=="boots" then drive.forgetTiming() end
         if name=="dot" then periodic.reset() end
         if name=="onhit" then bonus.reset() end
@@ -8699,19 +12438,24 @@ function script.OnProjectile(data)
         interruptLower()
     end
 end
+local function animationNotice(data)
+    local hero=Heroes.GetLocal()
+    if not readyHero(hero) or not valid(data.unit) or not Entity.IsHero(data.unit)
+       or Entity.IsSameTeam(hero,data.unit) or Entity.IsDormant(data.unit) then return end
+    cadence.arrival(data.unit,hero,"animation")
+    if not finite(data.activity) or cadence.windup(data,hero) then return end
+    receive(events.animation,data)
+end
 function script.OnUnitAnimation(data)
-    if not ownsBetterArmlet() then return end
-    if controls.enable:Get() and state.enabledItem and data and data.unit then
-        guard("arrival",cadence.arrival,data.unit,Heroes.GetLocal(),"animation")
-    end
-    if state.debug or (controls.pill:Get() and controls.pill_cause:Get()) then
-        guard("animation",receive,events.animation,data)
-    end
+    if not ownsBetterArmlet() or not controls.enable:Get() or not state.enabledItem
+       or not data or not data.unit then return end
+    guard("animation",animationNotice,data)
 end
 function script.OnUnitAnimationEnd(data)
     if not ownsBetterArmlet() then return end
-    if state.debug or (controls.pill:Get() and controls.pill_cause:Get()) then
-        guard("end",receive,events.animationEnd,data)
+    if state.enabledItem and data and data.unit then
+        guard("windup end",cadence.windupEnd,data)
+        if events.hasCasts() then guard("end",receive,events.animationEnd,data) end
     end
 end
 function script.OnLinearProjectileCreate(data)
@@ -8740,11 +12484,14 @@ function script.OnEntityHurt(data)
             state.samples=nil
         end
         guard("contact",drive.contact,data)
+        if data.ability then guard("cast contact",combat.castHurt,data) end
         guard("interval",cadence.contact,data)
         if events.hasShots() then guard("impact",events.hurt,data) end
         if controls.history:Get() then guard("history hit",history.hurt,data) end
         guard("bonus hit",bonus.hurt,data)
         guard("hurt",periodic.hurt,data)
+    elseif controls.enable:Get() and state.enabledItem and data and not data.ability then
+        guard("other contact",cadence.otherHit,data)
     end
 end
 script.OnModifierCreate=modifierChanged
@@ -8803,17 +12550,28 @@ local function shortcutTick()
     if not state.badgeDown then hud.requestToggle() end
 end
 local function conflictTick()
-    if not conflictHint or not conflictHint.Visible or not Menu.Opened() then return end
-    local blocked=controls.enable:Get() and nativeState()=="conflict"
+    if not Menu.Opened() then return end
+    local link=controls.enable:Get() and nativeState()
+    local blocked=link=="conflict"
     if blocked~=state.shownConflict then
-        conflictHint:Visible(blocked)
+        if conflictHint then conflictHint:Visible(blocked) end
         state.shownConflict=blocked
+    end
+    local legacy=link=="legacy"
+    if legacy~=state.shownLegacy then
+        if legacyHint then legacyHint:Visible(legacy) end
+        state.shownLegacy=legacy
     end
 end
 function script.OnUpdate()
     if not ownsBetterArmlet() or drive.sending then return end
     if shortcut or state.stopAfter then guard("shortcut",shortcutTick) end
-    if conflictHint then guard("menu conflict",conflictTick) end
+    if conflictHint or legacyHint then guard("menu conflict",conflictTick) end
+    if menuInfo.live and controls.enable:Get() and controls.limits:Get()==0
+       and state.clock>=(menuInfo.nextUpdate or 0) then
+        menuInfo.nextUpdate=state.clock+.4
+        guard("auto label",state.showProfile)
+    end
     local ok=guard("update",update)
     if not ok then
         interruptLower()
@@ -8843,6 +12601,10 @@ end
 function script.OnKeyEvent(event)
 
     if not ownsBetterArmlet() then return true end
+    if state.upd and (state.upd.card_open or state.upd.mouse_down) then
+        local ok,pass=guard("update key",updater.onKey,event)
+        if ok and pass==false then return false end
+    end
     if state.badgeDown or (not state.swallow and controls.badge:Get()) then
         local ok,pass=guard("badge key",hud.badgeKey,event)
         if ok and pass==false then return false end
@@ -8853,9 +12615,21 @@ function script.OnKeyEvent(event)
     return pass
 end
 
+function script.OnUpdateEx()
+    if not ownsBetterArmlet() then return end
+    guard("updater",updater.tick)
+end
+
 function script.OnFrame()
 
-    if ownsBetterArmlet() and controls.enable:Get() then guard("preview",hud.drawPreview) end
+    if not ownsBetterArmlet() then return end
+    guard("update card",updater.drawCard)
+    if controls.enable:Get() then guard("preview",hud.drawPreview) end
+end
+
+function script.OnScriptsLoaded()
+    if not ownsBetterArmlet() then return end
+    guard("updater load",updater.onScriptsLoaded)
 end
 
 function script.OnGameEnd()
@@ -8882,6 +12656,8 @@ guard("menu availability",availability)
 guard("local status",history.loaded)
 trace("event=HUD_READY version=PAIR-03c bind=%s hint=%s pair=%s",menuInfo.bind,menuInfo.hint,tostring(controls.pair:Get()))
 if type(_G)=="table" then _G.__better_armlet_owner=serialOwner end
-if Log and Log.Write then pcall(Log.Write,"[Better Armlet "..BUILD.."] event=LOADED local_control=true thresholds=split unified=1") end
+updater.claim()
+guard("updater ui",updater.refreshUI)
+if Log and Log.Write then pcall(Log.Write,"[Better Armlet "..BUILD.."] event=LOADED local_control=true thresholds=split unified=1 melee=1 return_control=1 cast_guard=1 swing_hp=1 adaptive_profile=1 contact_review=1 pool_guard=2 exchange_rev=3 mix_rev=2") end
 
 return script

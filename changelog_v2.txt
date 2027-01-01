@@ -1,0 +1,29 @@
+[v2.0.1]
+ru:
+- Улучшены адаптивный автопорог и повторный сброс для Armlet и Berserker's Sabatons на всех героях; в ручном режиме добавлен отдельный диапазон первого включения
+- Улучшена обработка одновременных атак нескольких противников, ближних и дальних замахов, летящих снарядов и резкого изменения скорости атак
+- Снижено число преждевременных и лишних переключений, улучшена работа при неполных данных о входящем уроне и возврат предмета после контроля
+- Добавлено встроенное автообновление через 4 зеркала (режимы Спрашивать, Авто, Выкл) с карточкой Что нового и общим стеком карточек
+- Ручные проверка, скачивание и перезагрузка работают прямо в демо-режиме и в матче; перезагрузка ждёт завершения активного сброса
+- Безопасная замена файла с проверенной резервной копией и защитой от дубликатов; ветка 2.x использует version_v2.txt и changelog_v2.txt без влияния на 1.x
+en:
+- Improved adaptive auto threshold and repeated resets for Armlet and Berserker's Sabatons across all heroes; added optional separate first-activation limits in Custom mode
+- Improved handling of simultaneous multi-attacker hits, melee and ranged swings, incoming projectiles, and sudden enemy attack-speed changes
+- Reduced premature and unnecessary toggles, improved handling of incomplete damage events, and added recovery after crowd control
+- Added a built-in 4-mirror auto-updater (Ask, Auto, Off modes) with a What's New card and shared update card stacking
+- Manual check, download, and reload controls work in demo mode and in matches; in-match reload waits for any active toggle reset to finish
+- Safe file replacement with verified backup and duplicate guard; 2.x updates use version_v2.txt and changelog_v2.txt without affecting legacy 1.x
+
+[v2.0.0]
+ru:
+- Armlet Pro стал Better Armlet. Собственный контроллер объединяет автопорог и переключение Armlet и Sabatons. Перед запуском отключите старый скрипт и штатный "Абуз Армлета".
+- Разделены первое включение и повторный сброс. В "Авто" сильный подтверждённый удар может вызвать первое включение выше 500 HP. Для повторного сброса сохранён базовый диапазон 200-500 HP.
+- Добавлено сравнение немедленного сброса, ожидания и сохранения эффекта с учётом времени попаданий, периодического урона и поэтапного возврата HP.
+- Добавлены замер задержки до первой прибавки максимума HP, проверка возврата эффекта и диагностика ситуаций, когда подходящий момент упущен.
+- Управление объединено в одном меню. Добавлены кнопка Abuse On / Off на иконке предмета и отдельная горячая клавиша.
+en:
+- Armlet Pro is now Better Armlet. A single controller selects the HP threshold and toggles Armlet or Sabatons. Disable the old script and the built-in Armlet Abuse feature before use.
+- First activation and subsequent resets are evaluated separately. In Auto mode, a confirmed heavy hit can trigger the first activation above 500 HP. The standard reset range remains 200-500 HP.
+- The controller compares resetting immediately, waiting, and keeping the effect active. It accounts for incoming hits, periodic damage, and the gradual return of HP.
+- Added first max-HP gain timing, activation checks, and diagnostics for missed reset windows.
+- Unified controls in one menu, with an Abuse On / Off button on the item icon and an optional hotkey.
