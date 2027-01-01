@@ -1,6 +1,24 @@
-# Armlet Pro - Changelog / История обновлений
+# Better Armlet - Changelog / История обновлений
 
-Русский | English - [README](README.md) | [Гайд (RU)](FEATURES.md) | [Feature Guide (EN)](FEATURES_EN.md) | [Direct Download](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua)
+Русский | English - [README](README.md) | [Гайд (RU)](FEATURES.md) | [Feature Guide (EN)](FEATURES_EN.md) | [Direct Download](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/better_armlet.lua)
+
+## v2.0.0
+
+### Русский
+- Armlet Pro стал Better Armlet. Собственный контроллер объединяет автопорог и переключение Armlet и Sabatons. Перед запуском отключите старый скрипт и штатный "Абуз Армлета".
+- Разделены первое включение и повторный сброс. В "Авто" сильный подтверждённый удар может вызвать первое включение выше 500 HP. Для повторного сброса сохранён базовый диапазон 200-500 HP.
+- Добавлено сравнение немедленного сброса, ожидания и сохранения эффекта с учётом времени попаданий, периодического урона и поэтапного возврата HP.
+- Добавлены замер задержки до первой прибавки максимума HP, проверка возврата эффекта и диагностика ситуаций, когда подходящий момент упущен.
+- Управление объединено в одном меню. Добавлены кнопка Abuse On / Off на иконке предмета и отдельная горячая клавиша.
+- Перед выпуском v2.0.0 исправлены краевые ошибки: запрещён третий корректирующий Toggle при неподтверждённой второй отправке в паре, добавлен допуск float32 для тика, добавлены проверки владельца во всех колбэках, убрано мерцание статуса preview для выключенных Sabatons и добавлен резервный шрифт Segoe UI.
+
+### English
+- Armlet Pro is now Better Armlet. A single controller selects the HP threshold and toggles Armlet or Sabatons. Disable the old script and the built-in Armlet Abuse feature before use.
+- First activation and subsequent resets are evaluated separately. In Auto mode, a confirmed heavy hit can trigger the first activation above 500 HP. The standard reset range remains 200-500 HP.
+- The controller compares resetting immediately, waiting, and keeping the effect active. It accounts for incoming hits, periodic damage, and the gradual return of HP.
+- Added first max-HP gain timing, activation checks, and diagnostics for missed reset windows.
+- Unified controls in one menu, with an Abuse On / Off button on the item icon and an optional hotkey.
+- Pre-release v2.0.0 fixes: blocked a third repair toggle after an uncertain second send, added float32 tick tolerance on repair, added ownership guards to remaining callbacks, fixed preview/stale flicker for disabled Sabatons, and added Segoe UI font fallback.
 
 ## v1.2.5
 

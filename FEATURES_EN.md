@@ -1,4 +1,4 @@
-# Armlet Pro (`armlet_pro.lua`) - Full Feature Guide
+# Better Armlet 2.0 (`better_armlet.lua`) - Full Feature Guide
 
 [Русский](FEATURES.md) | English | [README](README.md) | [Changelog](CHANGELOG.md)
 
@@ -6,166 +6,132 @@
 
 ## About & Credits
 
-Armlet Pro calculates the HP threshold for Armlet and Sabatons. The built-in Armlet Abuse module in Umbrella toggles the item.
+**Better Armlet 2.0** is a major upgrade to `Armlet Pro 1.2.5`. It is now a standalone controller for **Armlet of Mordiggian** and **Berserker's Sabatons**: it estimates incoming threats, calculates thresholds, selects the reset moment, and toggles the item directly. The built-in Umbrella `Armlet Abuse` module is no longer required and must be turned off.
 
-Big thanks to **expmyhead (по гофру)** for sharing the original script publicly, which I used as a base and expanded for personal use. If you run into bugs or odd behavior, share feedback in the thread and I will fix it.
+Big thanks to **expmyhead (по гофру)** for sharing the original base script that started `Armlet Pro` and grew into parts of the forecast, recovery tracking, and HUD. If you hit bugs or unexpected behavior, share feedback in the thread with a log excerpt.
 
 ---
 
-## What Changed vs. Base Script
+## Upgrading from Armlet Pro 1.x to Better Armlet 2.0
 
-| Feature | Base script | `Armlet Pro` |
+The `1.x` line (`armlet_pro.lua`) adjusted the native `HP Threshold` slider, whereas `2.0` (`better_armlet.lua`) toggles the item directly. The old `1.2.5` auto-updater cannot migrate automatically to `better_armlet.lua`, so **install `2.0` manually once**. `v2.0.0` does not include a built-in network auto-updater yet.
+
+1. Outside a match, disable old **Armlet Pro** (move `armlet_pro.lua` out of `scripts`), any standalone `armlet.lua` fix, and any other item toggler.
+2. In Umbrella, open `Miscellaneous -> In Game -> Armlet Abuse -> Main` and **turn OFF** the **Enable** switch (a hotkey alone is not enough).
+3. Download [`better_armlet.lua`](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/better_armlet.lua) and place one copy inside Umbrella's `scripts` folder.
+4. Open `Scripts -> Scripts -> Better Armlet -> Settings -> Survival`.
+5. Pill coordinates can carry over from previous data if no new position is saved yet. Other options start at `2.0` defaults.
+
+If you prefer the legacy threshold-only add-on for built-in `Armlet Abuse`, keep using [`Armlet Pro v1.2.5`](https://github.com/Paradox-IQ/better_armlet/releases/download/v1.2.5/armlet_pro.lua). `version.txt` on `main` stays at `1.2.5` so legacy auto-updaters never prompt to download an incompatible file.
+
+---
+
+## What Changed vs. Armlet Pro 1.2.5
+
+| Feature | `Armlet Pro 1.2.5` | `Better Armlet 2.0` |
 | --- | --- | --- |
-| Sabatons of Mordiggian | Not supported | Shared calculation for both Armlet and Sabatons with smooth upgrade handling |
-| Periodic damage (poisons, burns, DoTs) | Ignored | Estimates active enemy recurring effects inside the forecast window with warning badge |
-| Attack bonus damage (orbs, passives, procs) | Ignored | Factors in matching attack modifiers and optional client predictor |
-| In-flight hero and tower shots | Some tower shots could be dropped | Tracks released projectiles toward you even when creeps are nearby |
-| Defenses and immunities | Snapshot taken at launch | Re-evaluates mitigation and immunity states at impact ETA |
-| Armlet toggle recovery | Fixed simple formula | Tracks MaxHP recovery phase and warns about tight reset windows |
-| Reaction to sudden damage | Waited for regular scan | Immediate recheck on projectile launch and sudden HP drops |
-| Manual threshold safety | Could overwrite manual edits | Single slider owner: manual changes take priority until toggled off/on |
-| Threshold limits | Always 200-500 HP | `Auto 200-500 HP` or `Custom limits`, plus `Keep my threshold as minimum` |
-| Status pill HUD | Single basic pill | Mini HUD, 4 layouts, 5 themes + custom colors, accent effects, damage bar, timeline, menu preview |
-| Death diagnostics | Basic log only | Writes a compact last-2-seconds combat history to `debug.log` on death |
-| Updates | Manual file replacement | Built-in 4-mirror auto-updater with What's New card and duplicate guard |
-
----
-
-## Quick Start
-
-1. Download [`armlet_pro.lua`](https://github.com/Paradox-IQ/better_armlet/releases/latest/download/armlet_pro.lua) into your Umbrella `scripts` folder (keep old copies such as `Armlet Pro.lua` outside `scripts`).
-2. Open `Miscellaneous -> In Game -> Armlet Abuse`.
-3. Enable **Armlet Abuse** under **Main**, then **Auto threshold** under **Armlet Pro**. For Sabatons, enable **Use HP Threshold for Sabatons**.
-4. If the **Armlet Pro** tab is missing, check `Scripts -> Scripts -> Armlet Pro -> Settings`. Threshold updates require access to the native slider.
+| Item toggling | Adjusted the native `HP Threshold` slider only | Standalone controller: chooses timing and sends item toggle commands directly |
+| Cold activation vs. reset | Single `200-500 HP` threshold | Separate evaluation: in `Auto`, a confirmed heavy hit can trigger first activation above `500 HP`; resets stay in `200-500 HP` |
+| Reset timing | Deferred slider raises | Compares holding, resetting now, and stepping forward, plus a `0.5 s` look-ahead (up to `1.5 s` total) |
+| Return handling | Handled by built-in module | Sends OFF and ON back-to-back in one update by default (or sequentially), verifies max-HP recovery, performs up to one repair toggle on confirmed OFF stall, and calibrates latency after 5 samples |
+| Controls | Nested under native `Armlet Abuse` | Unified menu `Scripts -> Better Armlet`, clickable `Abuse On / Off` badge on the item icon, and optional toggle hotkey |
+| Instant healing | Not included | Optional `Faerie Fire`, `Magic Stick`, or `Magic Wand` use against predicted lethal hits (off by default) |
+| Auto-updater | Built-in 4-mirror updater | Not included yet; manual download from GitHub Releases |
 
 ---
 
 ## Main Settings
 
-### Left column: `Armlet Pro`
-- **Auto threshold** - master switch. Inside its **Calculation** gear:
-  - **Lower after** (`0.5-10.0 s`, default `3.0 s`) - delay before lowering the threshold after threat drops. Raises happen immediately.
-  - **Debug log** - records decisions and alternative forecasts in `debug.log` without affecting the slider.
-  - **Last 2 s before death** - logs a compact combat summary on death (works independently of verbose logging).
-  - **Keep my threshold as minimum** - preserves your original Umbrella slider value as a floor.
-  - **Remember recent peaks** - holds the highest estimate seen during the lowering window.
-  - **Use HP Threshold for Sabatons** - allows updating `HP Threshold` for `Sabatons of Mordiggian` (when off, shows your current threshold and a suggestion; native Abuse support for Sabatons depends on your client build, so test it in Demo Hero first).
-- **Threshold margin** (`0-300 HP`, default `60 HP`) - extra HP buffer added to estimated damage.
-- **Enemy search radius** (`600-2000`, default `1200`) - hero/illusion search radius (incoming projectiles are tracked separately).
-- **Periodic damage** - includes active enemy burns, poisons, and recurring effects.
-- **Bonus damage on attacks** - includes matching attack modifiers and passives.
-- **Threshold range**. Leave `Auto 200-500 HP` selected for automatic limits. To set your own minimum and maximum, choose `Custom limits` and use the gear menu in 10 HP steps. Both options use the same adaptive forecast.
-
-### Left column: `Auto Update`
-- **Mode**: `Ask me` (default, shows a What's New card with `Update` / `Later` / `Skip`), `Auto` (installs silently in the main menu), or `Off` (manual only).
-- **Check / Update** - checks GitHub for a newer release.
-- **What's New** - opens the scrollable changelog card anytime.
-- **Reload Scripts** - appears when an update is downloaded and ready.
+### Left column: `Survival`
+- **Abuse and auto threshold** - master switch (on by default). Inside its **Calculation** gear:
+  - **Lower after** (`0.5-10.0 s`, default `3.0 s`) - wait time before lowering the base threshold. Increases happen immediately.
+  - **Debug log** (off by default) - detailed logs for plans, orders, state transitions, and local `db` summaries.
+  - **Last 2 s before death** (on by default) - writes the last 2 seconds of combat on death and brief toggle lifecycle lines to `debug.log`.
+  - **Remember recent peaks** (on by default) - keeps peaks while lowering; in `Auto`, two verified hits can trigger an earlier reset when the next contact time is unknown.
+  - **Use Sabatons** (on by default) - applies the same logic after upgrading to `Berserker's Sabatons`. When off, sends no commands for Sabatons.
+  - **Send OFF and ON together** (on by default) - sends both toggles during a reset inside one update. First activation stays a single command. Falls back to sequential toggling when healing is planned, timing data is missing, or a pair fails.
+- **Instant healing** (off by default) - spends `Faerie Fire`, `Magic Stick`, or `Magic Wand` only when the forecast confirms it prevents a predicted death.
+- **Threshold margin** (`0-300 HP`, default `60 HP`) - added before rounding up to `10 HP`. Proven shields and recovery may offset part of it.
+- **Enemy search radius** (`600-2000`, default `1200`) - hero and illusion search radius (incoming projectiles are tracked separately).
+- **Periodic damage** (on by default) - estimates active enemy burns, poisons, and recurring effects.
+- **Bonus damage on attacks** (on by default) - includes matching attack modifiers when client data is available.
+- **Threshold range** - `Auto` (`200-500 HP` for resets; first activation can exceed `500 HP` on confirmed bursts) or `Custom limits` (sliders bound both thresholds in `10 HP` steps).
+- **Toggle abuse** (unbound by default) - optional separate hotkey (ignored in menus, chat, and popups; waits for return if pressed mid-reset).
 
 ### Right column: `Status pill`
-- **Status pill** - draggable on-screen pill showing your current threshold. Inside its **Appearance** gear: Mini HUD, Size (`65-180%`), Classic rating (%), Incoming damage, Show damage sources, Compact view, Background blur, and Threat timeline.
-- **HUD preview in menu** - renders a preview while the menu is open without changing the slider.
-- **Layout** - `Horizontal`, `Vertical`, `Grid 2 columns`, or `Grid 3 columns`, with padding, dividers, lock position, hover expand, item/Abuse state, lowering countdown, and max sources in the gear.
-- **Theme** - `Umbrella`, `Aurora`, `Ember`, `Glacier`, or `Custom` (two accents, background color, opacity, corner radius).
-- **Accent effect** - `Static`, `Flowing gradient`, `Soft pulse`, `Spectrum`, plus cycle duration.
-- **Damage bar** - projected damage relative to your confirmed HP threshold.
-- **Threshold headroom** - confirmed threshold minus projected incoming damage in HP.
-- **Threshold change notice** - shows the direction of confirmed changes without hiding warnings.
+- **Status pill** (on by default) - draggable overlay showing the active threshold (`Start` before activation, `Threshold` after activation), estimated damage, and warnings. Inside its **Appearance** gear: Mini HUD, Size (`65-180%`, default `90%`), Classic rating (%, off by default), Incoming damage, Show damage sources, Compact view, Background blur, and Threat timeline.
+- **Abuse On / Off on item** (on by default) - clickable label at the bottom left of the item icon. Disable it on custom HUD layouts and use the menu or hotkey instead.
+- **HUD preview in menu** (off by default) - previews the pill while the menu is open without a live item.
+- **Layout**, **Theme**, **Accent effect**, **Damage bar**, **Threshold minus damage**, **Threshold change notice** - 4 layouts, 5 themes (including custom colors), and subtle accent motion.
+
+---
+
+## Benchmarks & Honest Limits
+
+- **First-reset timing (offline model):** evaluated across 12 short captures (6 per item), 6 warning depths, and 4 latency settings (288 modeled series per threshold). At `350 HP`, Better Armlet survived **194 of 288** series compared with **177 of 288** in the archived native reference run (Armlet: `96` vs `90` of `144`; Sabatons: `98` vs `87` of `144`). Across all 31 fixed thresholds from `200` to `500 HP` (`10 HP` step), the difference ranged from `+13` to `+37` series. No fresh run of the native function was performed for this release.
+- **`Auto` vs. fixed limits:** on the same dataset, `Auto` scored `195/288` while the best fixed Better Armlet setting scored `196/288`. Do not assume `Auto` beats every manual limit in every match.
+- **Return speed:** in an earlier live comparison on regular Armlet, median time to the first max-HP gain matched (`167 ms`). Both implementations issue two commands back-to-back. No live return-speed advantage has been established.
+- **Offline verification of `v2.0.0`:** passed forward and reverse integration suites, exhaustive solver equivalence checks, trajectory matrix tests, and game-data roster tests (including 128 heroes x 2 items respawn checks). These are synthetic API tests, not manual live tests of all 128 heroes. Survival is not guaranteed.
+- **Not included:** automatic defensive spell shields, canceling your own attacks, replaying older orders, and built-in network auto-updates.
 
 ---
 
 ## Capturing a Debug Log
 
-1. Keep **Last 2 s before death** enabled (and turn on **Debug log** inside the **Calculation** gear if reproducing a threshold bug).
+1. Turn on **Debug log** and **Last 2 s before death** inside the **Calculation** gear.
 2. Reproduce the issue in a match or Demo Hero.
-3. Before restarting the game, save only the relevant Armlet Pro lines. Include the block from `DEATH` through `DEATH_END` with `DEATH_RISK` and nearby `DEATH_LATE` entries. The closest `PROFILE`, `ACK`, `CONTACT`, `RECOVERY`, `BUDGET` and `GUARD_COMPARE` lines help explain the outcome.
-4. Remove personal data and unrelated entries before sharing the excerpt and a short description of the hero, item and timing.
+3. Before restarting Dota 2, save `[Better Armlet 2.0.0]` lines around the event (`BA_PLAN`, `BA_SEND`, `BA_PAIR`, `BA_ACK`, `BA_GAIN`, `BA_FULL`, `BA_RETURN`, `BA_REPAIR`, `BA_WINDOW`, `BA_DEATH`..`BA_END_HISTORY`).
+4. Strip personal data and unrelated lines before posting the report.
 
-## Changes in 1.2.5
+---
 
+## Changelog
+
+### 2.0.0
+- Armlet Pro is now Better Armlet. A single controller selects the HP threshold and toggles Armlet or Sabatons. Disable the old script and the built-in Armlet Abuse feature before use.
+- First activation and subsequent resets are evaluated separately. In Auto mode, a confirmed heavy hit can trigger the first activation above 500 HP. The standard reset range remains 200-500 HP.
+- The controller compares resetting immediately, waiting, and keeping the effect active. It accounts for incoming hits, periodic damage, and the gradual return of HP.
+- Added first max-HP gain timing, activation checks, and diagnostics for missed reset windows.
+- Unified controls in one menu, with an Abuse On / Off button on the item icon and an optional hotkey.
+- Pre-release v2.0.0 audit fixes: blocked a third repair toggle after an uncertain second send, added float32 tick-interval tolerance on repair, added ownership guards to remaining callbacks, stopped `preview`/`stale` flicker when upgrading to Sabatons with Sabatons disabled, and added `Segoe UI` font fallback.
+
+### Legacy Armlet Pro Branch (1.2.5 - 1.0.1)
+
+#### 1.2.5
 - Fixed periodic damage estimates for items (Radiance, Spirit Vessel, Urn of Shadows, Witch Blade, Orb of Venom, Cloak of Flames) and added Parasma, Blood Grenade, and Essence Distiller.
-- Fixed dropped bonus damage on a second enhanced projectile from the same attacker and eliminated the one-frame delay for a second projectile arriving in the same game tick.
+- Fixed dropped bonus damage on a second enhanced projectile from the same attacker and eliminated the one-frame delay for a second projectile in the same game tick.
 - Barriers with unknown expiry no longer defer a threshold increase, and hovered HUD details clarify when an incoming hit alert excludes active shield capacity.
-- Fixed false switches to manual mode on delayed slider return after selling/rebuying the item, swapping forms, toggling rapidly, or reloading scripts mid-match.
-- Improved the mini HUD (Sabatons suggested threshold, Abuse off visibility, immediate refresh on stack or confidence changes), death diagnostics, and safer auto-updater file handling.
+- Fixed false switches to manual mode on delayed slider return after selling/rebuying, swapping forms, toggling rapidly, or reloading mid-match.
+- Improved the mini HUD, death diagnostics, and auto-updater file safety.
 
-## Changes in 1.2.4
+#### 1.2.4
+- Manual **What's New**, **Check / Update**, downloads, and reloads worked in demo mode and matches while automatic popups waited for the lobby.
 
-- **What's New**, **Check / Update**, manual download, and manual reload now work directly in demo mode and in-game without the main-menu deferral message.
-- Automatic update popups and auto-reload still wait for the lobby, and manual reload cleanly releases the threshold slider first.
-- Combat logic, auto-threshold math, menu settings, and HUD remain unchanged.
+#### 1.2.3
+- Verification release over `v1.2.2` confirming live in-client auto-updating.
 
-## Changes in 1.2.3
+#### 1.2.2
+- Switched auto-updater to duplicate consolidation, relative `scripts/armlet_pro.lua` fallback, and Windows-safe replacement.
 
-- Verification release over `v1.2.2` to confirm live in-client auto-updating (includes all `v1.2.2` auto-updater fixes).
-- Combat logic, auto-threshold math, menu settings, and HUD remain unchanged.
+#### 1.2.1
+- Fixed Windows file replacement, removed hard failure when `load` is unavailable, improved non-ASCII path handling.
 
-## Changes in 1.2.2
+#### 1.2.0
+- Added reset timing comparisons, per-source projectile flight adjustments, and stable regen credit during periodic damage.
 
-- Switched auto-updater to the proven `Better Invoker` pipeline: automatic duplicate consolidation, relative `scripts/armlet_pro.lua` fallback, and reliable Windows file replacement.
-- Fixed update failures when duplicate copies exist in `scripts` or when `flush`/`close` returns `nil`.
-- Update card now shows a short reason code on failure for faster diagnostics.
-- Combat logic, auto-threshold math, menu settings, and HUD remain unchanged.
+#### 1.1.0
+- Removed the artificial 350 HP floor in Auto mode (`200-500 HP`).
 
-## Changes in 1.2.1
+#### 1.0.2
+- Fixed stuck unknown reset HP state and added `HP_SYNC`.
 
-- Fixed auto-updater on Windows: after verifying the backup copy, the script now replaces the active file properly with direct-write fallback and rollback from backup on error.
-- Downloaded script verification no longer fails when `load` is unavailable in the client sandbox.
-- Improved target script path resolution during updates, including non-ASCII Windows paths and updating a single renamed copy.
-- Combat logic, auto-threshold calculations, menu settings, and HUD remain unchanged.
-
-## Changes in 1.2.0
-
-### Forecast, history and HUD
-
-- Timing corrections are tracked by source and attack or spell. They require four unambiguous contacts, use up to 12 samples, and expire after inactivity.
-- Recovery estimates prefer three visible cycles and can use four validated inferred cycles. The planner tests early and late impacts as well as ticks coinciding with the nearest and strongest projectiles.
-- Death review reconciles net HP changes between frames and rejects large unexplained jumps. Results cover recorded damage and one reset.
-- The mini HUD shows Abuse status, the HP threshold and a short status. It keeps at most 12 extra pixels when text shrinks. Hover for details. Thresholds and new danger update immediately. During periodic damage the warning stays visible for up to 0.8 seconds after the danger passes, without stale numbers.
-- If the HUD reads **Abuse off**, enable **Armlet Abuse** under **Main**. Auto threshold pauses while native Abuse is off. The PANEL log entry shows Abuse status, item and threshold.
-- During periodic damage, three consistent health pulses allow credit for up to three upcoming gains. Hits, isolated heals and changes to max HP do not count as passive regen. Uncertain timing disables the credit. Future regen is excluded after a simulated reset.
-- For effects with a known period, two consecutive hits from the same source at the expected interval establish tick timing even if stacks change. Duplicate hits from one effect, missed ticks and source changes require confirmation again. PLAN records reason, effect and synced. An incomplete reset forecast cannot defer a threshold increase.
-
-### Choosing a reset time
-
-The planner compares holding with resetting now, on the next tick and after the first impact group. It also checks later ticks and a delayed response. Barriers are consumed once per branch and recovery cannot undo an earlier lethal hit. The same logic applies across heroes with separate gain profiles for Armlet and Berserker's Sabatons.
-
-The script can defer a raise across current HP for one tick and reassess when a reset is lethal at both modeled delays. This requires at least two committed impacts, survival while holding even with potential attacks, stable item state and complete data. Custom limits are preserved. The built-in Abuse module retains control of the item and its enable switch.
-
-Uncertain damage ticks are tested at early and late times and aligned with an incoming projectile. Recent frame and latency samples inform timing sensitivity. After three visible cycles per item, the planner uses the 90th percentile of excess time to the first gain. Inferred recoveries remain separate.
-
-Debug logs include PLAN forecasts, EPISODE outcomes, GATE crossings by threshold or health, and GATE_RESULT observations. Death history includes DEATH_REVIEW for a possible alternative, a slider limit, failure across tested single-reset timings, or insufficient evidence. These observations cannot prove which action triggered a recovery.
-
-### Threshold limits
-
-- The menu now has two options. Profiles saved with the old `Basic` mode switch to `Auto`. Your saved minimum and maximum remain available under `Custom limits`.
-- The optional manual floor applies to both modes. If enabled, your original Umbrella value can limit how far the threshold drops even in `Auto`.
-
-## Changes in 1.1.0
-
-- **Auto** uses 200-500 HP. The threshold rises immediately. Once threats subside, the hold timer and recent peaks govern decreases. The idle target is 200 HP unless a higher floor is configured.
-- **Custom limits** use the same forecast within your range. The optional manual floor applies to both modes.
-- Frame time, latency, tick interval and toggle time affect the forecast window. Attacks, projectiles and known periodic damage arriving on the same tick are grouped. An enemy outside attack and spell reach adds no flat penalty.
-- Auto estimates peak HP loss through the sequence of impacts. It checks observed health changes, space below maximum HP and a recovery already in progress on Armlet or Sabatons. Later healing cannot erase earlier damage. Typed barriers are applied before shared capacity, which can only be spent once.
-- Recovery and shields can offset only the reserve above damage. Lethal risk or unreliable data suppresses the discount. For a 300 damage hit with 60 reserve and 50 matching shield, the target may drop from 360 to 310 HP. Lowering still respects the hold timer.
-- Debug event `BUDGET` shows impact groups, damage, HP drain, regeneration, item recovery, estimated absorption and target. Zero processed groups indicates a fallback. Forecast accuracy depends on client data and survival is not guaranteed.
-
-## Changes in 1.0.2
-
-- Both Armlet and Sabatons can stay off indefinitely. If maximum HP changes while the item is on, toggle estimates resume after about 0.7 seconds of stable maximum HP or a confirmed recovery. Further changes restart the timer.
-- The HUD shows "Rechecking toggle HP" only when this estimate matters for an incoming hit. Incoming damage estimates continue. A purchase or a level increase alone does not count as item recovery.
-- Armlet recovery allows the 500 HP gain to be distributed differently across six steps. Sabatons use a separate 600 HP total. With debug logging enabled, look for `HP_SYNC` for maximum HP checks and `RECOVERY` for confirmed cycles.
-
-## Changes in 1.0.1
-
-- The threshold checks successive committed hits by tick. At 87 HP, hits for 20 and 120 show a 53 HP deficit at the second hit. The percentage compares damage with the threshold and disappears during danger.
-- Regular effects with uncertain timing show a range. Its upper bound limits lowering. Brick barrier damage is tracked separately. Actual absorption depends on the shield at impact.
-- `DEATH_RISK` summarizes the last danger window. The `observation` field reports the threshold limit, an unconfirmed slider change or a recovery signal. These observations cannot establish which commands Armlet Abuse issued.
-- Saved menu choices take priority. Updates wait for the lobby. Keep one selected copy in `scripts`. If the client cannot replace the file safely, it keeps the original. Back it up and close the client before manually installing the verified `armlet_pro.lua.tmp` as `armlet_pro.lua`.
+#### 1.0.1
+- Added multi-hit tick sums, untimed periodic ranges, and `DEATH_RISK` summaries.
 
 ---
 
 ## Notes
 
-- If you adjust `HP Threshold` manually while the script is active, `Armlet Pro` hands control back to you instead of overriding your value. Toggle **Auto threshold** off and back on to resume automatic adjustments.
-- If you happen to have a separate third-party `armlet.lua` fix installed (`Включить фикс для абуза армлета`), turn it **OFF**: it can force-disable native Armlet Abuse and break toggling. `Armlet Pro` will warn you in its tooltip if that fix is active.
+- If native `Armlet Abuse` or a standalone `armlet.lua` fix is enabled, `Better Armlet` blocks its own commands to prevent conflicts. Turn both off before playing.
+- If the client does not expose slot bounds, the `Abuse On / Off` badge falls back to standard bottom-center inventory layout. Disable it under **Status pill** on custom HUDs.
+- Forecasts depend on client data and cannot guarantee survival against overlapping hits, heavy periodic damage, or hidden attacks.
